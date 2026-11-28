@@ -1,0 +1,19 @@
+# 1Password references for values Vercel will not show again (Sensitive vars
+# come back as "[SENSITIVE]" from `vercel env pull`). One per line:
+#
+#   NAME|env|op://vault/item/field
+#
+# env is the Infisical environment: dev, staging, prod, or all. A reference
+# is not a secret, so this file can be committed. To keep vault names out of
+# the repo, put the lines in a file elsewhere and pass OP_MAP=/path/to/file.
+#
+# Name the 1Password item or field after the env var (inventory flags a
+# reference whose item or field names a different var). Fill in only what
+# Vercel hides: a name Vercel returns readably ignores its line here, and
+# `migrate.sh compare` reports when the two differ.
+#
+# `migrate.sh inventory` appends a commented line for each app name Vercel
+# hides that has no line yet. Fill in the vault and item, then uncomment it.
+# `compare` and `verify` fail a hidden prod name with no line.
+#
+# STRIPE_SECRET_KEY|prod|op://Vault/Stripe prod/secret key
