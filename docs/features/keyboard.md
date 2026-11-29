@@ -3,7 +3,7 @@
 The extension (`apps/ios/Sources/Keyboard`) hosts `KeyboardView` from MontessoriUI over the text document proxy.
 
 - **Settings** come from the App Group (`SettingsStore`). The keyboard reloads them every time it appears, so a change in the app shows the next time the keyboard opens.
-- **Layers:** letters, and 123 (digits with beads, rods or plain marks, then punctuation). Tapping a digit says its number word when sounds are on.
+- **Layers:** letters, and 123 (digits with beads, rods or plain marks, then punctuation; every numeral sits at the same height, and 0 keeps the empty space where beads would be). Tapping a digit says its number word when sounds are on.
 - **Shift** is there only when Capitals with shift is on; otherwise its tile is gone and the tray shows through, so the other keys keep their places. It turns off after one letter.
 - **Delete** repeats when held: first after 450ms, then every 90ms.
 - **Lift:** while a letter tile is down, a larger copy lifts above it so small hands can see what they hit.

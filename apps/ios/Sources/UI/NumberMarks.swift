@@ -11,6 +11,16 @@ public struct NumberMarks: View {
         self.style = style
     }
 
+    /// The height of the tallest marks in a style: two rows of beads, or one rod.
+    /// A digit key keeps this much room under every numeral, so 0, which has no marks, sits as high as the rest.
+    static func height(for style: NumberStyle) -> CGFloat {
+        switch style {
+        case .plain: 0
+        case .beads: 4 + 1.5 + 4
+        case .rods: 4
+        }
+    }
+
     public var body: some View {
         switch style {
         case .plain:
@@ -45,7 +55,7 @@ public struct NumberMarks: View {
     }
 }
 
-/// A digit key: the number, with its beads or rod under it.
+/// A digit key: the number, with its beads or rod under it. Every numeral sits at the same height, 0 included.
 struct DigitKey: View {
     var digit: Int
     var style: NumberStyle
@@ -59,7 +69,10 @@ struct DigitKey: View {
                     Text(String(digit))
                         .font(TileFont.tile(size: 22, cursive: false))
                         .foregroundStyle(palette.ink)
-                    NumberMarks(digit: digit, style: style)
+                    if style != .plain {
+                        NumberMarks(digit: digit, style: style)
+                            .frame(height: NumberMarks.height(for: style), alignment: .top)
+                    }
                 }
                 .padding(.bottom, 3)
             }
