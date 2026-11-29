@@ -12,6 +12,12 @@
     "apps/ios/vendor/**",
     "apps/ios/fastlane/report.xml",
     "bun.lock",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    ".cursor/skills/",
+    ".claude/skills/",
+    ".agents/skills/",
+    ".claude/hooks/devkit-guard.mjs",
+    ".devkit/doctor.mjs",
+    ".devkit/vercel-ignore.mjs"
   ]
 }

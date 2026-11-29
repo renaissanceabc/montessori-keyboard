@@ -1,0 +1,8 @@
+# devkit:begin
+.cursor/skills/
+.claude/skills/
+.agents/skills/
+.claude/hooks/devkit-guard.mjs
+.devkit/doctor.mjs
+.devkit/vercel-ignore.mjs
+# devkit:end

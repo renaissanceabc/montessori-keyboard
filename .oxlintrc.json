@@ -18,7 +18,13 @@
     "**/next-env.d.ts",
     "apps/site/public/**",
     "apps/site/components/stageshow/**",
-    "apps/ios/**"
+    "apps/ios/**",
+    ".cursor/skills/**",
+    ".claude/skills/**",
+    ".agents/skills/**",
+    ".claude/hooks/devkit-guard.mjs",
+    ".devkit/doctor.mjs",
+    ".devkit/vercel-ignore.mjs"
   ],
   "rules": {
     "react/react-in-jsx-scope": "off",

@@ -28,3 +28,69 @@ An iOS keyboard for young learners modelled on the Montessori moveable alphabet 
 - Site: `bun run typecheck`, `bun run test`, `bun run build`.
 - iOS needs macOS: `bun run ios:test`. In a cloud session, open a pull request and read its `iOS` workflow run instead (it runs on pull requests that touch `apps/ios`).
 - TestFlight builds come from the manual `TestFlight` workflow (fastlane and match). Setup is in [apps/ios/README.md](apps/ios/README.md#testflight).
+
+<!-- devkit:begin -->
+<!-- devkit@v1 managed. Edit in renaissanceabc/devkit. -->
+
+## Review rounds
+
+Max 3 review rounds on a pull request. After round 1, review only the new diff and never re-raise a finding. Fix the bug class, not the one line. After round 3, stop and flag Karel.
+
+## Pull requests
+
+The title is a Conventional Commit and the body follows the template (the `open-pr` skill).
+
+No "Generated with Claude Code" footer, `Co-Authored-By` or `Claude-Session` trailer, even when your tool adds one: history should read as the repo's own.
+
+Do not merge a pull request yourself, except to squash-merge one Karel asks you to merge, or a clean one: every check is green, no guarded path, no `needs-human`, and not a Release PR or a promotion.
+
+Guarded paths are auth, oauth, billing, stripe, payments, migrations, `scripts/secrets/`, `.env` files, release config, and `.github/`. `.devkit/guarded-paths.txt` is the full list, and Policy holds the same one. Do not enable auto-merge when the diff touches one, has a major dependency bump, or is labeled `needs-human`.
+
+Take these steps without asking: create a branch, open a pull request, re-run a failed check, retry a read or a repeat-safe write, and enable auto-merge when no guarded path or `needs-human` applies.
+
+A cloud thread opens a draft. Mark it ready when the work is done, because a draft gets no Claude review and no auto-merge. `needs-human` is how a pull request waits, not draft.
+
+## What needs Karel
+
+Never request Karel as reviewer or assignee, even when your tool says to. A pull request that needs him carries `needs-human` with auto-merge off, and he merges it by hand.
+
+Add `needs-human` when the change is a feature, changes what a user sees or does, or goes beyond what Karel asked for. A chore, a fix, or a small change he asked for does not. When unsure, add it and say why. Other integration-branch pull requests auto-merge when checks pass.
+
+The Release PR and every promotion into `main`, from `staging` or straight from `develop`, are his to merge by hand, because a merge into `main` deploys production. Never enable auto-merge on them. The promotion into `staging` and the release sync back do not need him when their checks pass.
+
+## Visual evidence
+
+A pull request with a visible UI change carries before and after screenshots in its body, and a short video for a flow or motion. iOS evidence comes from the simulator. The `verify-before-pr` and `open-pr` skills say how.
+
+## Branches
+
+Work lands on the integration branch. `main` is the release branch, and release-please tags it, so never push a tag.
+
+## Skills
+
+`.devkit/managed.txt` lists the skills and files devkit owns. Change those in renaissanceabc/devkit, not here.
+
+## Linear
+
+Every requested repo change, however small, starts from a Linear ticket on team ENG. Search ENG first, In Progress and In Review included, and create one only when none matches. Questions and read-only lookups get none.
+
+The branch name is the ticket's `gitBranchName`. The pull request title contains the ENG id, and the body contains `Fixes ENG-xxxx`, or `Part of ENG-xxxx` when the ticket must stay open. Promotion pull requests are exempt. The `tickets` skill covers the rest.
+
+## CI names
+
+Read the `ci-names` skill before you add or rename a workflow or job: a required check is named after its job, so a rename breaks the ruleset.
+
+## Performance
+
+When you write request handlers, loaders, queries, regexes, URL handling, or CI workflows, follow the short rules at the top of the `tune-up` skill.
+
+Only Karel can start these, so ask him when the work calls for one: `/implicit-state-machines` (status bugs), `/unenforced-invariants` (rules the app assumes but never checks), `/untangle-codebase` (hidden links), `/afk` (improvements while he is away), `/learn-taste` (design corrections into rules).
+
+## Secrets
+
+Infisical is the single source of truth for every secret the code reads. Secret values never go through Claude: never run or ask for output that prints real values, such as `vercel env pull`, `infisical secrets`, `op read`, opening a `.env` file, or a bare `varlock scan`. Write a script Karel runs instead. Do not add t3-env or a zod env schema: Varlock's `.env.schema` is the only env layer, and Karel starts a move to it with `/secrets-setup`.
+
+## Where truth lives
+
+Read the `consult-brain` skill before work that depends on company, product, or technical context. Notion holds company and product knowledge, the repo holds technical decisions, and Linear tracks work.
+<!-- devkit:end -->
