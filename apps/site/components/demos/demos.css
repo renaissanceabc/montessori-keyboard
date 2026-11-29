@@ -401,9 +401,12 @@
 .mk-digit .mk-face > span:first-child {
   line-height: 1;
 }
+/* Room for two rows of beads under every digit, so each numeral sits at the same height. */
 .mk-beads {
   display: grid;
+  align-content: start;
   gap: 1.5px;
+  height: 9.5px;
 }
 .mk-beads i {
   display: block;

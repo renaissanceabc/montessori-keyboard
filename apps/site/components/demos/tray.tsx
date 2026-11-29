@@ -181,11 +181,11 @@ const ICONS = {
   ),
 };
 
-/** The quantity under a digit: its beads, in the bead stair's color. */
+/** The quantity under a digit: its beads, in the bead stair's color. Zero keeps the empty space, so its numeral sits as high as the rest. */
 function Beads({ n }: { n: number }) {
   const color = BEADS_BY_DIGIT[n];
 
-  if (!color) return null;
+  if (!color) return <span className="mk-beads" aria-hidden="true" />;
 
   return (
     <span
