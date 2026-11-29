@@ -47,6 +47,7 @@ struct AboutView: View {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 28)
+            .readableWidth()
         }
         .pageBackground(palette.page)
         .navigationTitle("About")

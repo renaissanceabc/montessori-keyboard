@@ -45,7 +45,7 @@ struct WelcomeView: View {
                     detail: "Lowercase print, like the moveable alphabet.")
                 point(
                     icon: AnyView(Image(systemName: "lock")), title: "Private by design",
-                    detail: "No ads, no accounts. Nothing leaves this iPhone.")
+                    detail: "No ads, no accounts. Nothing leaves this \(Device.name).")
                 point(
                     icon: AnyView(Image(systemName: "heart")), title: "Open source",
                     detail: "Made by Renaissance. The code is public.")
@@ -58,6 +58,7 @@ struct WelcomeView: View {
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 12)
+        .readableWidth()
         .pageBackground(palette.paper)
         .toolbar(.hidden, for: .navigationBar)
     }

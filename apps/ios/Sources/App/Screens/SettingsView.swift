@@ -60,7 +60,7 @@ struct SettingsView: View {
                         SettingsGroup(
                             title: "Sound",
                             footer:
-                                "Tap the tiles above to hear them. On other apps, sounds need Allow Full Access in iPhone Settings."
+                                "Tap the tiles above to hear them. On other apps, sounds need Allow Full Access in \(Device.name) Settings."
                         ) {
                             ToggleRow(title: "Say letter sounds", isOn: $model.settings.letterSounds)
                             ToggleRow(title: "Key clicks", isOn: $model.settings.keyClicks)
@@ -83,6 +83,7 @@ struct SettingsView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 10)
                     .padding(.bottom, 28)
+                    .readableWidth()
                 }
                 .contentMargins(.top, restHeight, for: .scrollContent)
                 .onScrollGeometryChange(for: CGFloat.self) {
@@ -123,6 +124,7 @@ struct SettingsView: View {
             .background(palette.tray, in: shape)
             .overlay { shape.strokeBorder(palette.line, lineWidth: 1) }
             .padding(.horizontal, 16)
+            .readableWidth()
             .padding(.top, Self.topGap)
             .padding(.bottom, Self.bottomGap)
             .background(palette.page)
@@ -155,7 +157,6 @@ struct SettingsView: View {
 /// What the strip above the tiles shows.
 struct StripOptionsView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.palette) private var palette
 
     var body: some View {
         OptionsPage(title: "Strip", subtitle: "What the row above the tiles shows. It never autocorrects.") {
@@ -163,10 +164,7 @@ struct StripOptionsView: View {
                 title: StripMode.rhymes.title, detail: "Rhyming words to swap in.",
                 selected: model.settings.strip == .rhymes, action: { pick(.rhymes) }
             ) {
-                MiniStrip {
-                    Text("-ig").font(TileFont.tile(size: 14, cursive: false)).foregroundStyle(palette.muted)
-                    ForEach(["big", "dig", "fig", "wig"], id: \.self) { MiniChip(text: $0) }
-                }
+                MiniRhymes(words: ["dig", "wig", "fig"])
             }
             OptionCard(
                 title: StripMode.letters.title, detail: "Tap a letter to change it.",
@@ -174,8 +172,6 @@ struct StripOptionsView: View {
             ) {
                 MiniStrip {
                     ForEach(["p", "i", "g"], id: \.self) { MiniChip(text: $0, letter: true) }
-                    Text("tap a tile to change it").font(TileFont.text(12.5)).foregroundStyle(palette.muted).padding(
-                        .leading, 6)
                 }
             }
             OptionCard(
@@ -230,6 +226,7 @@ struct OptionsPage<Content: View>: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 28)
+            .readableWidth()
         }
         .pageBackground(palette.page)
         .navigationTitle(title)
@@ -250,9 +247,27 @@ struct MiniStrip<Content: View>: View {
     }
 }
 
-struct MiniChip: View {
+/// The rhymes as the strip shows them: three words in equal slots with a thin line between, no chips and no label.
+struct MiniRhymes: View {
+    var words: [String]
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        MiniStrip {
+            ForEach(Array(words.enumerated()), id: \.offset) { index, word in
+                if index > 0 { Rectangle().fill(palette.stripLine).frame(width: 1, height: 22) }
+                MiniWord(text: word, size: 19)
+                    .padding(.bottom, 3)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+    }
+}
+
+/// A word in tile colors, blue vowels and red consonants.
+struct MiniWord: View {
     var text: String
-    var letter = false
+    var size: CGFloat
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -261,12 +276,23 @@ struct MiniChip: View {
                 Text(String(ch)).foregroundStyle(palette.color(for: LetterKind(ch)))
             }
         }
-        .font(TileFont.tile(size: 19, cursive: false))
-        .padding(.horizontal, letter ? 0 : 9)
-        .padding(.bottom, letter ? 2 : 3)
-        .frame(width: letter ? 26 : nil, height: 32)
-        .background(palette.chipTop, in: RoundedRectangle(cornerRadius: letter ? 5 : 7))
-        .background(RoundedRectangle(cornerRadius: letter ? 5 : 7).fill(palette.tileEdge).offset(y: 1))
+        .font(TileFont.tile(size: size, cursive: false))
+    }
+}
+
+struct MiniChip: View {
+    var text: String
+    var letter = false
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: letter ? 5 : 7, style: .continuous)
+        MiniWord(text: text, size: 19)
+            .padding(.horizontal, letter ? 0 : 9)
+            .padding(.bottom, letter ? 2 : 3)
+            .frame(width: letter ? 26 : nil, height: 32)
+            .background(palette.chipTop, in: shape)
+            .background(shape.fill(palette.tileEdge).offset(y: 1))
     }
 }
 
@@ -284,9 +310,10 @@ struct MiniNumbers: View {
                 .frame(maxWidth: .infinity, minHeight: 42)
                 .background(
                     LinearGradient(colors: [palette.tileTop, palette.tileBottom], startPoint: .top, endPoint: .bottom),
-                    in: RoundedRectangle(cornerRadius: 6)
+                    in: RoundedRectangle(cornerRadius: 6, style: .continuous)
                 )
-                .background(RoundedRectangle(cornerRadius: 6).fill(palette.tileEdge).offset(y: 1.5))
+                .background(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(palette.tileEdge).offset(y: 1.5))
             }
         }
         .padding(.horizontal, 8)

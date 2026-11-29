@@ -2,6 +2,7 @@ import AudioToolbox
 import MontessoriCore
 import MontessoriUI
 import SwiftUI
+import UIKit
 
 /// The dark, full-width button at the bottom of setup screens.
 struct PrimaryButton: View {
@@ -327,9 +328,7 @@ struct OptionCard<Preview: View>: View {
                 HStack {
                     Text(title).font(TileFont.text(16, weight: .semibold))
                     Spacer()
-                    Circle()
-                        .strokeBorder(selected ? palette.vowel : palette.tileEdge, lineWidth: selected ? 7 : 2)
-                        .frame(width: 22, height: 22)
+                    Radio(selected: selected)
                 }
                 preview
                 Text(detail)
@@ -344,9 +343,23 @@ struct OptionCard<Preview: View>: View {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(selected ? palette.vowel : palette.line, lineWidth: selected ? 2.5 : 1.5)
             }
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScale())
         .accessibilityAddTraits(selected ? [.isSelected] : [])
+    }
+}
+
+/// The round mark on a choice: a thick blue ring when chosen, a thin wooden one when not. One size everywhere.
+struct Radio: View {
+    var selected: Bool
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        Circle()
+            .strokeBorder(selected ? palette.vowel : palette.tileEdge, lineWidth: selected ? 7 : 2)
+            .frame(width: 22, height: 22)
+            .accessibilityHidden(true)
     }
 }
 
@@ -355,7 +368,19 @@ enum AppClick {
     static func play() { AudioServicesPlaySystemSound(1104) }
 }
 
+/// The device's name for copy that names it, so an iPad never reads "iPhone".
+@MainActor
+enum Device {
+    static var name: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
+}
+
 extension View {
+    /// Keeps a page's content to a comfortable column, centered, so on iPad the buttons, cards and gate keys don't
+    /// stretch across the whole screen. No change on iPhone, which is narrower.
+    func readableWidth() -> some View {
+        frame(maxWidth: 600).frame(maxWidth: .infinity)
+    }
+
     /// The page background, edge to edge.
     func pageBackground(_ color: Color) -> some View {
         background(color.ignoresSafeArea())
