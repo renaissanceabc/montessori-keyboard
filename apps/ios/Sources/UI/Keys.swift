@@ -1,36 +1,19 @@
+import MontessoriCore
 import SwiftUI
 
-/// How wide a key is, in tiles. A letter tile is 1.
-struct KeyWeight: LayoutValueKey {
-    static let defaultValue: CGFloat = 1
-}
-
-/// Whether a key takes a share of the room a row has left over, so the row runs edge to edge like the ten-tile rows.
-struct KeyFills: LayoutValueKey {
-    static let defaultValue = false
-}
-
-/// Whether a key stands in for a run of tiles, gaps included: its weight is how many.
-struct KeySpans: LayoutValueKey {
-    static let defaultValue = false
+/// A key's place on its row: its weight, and whether it fills or spans (`RowKey`).
+struct RowKeyValue: LayoutValueKey {
+    static let defaultValue = RowKey(.blank)
 }
 
 extension View {
-    func keyWeight(_ weight: CGFloat) -> some View { layoutValue(key: KeyWeight.self, value: weight) }
-    /// Grows the key, by its weight, into whatever room the row has left, so the row's ends line up with the rows
-    /// above. Letter tiles never fill, so a tile is the same width in every row.
-    func keyFills() -> some View { layoutValue(key: KeyFills.self, value: true) }
-    /// Makes the view exactly as wide as `tiles` letter tiles side by side, with the gaps between them.
-    func keySpan(_ tiles: Int) -> some View {
-        layoutValue(key: KeyWeight.self, value: CGFloat(tiles)).layoutValue(key: KeySpans.self, value: true)
-    }
+    /// Places the view on a `KeyRow` as `key` says.
+    func rowKey(_ key: RowKey) -> some View { layoutValue(key: RowKeyValue.self, value: key) }
 }
 
-/// A row of keys on a ten-tile grid, so a tile is the same width in every row. A row that would overflow
-/// (ABC's last row with shift and delete) scales down to fit. A shorter row sits in the middle, unless some of its
-/// keys fill: then they share the room left over and the row meets both edges.
+/// A row of keys on the ten-tile grid. `RowLayout` decides where each key goes.
 struct KeyRow: Layout {
-    var spacing: CGFloat = 6
+    var spacing: CGFloat = RowLayout.spacing
     var height: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -38,44 +21,58 @@ struct KeyRow: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let frames = Self.frames(
-            weights: subviews.map { $0[KeyWeight.self] },
-            fills: subviews.map { $0[KeyFills.self] },
-            spans: subviews.map { $0[KeySpans.self] },
-            width: bounds.width,
-            spacing: spacing
-        )
-        for (subview, frame) in zip(subviews, frames) {
+        let spans = RowLayout.spans(
+            for: subviews.map { $0[RowKeyValue.self] }, width: Double(bounds.width), spacing: Double(spacing))
+        for (subview, span) in zip(subviews, spans) {
             subview.place(
-                at: CGPoint(x: bounds.minX + frame.x, y: bounds.minY),
-                proposal: ProposedViewSize(width: frame.width, height: height))
+                at: CGPoint(x: bounds.minX + span.x, y: bounds.minY),
+                proposal: ProposedViewSize(width: span.width, height: height))
         }
     }
+}
 
-    /// Each key's left edge and width in a row `width` wide. Pure, so the tests and `Proofs/layout.py` can hold it
-    /// to its promises: a tile is the same width in every row, and a row with a key that fills meets both edges.
-    static func frames(
-        weights: [CGFloat], fills: [Bool], spans: [Bool], width: CGFloat, spacing: CGFloat
-    ) -> [(x: CGFloat, width: CGFloat)] {
-        guard !weights.isEmpty else { return [] }
-        let inner = weights.indices.map { spans[$0] ? max(weights[$0] - 1, 0) * spacing : 0 }
-        let gaps = spacing * CGFloat(weights.count - 1) + inner.reduce(0, +)
-        let weight = weights.reduce(0, +)
-        var unit = (width - spacing * 9) / 10
-        if weight * unit + gaps > width { unit = (width - gaps) / weight }
-        let fillWeight = weights.indices.filter { fills[$0] }.map { weights[$0] }.reduce(0, +)
-        let spare = fillWeight > 0 ? max(width - (weight * unit + gaps), 0) : 0
-        let widths = weights.indices.map { i in
-            weights[i] * unit + inner[i] + (fills[i] ? spare * weights[i] / fillWeight : 0)
-        }
-        let total = widths.reduce(0, +) + spacing * CGFloat(weights.count - 1)
-        var x = (width - total) / 2
-        var frames: [(x: CGFloat, width: CGFloat)] = []
-        for keyWidth in widths {
-            frames.append((x: x, width: keyWidth))
-            x += keyWidth + spacing
-        }
-        return frames
+/// A key's press, apart from its gestures and timers, so every way a touch can go is easy to follow (and to test):
+/// down, maybe held, then lifted or cancelled by the system. Lifted or cancelled, it's never left down.
+struct KeyPress: Equatable {
+    /// What lifting the finger does.
+    enum Release: Equatable {
+        /// Types the key: a plain press.
+        case tap
+        /// Ends a hold: the popup takes the choice under the finger.
+        case lift
+        /// Nothing more: a repeating key already typed, or there was no press.
+        case none
+    }
+
+    private(set) var active = false
+    private(set) var held = false
+
+    /// The finger went down. False if a press is already under way.
+    mutating func begin() -> Bool {
+        guard !active else { return false }
+        active = true
+        held = false
+        return true
+    }
+
+    /// The hold (or repeat) timer fired while the finger is still down.
+    mutating func hold() {
+        guard active else { return }
+        held = true
+    }
+
+    mutating func end(repeats: Bool) -> Release {
+        guard active else { return .none }
+        let release: Release = repeats ? .none : held ? .lift : .tap
+        active = false
+        held = false
+        return release
+    }
+
+    /// The system cancelled the touch: drop the press without typing.
+    mutating func cancel() {
+        active = false
+        held = false
     }
 }
 
@@ -95,8 +92,7 @@ struct KeyButton<Label: View>: View {
 
     /// Resets by itself if the system cancels the touch, so a key never stays stuck down.
     @GestureState private var pressed = false
-    @State private var active = false
-    @State private var held = false
+    @State private var press = KeyPress()
     @State private var timer: Task<Void, Never>?
     @State private var frame: CGRect = .zero
 
@@ -112,13 +108,13 @@ struct KeyButton<Label: View>: View {
                 DragGesture(minimumDistance: 0, coordinateSpace: .named(KeyboardView.space))
                     .updating($pressed) { _, pressed, _ in pressed = true }
                     .onChanged { value in
-                        if !active { begin() } else if held { onSlide?(value.location) }
+                        if !press.active { begin() } else if press.held { onSlide?(value.location) }
                     }
                     .onEnded { _ in end() }
             )
             .onChange(of: pressed) { _, isPressed in
                 // Cancelled by the system without an end: drop the press without typing.
-                if !isPressed, active { cancel() }
+                if !isPressed, press.active { cancel() }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabel)
@@ -127,14 +123,13 @@ struct KeyButton<Label: View>: View {
     }
 
     private func begin() {
-        active = true
-        held = false
+        guard press.begin() else { return }
         if repeats {
             onTap()
             timer = Task {
                 try? await Task.sleep(for: .milliseconds(450))
                 while !Task.isCancelled {
-                    held = true
+                    press.hold()
                     onTap()
                     try? await Task.sleep(for: .milliseconds(90))
                 }
@@ -142,27 +137,26 @@ struct KeyButton<Label: View>: View {
         } else if let onHold {
             timer = Task {
                 try? await Task.sleep(for: .milliseconds(400))
-                guard !Task.isCancelled else { return }
-                held = onHold(frame)
+                guard !Task.isCancelled, press.active else { return }
+                if onHold(frame) { press.hold() }
             }
         }
     }
 
     private func end() {
-        guard active else { return }
         timer?.cancel()
         timer = nil
-        active = false
-        if held, !repeats { onLift?() }
-        if !repeats && !held { onTap() }
-        held = false
+        switch press.end(repeats: repeats) {
+        case .tap: onTap()
+        case .lift: onLift?()
+        case .none: break
+        }
     }
 
     private func cancel() {
         timer?.cancel()
         timer = nil
-        active = false
-        held = false
+        press.cancel()
     }
 }
 

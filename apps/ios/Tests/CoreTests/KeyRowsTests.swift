@@ -1,0 +1,158 @@
+import Testing
+
+@testable import MontessoriCore
+
+/// Property tests for the rows of keys. Each guards a bug that shipped once:
+/// - ENG-2534 (#30): the last letter row and the bottom row stopped short of the tray's edges, and delete moved and
+///   changed size between the letters and 123.
+/// - #15 ("hide the shift tile when capitals are off"): without capitals, shift's tile must go but leave its room,
+///   so delete and the letters keep their places.
+struct KeyRowsTests {
+    /// A row's inner width: a phone in portrait up to an iPad in landscape, and the Settings preview between.
+    static func width(_ random: inout Seeded) -> Double { Double.random(in: 280...1400, using: &random) }
+
+    static func order(_ random: inout Seeded) -> KeyOrder { KeyOrder.allCases.randomElement(using: &random)! }
+
+    static func span(of slot: KeySlot, in row: [RowKey], width: Double) -> RowLayout.Span? {
+        let spans = RowLayout.spans(for: row, width: width)
+        return zip(row, spans).first { $0.0.slot == slot }?.1
+    }
+
+    // MARK: Any row
+
+    @Test func `keys sit in order, one gap apart, and never outside the row`() {
+        forAll { random, seed in
+            let width = Self.width(&random)
+            let keys = (0..<Int.random(in: 1...10, using: &random)).map { _ in
+                let spans = Bool.random(using: &random)
+                return RowKey(
+                    .blank,
+                    weight: spans
+                        ? Double(Int.random(in: 2...4, using: &random)) : Double.random(in: 0.5...3, using: &random),
+                    fills: Bool.random(using: &random), spans: spans)
+            }
+            let spans = RowLayout.spans(for: keys, width: width)
+            #expect(spans.count == keys.count, "seed \(seed)")
+            for (left, right) in zip(spans, spans.dropFirst()) {
+                #expect(near(right.x, left.maxX + RowLayout.spacing), "seed \(seed)")
+            }
+            #expect(spans.allSatisfy { $0.width > 0 }, "seed \(seed)")
+            #expect(spans.first!.x >= -0.01 && spans.last!.maxX <= width + 0.01, "seed \(seed)")
+            if keys.contains(where: \.fills) {
+                // A row with a key that fills meets both edges.
+                #expect(near(spans.first!.x, 0) && near(spans.last!.maxX, width), "seed \(seed)")
+            } else {
+                // Otherwise it sits in the middle.
+                #expect(near(spans.first!.x, width - spans.last!.maxX), "seed \(seed)")
+            }
+        }
+    }
+
+    @Test func `plain tiles on a row that fits are a tenth of the grid`() {
+        forAll { random, seed in
+            let width = Self.width(&random)
+            let unit = (width - 9 * RowLayout.spacing) / 10
+            let count = Int.random(in: 1...9, using: &random)
+            let filler = RowKey(.blank, weight: Double.random(in: 0...1, using: &random), fills: true)
+            let keys = Array(repeating: RowKey(.blank), count: count) + [filler]
+            let spans = RowLayout.spans(for: keys, width: width)
+            for span in spans.dropLast() { #expect(near(span.width, unit), "seed \(seed)") }
+        }
+    }
+
+    // MARK: The keyboard's rows (ENG-2534, #30)
+
+    @Test func `a letter tile is the same width on every row of both layers`() {
+        forAll { random, seed in
+            let width = Self.width(&random)
+            let order = Self.order(&random)
+            let rows =
+                KeyboardRows.letters(order: order, capitals: Bool.random(using: &random))
+                + KeyboardRows.numbers(order: order)
+            var tileWidths: [Double] = []
+            for row in rows {
+                for (key, span) in zip(row, RowLayout.spans(for: row, width: width)) {
+                    switch key.slot {
+                    case .letter, .digit, .mark: tileWidths.append(span.width)
+                    default: break
+                    }
+                }
+            }
+            let first = tileWidths.first!
+            #expect(tileWidths.allSatisfy { near($0, first) }, "seed \(seed), \(order)")
+        }
+    }
+
+    @Test func `rows with function keys meet both edges of the tray`() {
+        forAll { random, seed in
+            let width = Self.width(&random)
+            let order = Self.order(&random)
+            let rows = [
+                KeyboardRows.letters(order: order, capitals: Bool.random(using: &random)).last!,
+                KeyboardRows.numbers(order: order).last!,
+                KeyboardRows.bottom(globe: Bool.random(using: &random)),
+            ]
+            for row in rows {
+                let spans = RowLayout.spans(for: row, width: width)
+                #expect(near(spans.first!.x, 0), "seed \(seed), \(order), left edge of \(row.map(\.slot))")
+                #expect(near(spans.last!.maxX, width), "seed \(seed), \(order), right edge of \(row.map(\.slot))")
+            }
+        }
+    }
+
+    @Test func `delete keeps its place and size when the layer changes`() {
+        forAll { random, seed in
+            let width = Self.width(&random)
+            let order = Self.order(&random)
+            let capitals = Bool.random(using: &random)
+            let letters = KeyboardRows.letters(order: order, capitals: capitals).last!
+            let numbers = KeyboardRows.numbers(order: order).last!
+            let onLetters = Self.span(of: .delete, in: letters, width: width)!
+            let onNumbers = Self.span(of: .delete, in: numbers, width: width)!
+            #expect(near(onLetters.x, onNumbers.x) && near(onLetters.width, onNumbers.width), "seed \(seed), \(order)")
+            // The bare tray on 123 covers exactly where shift (or its bare tray) sits on the letters.
+            let side = Self.span(of: capitals ? .shift : .blank, in: letters, width: width)!
+            let bare = Self.span(of: .blank, in: numbers, width: width)!
+            #expect(near(side.x, bare.x) && near(side.width, bare.width), "seed \(seed), \(order)")
+        }
+    }
+
+    @Test func `123 starts at the left edge and return ends at the right`() {
+        forAll { random, seed in
+            let width = Self.width(&random)
+            let row = KeyboardRows.bottom(globe: Bool.random(using: &random))
+            #expect(row.first?.slot == .layer && row.last?.slot == .returnKey)
+            #expect(near(Self.span(of: .layer, in: row, width: width)!.x, 0), "seed \(seed)")
+            #expect(near(Self.span(of: .returnKey, in: row, width: width)!.maxX, width), "seed \(seed)")
+        }
+    }
+
+    // MARK: Capitals off (#15)
+
+    @Test func `turning capitals off hides shift but moves no key`() {
+        forAll { random, seed in
+            let width = Self.width(&random)
+            let order = Self.order(&random)
+            let on = KeyboardRows.letters(order: order, capitals: true)
+            let off = KeyboardRows.letters(order: order, capitals: false)
+            #expect(!off.joined().contains { $0.slot == .shift })
+            #expect(on.joined().count { $0.slot == .shift } == 1)
+            for (rowOn, rowOff) in zip(on, off) {
+                let spansOn = RowLayout.spans(for: rowOn, width: width)
+                #expect(spansOn == RowLayout.spans(for: rowOff, width: width), "seed \(seed)")
+                #expect(rowOn.map(\.slot).filter { $0 != .shift } == rowOff.map(\.slot).filter { $0 != .blank })
+            }
+        }
+    }
+
+    @Test(arguments: KeyOrder.allCases, [false, true])
+    func `every letter has one tile, in the order's rows`(order: KeyOrder, capitals: Bool) {
+        let letters = KeyboardRows.letters(order: order, capitals: capitals).map { row in
+            row.compactMap { key -> Character? in
+                if case .letter(let letter) = key.slot { return letter }
+                return nil
+            }
+        }
+        #expect(letters == order.rows)
+    }
+}

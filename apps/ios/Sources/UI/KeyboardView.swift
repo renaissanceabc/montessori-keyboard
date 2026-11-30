@@ -117,31 +117,58 @@ public struct KeyboardView: View {
 
     // MARK: Letters
 
-    private var rows: [[Character]] { model.settings.order.rows }
-
-    private var functionWeight: CGFloat { Self.functionWeight(for: model.settings.order) }
-
-    /// How wide shift and delete are, in tiles: ABC's 8-letter last row fills the grid with them at one tile each.
-    static func functionWeight(for order: KeyOrder) -> CGFloat { order == .abc ? 1 : 1.45 }
-
     @ViewBuilder private var letterRows: some View {
-        ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-            KeyRow(height: tile) {
-                if index == rows.count - 1 {
-                    // Without capitals there's no shift tile at all, just bare tray where it sat, so delete and the
-                    // letters keep their places.
-                    if model.settings.capitalsWithShift {
-                        shiftKey.keyWeight(functionWeight).keyFills()
-                    } else {
-                        Color.clear.accessibilityHidden(true).keyWeight(functionWeight).keyFills()
-                    }
+        // Without capitals there's no shift tile at all, just bare tray where it sat, so delete and the letters keep
+        // their places (`KeyboardRows`).
+        let rows = KeyboardRows.letters(order: model.settings.order, capitals: model.settings.capitalsWithShift)
+        ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+            keyRow(row)
+        }
+    }
+
+    /// One row of the plan in `KeyboardRows`, laid out by `RowLayout`.
+    private func keyRow(_ keys: [RowKey]) -> some View {
+        KeyRow(height: tile) {
+            ForEach(Array(keys.enumerated()), id: \.offset) { _, key in
+                slot(key.slot).rowKey(key)
+            }
+        }
+    }
+
+    @ViewBuilder private func slot(_ slot: KeySlot) -> some View {
+        switch slot {
+        case .letter(let letter): letterKey(letter)
+        case .shift: shiftKey
+        case .blank: Color.clear.accessibilityHidden(true)
+        case .delete: deleteKey
+        case .digit(let digit):
+            DigitKey(digit: digit, style: model.settings.numbers) { model.tap(symbol: String(digit)) }
+        case .mark(let mark): symbolKey(mark)
+        case .marks(let marks):
+            HStack(spacing: RowLayout.spacing) {
+                ForEach(marks, id: \.self) { mark in
+                    symbolKey(mark)
                 }
-                ForEach(row, id: \.self) { letter in
-                    letterKey(letter)
-                }
-                if index == rows.count - 1 {
-                    deleteKey.keyWeight(functionWeight).keyFills()
-                }
+            }
+        case .layer:
+            FunctionKey(
+                accessibilityLabel: model.layer == .letters ? "Numbers" : "Letters",
+                onTap: { model.toggleLayer() }
+            ) {
+                Text(model.layer == .letters ? "123" : "abc")
+            }
+        case .globe:
+            FunctionKey(accessibilityLabel: "Next keyboard", onTap: { model.host.nextKeyboard?() }) {
+                Image(systemName: "globe")
+            }
+        case .space:
+            // Blank, like the canvas's space bar.
+            FunctionKey(accessibilityLabel: "Space", onTap: { model.tapSpace() }) {
+                Color.clear
+            }
+        case .returnKey:
+            FunctionKey(accessibilityLabel: "Return", onTap: { model.tapReturn() }) {
+                KeyIcon.returnKey.image
             }
         }
     }
@@ -185,28 +212,11 @@ public struct KeyboardView: View {
 
     // MARK: Numbers
 
+    /// Bare tray where shift sits on the letters, then delete exactly where it is on the letters, so switching layers
+    /// never moves it (`KeyboardRows.numbers`).
     @ViewBuilder private var numberRows: some View {
-        KeyRow(height: tile) {
-            ForEach([1, 2, 3, 4, 5, 6, 7, 8, 9, 0], id: \.self) { digit in
-                DigitKey(digit: digit, style: model.settings.numbers) { model.tap(symbol: String(digit)) }
-            }
-        }
-        KeyRow(height: tile) {
-            ForEach(Array("-/:;()$&@").map(String.init), id: \.self) { symbol in
-                symbolKey(symbol)
-            }
-        }
-        // Bare tray where shift sits on the letters, then delete exactly where it is on the letters, so switching
-        // layers never moves it. The five marks share the room between.
-        KeyRow(height: tile) {
-            Color.clear.accessibilityHidden(true).keyWeight(functionWeight).keyFills()
-            HStack(spacing: 6) {
-                ForEach(Array(".,?!'").map(String.init), id: \.self) { symbol in
-                    symbolKey(symbol)
-                }
-            }
-            .keySpan(rows.last?.count ?? 7)
-            deleteKey.keyWeight(functionWeight).keyFills()
+        ForEach(Array(KeyboardRows.numbers(order: model.settings.order).enumerated()), id: \.offset) { _, row in
+            keyRow(row)
         }
     }
 
@@ -225,36 +235,6 @@ public struct KeyboardView: View {
 
     /// Runs edge to edge, so 123 lines up under shift and return under delete.
     private var bottomRow: some View {
-        KeyRow(height: tile) {
-            FunctionKey(
-                accessibilityLabel: model.layer == .letters ? "Numbers" : "Letters",
-                onTap: { model.toggleLayer() }
-            ) {
-                Text(model.layer == .letters ? "123" : "abc")
-            }
-            .keyWeight(showsGlobe ? 1.5 : 2.3)
-            .keyFills()
-
-            if showsGlobe, let next = model.host.nextKeyboard {
-                FunctionKey(accessibilityLabel: "Next keyboard", onTap: next) {
-                    Image(systemName: "globe")
-                }
-                .keyWeight(1.2)
-                .keyFills()
-            }
-
-            // Blank, like the canvas's space bar.
-            FunctionKey(accessibilityLabel: "Space", onTap: { model.tapSpace() }) {
-                Color.clear
-            }
-            .keyWeight(showsGlobe ? 4.6 : 5)
-            .keyFills()
-
-            FunctionKey(accessibilityLabel: "Return", onTap: { model.tapReturn() }) {
-                KeyIcon.returnKey.image
-            }
-            .keyWeight(showsGlobe ? 2 : 2.3)
-            .keyFills()
-        }
+        keyRow(KeyboardRows.bottom(globe: showsGlobe && model.host.nextKeyboard != nil))
     }
 }

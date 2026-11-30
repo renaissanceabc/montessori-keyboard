@@ -139,7 +139,7 @@ struct InvariantTests {
     }
 
     @Test func `challenges are three digits with no zero`() {
-        var generator = SplitMix(seed: 7)
+        var generator = Seeded(seed: 7)
         for _ in 0..<5_000 {
             let n = NumberWords.randomChallenge(using: &generator)
             #expect((111...999).contains(n))
@@ -220,18 +220,5 @@ struct InvariantTests {
                 }
             }
         }
-    }
-}
-
-/// A seeded generator, so the challenge check is the same every run.
-struct SplitMix: RandomNumberGenerator {
-    var state: UInt64
-    init(seed: UInt64) { state = seed }
-    mutating func next() -> UInt64 {
-        state &+= 0x9E37_79B9_7F4A_7C15
-        var z = state
-        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
-        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
-        return z ^ (z >> 31)
     }
 }

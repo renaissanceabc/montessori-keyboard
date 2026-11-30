@@ -11,10 +11,11 @@ Of 26 invariants, 5 were false and are fixed here, 6 are open or held only by co
 | Z3 proofs of the layout math, over every real width from 320 to 1400pt | `apps/ios/Proofs/layout.py` | `uv run --with z3-solver apps/ios/Proofs/layout.py` |
 | Exhaustive model check of a key press, before and after the fix | `apps/ios/Proofs/press.py` | `python3 apps/ios/Proofs/press.py` |
 | Finite tables checked over every value: letters, phonograms, sounds, families, numbers, settings | `apps/ios/Tests/CoreTests/InvariantTests.swift` | `bun run ios:test`, and the `iOS` workflow |
-| Key rows and the popup at every half point of width; `KeyboardModel` through every run of 3 steps (25 kinds) and of 4 core steps, about 105,000 runs | `apps/ios/Tests/KeyboardTests` | same |
+| The popup for every letter at every point of width; `KeyboardModel` through every run of 3 steps (25 kinds) and of 4 core steps, about 105,000 runs | `apps/ios/Tests/KeyboardTests` (`PopupLayoutTests`, `ModelTests`) | same |
+| Key rows at random widths (from the property-test work, ENG-2569) | `apps/ios/Tests/CoreTests/KeyRowsTests.swift` | same |
 | The site's copy of phonograms, families and bead colors against the Swift | `apps/site/test/parity.test.ts` | `bun run test`, and CI |
 
-The proofs model `KeyRow.frames` and `PopupLayout` in exact arithmetic. If either changes, change `layout.py` with it; the Swift tests check the same claims on the real code in floating point.
+The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact arithmetic. If either changes, change `layout.py` with it; the Swift tests check the same claims on the real code in floating point.
 
 ## Summary
 
@@ -37,11 +38,11 @@ The proofs model `KeyRow.frames` and `PopupLayout` in exact arithmetic. If eithe
 
 ### 1. A press that ends types something (High)
 
-**Relied on:** `KeyButton` (Keys.swift) starts a 400ms hold timer on every letter while Phonograms is on (the default). When it fires it set `held = true` and called `KeyboardModel.hold`. On lift, a held key hands the lift to the popup instead of typing.
+**Relied on:** `KeyButton` (Keys.swift) starts a 400ms hold timer on every letter while Phonograms is on (the default). When it fired it marked the press held and called `KeyboardModel.hold`. On lift, a held key hands the lift to the popup instead of typing.
 
-**Broke:** `hold` opens nothing for the 12 letters with no teams (b, d, f, h, j, l, m, r, v, x, y, z), but `held` stayed true, so the lift went to a popup that wasn't there. A child who presses `b` for half a second gets nothing. `press.py` finds it in three events: down, timer, end.
+**Broke:** `hold` opens nothing for the 12 letters with no teams (b, d, f, h, j, l, m, r, v, x, y, z), but the press stayed held, so the lift went to a popup that wasn't there. A child who presses `b` for half a second gets nothing. `press.py` finds it in three events: down, timer, end.
 
-**Fix:** `hold` returns whether it opened, and `KeyButton` sets `held` from that. `press.py` shows every finished press now types or lifts into an open popup, for a letter with teams, one without, and delete.
+**Fix:** `hold` returns whether it opened, and `KeyButton` marks the press held only when it did. `press.py` shows every finished press now types or lifts into an open popup, for a letter with teams, one without, and delete.
 
 ### 2. The held letter's chip is the one under the finger (High)
 
@@ -85,9 +86,9 @@ The proofs model `KeyRow.frames` and `PopupLayout` in exact arithmetic. If eithe
 ## Proved or checked over the whole domain
 
 12. Each key order holds a to z once, in three rows of at most ten. (InvariantTests)
-13. A letter tile is the same width in every row, both orders. (Z3, LayoutTests)
-14. Delete sits in the same place and width on letters and 123. (Z3, LayoutTests)
-15. The last letter row and the bottom row, with or without the globe, meet both edges of the tray. (Z3, LayoutTests)
+13. A letter tile is the same width in every row, both orders. (Z3, KeyRowsTests)
+14. Delete sits in the same place and width on letters and 123. (Z3, KeyRowsTests)
+15. The last letter row and the bottom row, with or without the globe, meet both edges of the tray. (Z3, KeyRowsTests)
 16. Every key in the last row is wider than 20pt; the popup stays inside the keyboard for every key and 2 to 8 choices. (Z3)
 17. Every phonogram starts with its tile's letter, appears once, and has a sound; the sound table has nothing nobody can type; capital teams are the same teams. (InvariantTests)
 18. `Character(label(for:))` never traps: every letter capitalizes to one character. (InvariantTests)

@@ -3,7 +3,7 @@
 Each claim is checked by asking Z3 for a counterexample. "unsat" means none exists, so the claim holds for
 every width in range, not just the ones a test samples. "sat" prints the counterexample.
 
-The formulas mirror `KeyRow.frames` (Keys.swift) and `PopupLayout` (PhonogramPopup.swift). If either
+The formulas mirror `RowLayout.spans` and `KeyboardRows` (KeyRows.swift) and `PopupLayout` (PhonogramPopup.swift). If either
 changes, change this file with it. Run: uv run --with z3-solver apps/ios/Proofs/layout.py
 """
 
@@ -36,7 +36,7 @@ def check(name, claim, *assumptions, expect_counterexample=False):
 
 
 def keyrow(W, weights, fills, spans=None):
-    """KeyRow.frames: the (x, width) of each key in a row `W` wide."""
+    """RowLayout.spans: the (x, width) of each key in a row `W` wide."""
     n = len(weights)
     spans = spans or [False] * n
     inner = [(w - 1) * SPACING if sp else 0 for w, sp in zip(weights, spans)]
@@ -60,7 +60,7 @@ width = Real("width")
 W = width - 2 * SIDE
 in_range = And(width >= WIDTHS[0], width <= WIDTHS[1])
 
-FUNCTION = {"abc": 1, "qwerty": RealVal(145) / 100}  # KeyboardView.functionWeight
+FUNCTION = {"abc": 1, "qwerty": RealVal(145) / 100}  # KeyboardRows.functionWeight
 LAST_ROW = {"abc": 8, "qwerty": 7}
 TOP_ROWS = {"abc": [9, 9], "qwerty": [10, 9]}
 

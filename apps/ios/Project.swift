@@ -120,17 +120,17 @@ let project = Project(
             product: .unitTests,
             bundleId: "\(bundleIdPrefix).coretests",
             deploymentTargets: deploymentTarget,
-            sources: ["Tests/CoreTests/**"],
+            sources: ["Tests/CoreTests/**", "Tests/Support/**"],
             dependencies: [.target(name: "MontessoriCore")]
         ),
-        // The keyboard's rules: key-row and popup layout, and KeyboardModel's state through every short run of keys.
+        // The keyboard's state and key presses, from MontessoriUI. No host app: nothing here draws.
         .target(
             name: "KeyboardTests",
             destinations: .iOS,
             product: .unitTests,
             bundleId: "\(bundleIdPrefix).keyboardtests",
             deploymentTargets: deploymentTarget,
-            sources: ["Tests/KeyboardTests/**"],
+            sources: ["Tests/KeyboardTests/**", "Tests/Support/**"],
             dependencies: [.target(name: "MontessoriCore"), .target(name: "MontessoriUI")]
         ),
     ],
