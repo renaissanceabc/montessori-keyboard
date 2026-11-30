@@ -1728,6 +1728,5 @@
 .github/workflows/devkit-policy.yml
 .github/workflows/devkit-promotion-hold.yml
 .github/workflows/devkit-release.yml
-.github/workflows/devkit-review.yml
 REVIEW.md
 bunfig.toml
