@@ -41,6 +41,7 @@ struct TryItView: View {
         .padding(.horizontal, 24)
         .padding(.top, 8)
         .padding(.bottom, 12)
+        .readableWidth()
         .pageBackground(palette.paper)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

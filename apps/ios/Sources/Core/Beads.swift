@@ -18,6 +18,13 @@ public enum BeadStair {
 
     public static let ten: UInt32 = 0xC9A227
 
+    /// The thin rim on the seven's white beads, so they don't vanish on a pale maple tile.
+    public static let sevenRim: UInt32 = 0xBFAF98
+
+    /// The number rods' red and blue segments, alternating from red.
+    public static let rodRed: UInt32 = 0xC4121A
+    public static let rodBlue: UInt32 = 0x1650B0
+
     /// The color for a digit key. Zero has no beads.
     public static func color(for digit: Int) -> UInt32? {
         (1...9).contains(digit) ? colors[digit] : nil

@@ -128,16 +128,16 @@ public struct KeyboardView: View {
                     // Without capitals there's no shift tile at all, just bare tray where it sat, so delete and the
                     // letters keep their places.
                     if model.settings.capitalsWithShift {
-                        shiftKey.keyWeight(functionWeight)
+                        shiftKey.keyWeight(functionWeight).keyFills()
                     } else {
-                        Color.clear.accessibilityHidden(true).keyWeight(functionWeight)
+                        Color.clear.accessibilityHidden(true).keyWeight(functionWeight).keyFills()
                     }
                 }
                 ForEach(row, id: \.self) { letter in
                     letterKey(letter)
                 }
                 if index == rows.count - 1 {
-                    deleteKey.keyWeight(functionWeight)
+                    deleteKey.keyWeight(functionWeight).keyFills()
                 }
             }
         }
@@ -193,11 +193,17 @@ public struct KeyboardView: View {
                 symbolKey(symbol)
             }
         }
+        // Bare tray where shift sits on the letters, then delete exactly where it is on the letters, so switching
+        // layers never moves it. The five marks share the room between.
         KeyRow(height: tile) {
-            ForEach(Array(".,?!'").map(String.init), id: \.self) { symbol in
-                symbolKey(symbol).keyWeight(1.4)
+            Color.clear.accessibilityHidden(true).keyWeight(functionWeight).keyFills()
+            HStack(spacing: 6) {
+                ForEach(Array(".,?!'").map(String.init), id: \.self) { symbol in
+                    symbolKey(symbol)
+                }
             }
-            deleteKey.keyWeight(1.45)
+            .keySpan(rows.last?.count ?? 7)
+            deleteKey.keyWeight(functionWeight).keyFills()
         }
     }
 
@@ -214,6 +220,7 @@ public struct KeyboardView: View {
 
     // MARK: Bottom row
 
+    /// Runs edge to edge, so 123 lines up under shift and return under delete.
     private var bottomRow: some View {
         KeyRow(height: tile) {
             FunctionKey(
@@ -223,12 +230,14 @@ public struct KeyboardView: View {
                 Text(model.layer == .letters ? "123" : "abc")
             }
             .keyWeight(showsGlobe ? 1.5 : 2.3)
+            .keyFills()
 
             if showsGlobe, let next = model.host.nextKeyboard {
                 FunctionKey(accessibilityLabel: "Next keyboard", onTap: next) {
                     Image(systemName: "globe")
                 }
                 .keyWeight(1.2)
+                .keyFills()
             }
 
             // Blank, like the canvas's space bar.
@@ -236,11 +245,13 @@ public struct KeyboardView: View {
                 Color.clear
             }
             .keyWeight(showsGlobe ? 4.6 : 5)
+            .keyFills()
 
             FunctionKey(accessibilityLabel: "Return", onTap: { model.tapReturn() }) {
                 KeyIcon.returnKey.image
             }
             .keyWeight(showsGlobe ? 2 : 2.3)
+            .keyFills()
         }
     }
 }

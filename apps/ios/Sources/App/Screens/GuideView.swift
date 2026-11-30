@@ -28,11 +28,13 @@ struct GuideView: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
+            .readableWidth()
         }
         .safeAreaInset(edge: .bottom) {
             PrimaryButton("Open Settings") { model.openSettings() }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 12)
+                .readableWidth()
                 .background(palette.page)
         }
         .pageBackground(palette.page)

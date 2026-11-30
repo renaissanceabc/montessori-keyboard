@@ -71,6 +71,7 @@ struct GateView: View {
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 12)
+        .readableWidth()
         .pageBackground(palette.paper)
     }
 

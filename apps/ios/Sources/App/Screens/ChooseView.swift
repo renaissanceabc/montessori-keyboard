@@ -56,10 +56,12 @@ struct ChooseView: View {
                 .padding(.horizontal, 24)
                 .padding(.top, 8)
                 .padding(.bottom, 16)
+                .readableWidth()
             }
             PrimaryButton("Next", action: next)
                 .padding(.horizontal, 24)
                 .padding(.bottom, 12)
+                .readableWidth()
         }
         .pageBackground(palette.paper)
         .navigationBarTitleDisplayMode(.inline)
@@ -94,9 +96,7 @@ struct ChoiceTile<Preview: View>: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .background(palette.tray, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 HStack(spacing: 8) {
-                    Circle()
-                        .strokeBorder(selected ? palette.vowel : palette.tileEdge, lineWidth: selected ? 6 : 2)
-                        .frame(width: 20, height: 20)
+                    Radio(selected: selected)
                     Text(title)
                         .font(TileFont.text(15, weight: .semibold))
                         .foregroundStyle(palette.ink)
@@ -137,9 +137,10 @@ struct MiniTiles: View {
                     .background(
                         LinearGradient(
                             colors: [palette.tileTop, palette.tileBottom], startPoint: .top, endPoint: .bottom),
-                        in: RoundedRectangle(cornerRadius: 5)
+                        in: RoundedRectangle(cornerRadius: 5, style: .continuous)
                     )
-                    .background(RoundedRectangle(cornerRadius: 5).fill(palette.tileEdge).offset(y: 1.5))
+                    .background(
+                        RoundedRectangle(cornerRadius: 5, style: .continuous).fill(palette.tileEdge).offset(y: 1.5))
             }
         }
         .accessibilityHidden(true)

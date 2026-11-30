@@ -73,9 +73,9 @@ struct NumberBadge: View {
         .frame(width: 36, height: 44)
         .background(
             LinearGradient(colors: [palette.tileTop, palette.tileBottom], startPoint: .top, endPoint: .bottom),
-            in: RoundedRectangle(cornerRadius: 7)
+            in: RoundedRectangle(cornerRadius: 7, style: .continuous)
         )
-        .background(RoundedRectangle(cornerRadius: 7).fill(palette.tileEdge).offset(y: 2))
+        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(palette.tileEdge).offset(y: 2))
         .accessibilityLabel("Step \(n)")
     }
 }
@@ -94,8 +94,8 @@ struct MockSettings<Content: View>: View {
                 }
             }
         }
-        .background(palette.field, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(palette.line))
+        .background(palette.field, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(palette.line))
         .accessibilityHidden(true)
     }
 }
@@ -150,11 +150,13 @@ struct SetupView: View {
             VStack(alignment: .leading, spacing: 22) {
                 ScreenHeading(
                     title: "Turn it on",
-                    subtitle: "iPhone asks a grown-up to switch on new keyboards in Settings. It takes three taps.")
+                    subtitle:
+                        "\(Device.name) asks a grown-up to switch on new keyboards in Settings. It takes three taps.")
                 SetupSteps()
             }
             .padding(.horizontal, 24)
             .padding(.top, 8)
+            .readableWidth()
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 12) {
@@ -167,6 +169,7 @@ struct SetupView: View {
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 12)
+            .readableWidth()
             .background(palette.paper)
         }
         .pageBackground(palette.paper)

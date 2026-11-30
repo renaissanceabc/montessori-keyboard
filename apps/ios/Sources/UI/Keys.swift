@@ -5,12 +5,30 @@ struct KeyWeight: LayoutValueKey {
     static let defaultValue: CGFloat = 1
 }
 
+/// Whether a key takes a share of the room a row has left over, so the row runs edge to edge like the ten-tile rows.
+struct KeyFills: LayoutValueKey {
+    static let defaultValue = false
+}
+
+/// Whether a key stands in for a run of tiles, gaps included: its weight is how many.
+struct KeySpans: LayoutValueKey {
+    static let defaultValue = false
+}
+
 extension View {
     func keyWeight(_ weight: CGFloat) -> some View { layoutValue(key: KeyWeight.self, value: weight) }
+    /// Grows the key, by its weight, into whatever room the row has left, so the row's ends line up with the rows
+    /// above. Letter tiles never fill, so a tile is the same width in every row.
+    func keyFills() -> some View { layoutValue(key: KeyFills.self, value: true) }
+    /// Makes the view exactly as wide as `tiles` letter tiles side by side, with the gaps between them.
+    func keySpan(_ tiles: Int) -> some View {
+        layoutValue(key: KeyWeight.self, value: CGFloat(tiles)).layoutValue(key: KeySpans.self, value: true)
+    }
 }
 
 /// A row of keys on a ten-tile grid, so a tile is the same width in every row. A row that would overflow
-/// (ABC's last row with shift and delete) scales down to fit; a shorter row sits in the middle.
+/// (ABC's last row with shift and delete) scales down to fit. A shorter row sits in the middle, unless some of its
+/// keys fill: then they share the room left over and the row meets both edges.
 struct KeyRow: Layout {
     var spacing: CGFloat = 6
     var height: CGFloat
@@ -22,14 +40,20 @@ struct KeyRow: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard !subviews.isEmpty else { return }
         let weights = subviews.map { $0[KeyWeight.self] }
-        let gaps = spacing * CGFloat(subviews.count - 1)
+        let fills = subviews.map { $0[KeyFills.self] }
+        let inner = weights.indices.map { subviews[$0][KeySpans.self] ? max(weights[$0] - 1, 0) * spacing : 0 }
+        let gaps = spacing * CGFloat(subviews.count - 1) + inner.reduce(0, +)
+        let weight = weights.reduce(0, +)
         var unit = (bounds.width - spacing * 9) / 10
-        let natural = weights.reduce(0, +) * unit + gaps
-        if natural > bounds.width { unit = (bounds.width - gaps) / weights.reduce(0, +) }
-        let total = weights.reduce(0, +) * unit + gaps
+        if weight * unit + gaps > bounds.width { unit = (bounds.width - gaps) / weight }
+        let fillWeight = weights.indices.filter { fills[$0] }.map { weights[$0] }.reduce(0, +)
+        let spare = fillWeight > 0 ? max(bounds.width - (weight * unit + gaps), 0) : 0
+        let widths = weights.indices.map { i in
+            weights[i] * unit + inner[i] + (fills[i] ? spare * weights[i] / fillWeight : 0)
+        }
+        let total = widths.reduce(0, +) + spacing * CGFloat(subviews.count - 1)
         var x = bounds.minX + (bounds.width - total) / 2
-        for (subview, weight) in zip(subviews, weights) {
-            let width = weight * unit
+        for (subview, width) in zip(subviews, widths) {
             subview.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: height))
             x += width + spacing
         }
