@@ -89,6 +89,7 @@ struct ModelTests {
             let trailing = model.trailing
             let selected = model.selectedLetter
             let shifted = model.shifted
+            let trayBefore = model.trayLetter
             let context = "\(start.debugDescription) then \(steps.prefix(index + 1))"
             switch step {
             case .tapA, .tapO, .tapB:
@@ -108,7 +109,9 @@ struct ModelTests {
             case .holdO, .holdB:
                 let anchor = CGRect(x: 300, y: 100, width: 31, height: 46)
                 let opened = model.hold(letter: step == .holdO ? "o" : "b", at: anchor)
-                #expect(opened == (model.trayLetter != nil), "\(context)")
+                // A hold that opens nothing leaves an open popup as it was.
+                let open = model.trayLetter != nil
+                #expect(opened ? open : model.trayLetter == trayBefore, "\(context)")
                 #expect(page.text == before, "\(context)")
             case .chooseFirst: model.choose(0)
             case .chooseSecond: model.choose(1)
