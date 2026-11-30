@@ -36,7 +36,7 @@ struct TryItView: View {
                 OnNotice(text: "It's on. Hand it over whenever you like.")
             }
             Spacer(minLength: 0)
-            PrimaryButton("Done", height: 46, action: done)
+            PrimaryButton("Done", action: done)
         }
         .padding(.horizontal, 24)
         .padding(.top, 8)

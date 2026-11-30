@@ -1,5 +1,6 @@
 import MontessoriCore
 import SwiftUI
+import UIKit
 
 /// The whole keyboard: the strip, three rows of letter tiles (or the 123 layer), and the bottom row.
 /// The extension hosts it over the text document proxy; the app hosts it over a string in Try it, the preview and the Pad.
@@ -15,7 +16,11 @@ public struct KeyboardView: View {
     /// Anything between eases from one to the other, so the preview can settle as the settings scroll.
     public var compact: CGFloat
 
-    public static let tileHeight: CGFloat = 46
+    /// 46pt on iPhone. On iPad the tiles are about twice as wide, so they get taller too, 60pt, closer to Apple's
+    /// iPad keys, and everything drawn on them grows by `scale`.
+    public static var tileHeight: CGFloat { UIDevice.current.userInterfaceIdiom == .pad ? 60 : 46 }
+    /// How much larger the letters, numerals and marks are than on iPhone.
+    static var scale: CGFloat { tileHeight / 46 }
     public static let rowSpacing: CGFloat = 11
     /// Space above the first row and below the last, as the canvas draws them.
     public static let topInset: CGFloat = 8
@@ -46,8 +51,8 @@ public struct KeyboardView: View {
         return rows + (settings.strip == .off ? 0 : stripHeight)
     }
 
-    /// Compact tiles are 36pt with 7pt between rows, and their letters 22pt: still clearly tiles, about a fifth
-    /// shorter, and as wide as ever.
+    /// Compact tiles are 10pt shorter with 4pt less between rows, and their letters 4pt smaller: still clearly tiles,
+    /// about a fifth shorter, and as wide as ever.
     static func tile(at c: CGFloat) -> CGFloat { tileHeight - 10 * c }
     static func rowGap(at c: CGFloat) -> CGFloat { rowSpacing - 4 * c }
     private var tile: CGFloat { Self.tile(at: compact) }
@@ -142,7 +147,9 @@ public struct KeyboardView: View {
         case .blank: Color.clear.accessibilityHidden(true)
         case .delete: deleteKey
         case .digit(let digit):
-            DigitKey(digit: digit, style: model.settings.numbers) { model.tap(symbol: String(digit)) }
+            DigitKey(digit: digit, style: model.settings.numbers, fontSize: markSize) {
+                model.tap(symbol: String(digit))
+            }
         case .mark(let mark): symbolKey(mark)
         case .marks(let marks):
             HStack(spacing: RowLayout.spacing) {
@@ -178,7 +185,7 @@ public struct KeyboardView: View {
             label: model.label(for: letter),
             color: palette.color(for: LetterKind(letter)),
             cursive: model.settings.cursive,
-            fontSize: 26 - 4 * compact,
+            fontSize: 26 * Self.scale - 4 * compact,
             lifts: model.trayLetter == nil,
             onTap: { model.tap(letter: letter) },
             onHold: model.settings.phonograms ? { model.hold(letter: letter, at: $0) } : nil,
@@ -220,15 +227,26 @@ public struct KeyboardView: View {
         }
     }
 
+    /// Numerals and marks: a little smaller than letters, and like them, larger on iPad and in the compact preview.
+    private var markSize: CGFloat { 22 * Self.scale - 3 * compact }
+
+    /// A mark, which lifts a larger copy above the finger while it's down, like a letter tile.
     private func symbolKey(_ symbol: String) -> some View {
         KeyButton(accessibilityLabel: symbol, onTap: { model.tap(symbol: symbol) }) { pressed in
             TileFace(pressed: pressed) {
-                Text(symbol)
-                    .font(TileFont.tile(size: 22, cursive: false))
-                    .foregroundStyle(palette.ink)
-                    .padding(.bottom, 3)
+                markLabel(symbol, size: markSize)
+            }
+            .overlay(alignment: .bottom) {
+                if pressed { LiftedTile { markLabel(symbol, size: markSize * 1.42) } }
             }
         }
+    }
+
+    private func markLabel(_ symbol: String, size: CGFloat) -> some View {
+        Text(symbol)
+            .font(TileFont.tile(size: size, cursive: false))
+            .foregroundStyle(palette.ink)
+            .padding(.bottom, 3)
     }
 
     // MARK: Bottom row

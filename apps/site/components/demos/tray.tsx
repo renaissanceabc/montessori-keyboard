@@ -247,7 +247,7 @@ function rows(
   out.push([
     { id: "123", w: globe ? 1.5 : 2.3, kind: "fn", node: layer === "letters" ? "123" : "abc" },
     ...(globe ? [{ id: "globe", w: 1.2, kind: "fn" as const, node: ICONS.globe }] : []),
-    { id: "space", w: globe ? 4.6 : 5, kind: "fn", node: "space" },
+    { id: "space", w: globe ? 4.6 : 5, kind: "fn", node: null },
     { id: "return", w: globe ? 2 : 2.3, kind: "fn", node: ICONS.return },
   ]);
 

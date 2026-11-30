@@ -51,26 +51,35 @@ public struct NumberMarks: View {
 }
 
 /// A digit key: the number, with its beads or rod under it. Every numeral sits at the same height, 0 included.
+/// While it's down a larger copy lifts above the finger, beads and all, like a letter tile.
 struct DigitKey: View {
     var digit: Int
     var style: NumberStyle
+    var fontSize: CGFloat = 22
     var onTap: () -> Void
     @Environment(\.palette) private var palette
 
     var body: some View {
         KeyButton(accessibilityLabel: String(digit), onTap: onTap) { pressed in
             TileFace(pressed: pressed) {
-                VStack(spacing: 3) {
-                    Text(String(digit))
-                        .font(TileFont.tile(size: 22, cursive: false))
-                        .foregroundStyle(palette.ink)
-                    if style != .plain {
-                        NumberMarks(digit: digit, style: style)
-                            .frame(height: style.roomUnderNumeral, alignment: .top)
-                    }
-                }
-                .padding(.bottom, 3)
+                face(size: fontSize)
+            }
+            .overlay(alignment: .bottom) {
+                if pressed { LiftedTile { face(size: fontSize * 1.42) } }
             }
         }
+    }
+
+    private func face(size: CGFloat) -> some View {
+        VStack(spacing: 3) {
+            Text(String(digit))
+                .font(TileFont.tile(size: size, cursive: false))
+                .foregroundStyle(palette.ink)
+            if style != .plain {
+                NumberMarks(digit: digit, style: style)
+                    .frame(height: style.roomUnderNumeral, alignment: .top)
+            }
+        }
+        .padding(.bottom, 3)
     }
 }
