@@ -99,9 +99,11 @@ struct ModelTests {
                     var word = Array(trailing.word).map(String.init)
                     word[selected] = typed
                     let spaces = String(repeating: " ", count: trailing.trailingSpaces)
-                    #expect(page.text == before.dropLast(trailing.deleteCount) + word.joined() + spaces, "\(context)")
+                    let expected = String(before.dropLast(trailing.deleteCount)) + word.joined() + spaces
+                    #expect(page.text == expected, "\(context)")
                 } else {
-                    #expect(page.text == before + typed, "\(context)")
+                    let expected = before + typed
+                    #expect(page.text == expected, "\(context)")
                 }
             case .holdO, .holdB:
                 let anchor = CGRect(x: 300, y: 100, width: 31, height: 46)
@@ -125,7 +127,8 @@ struct ModelTests {
                     let capital = trailing.word.first?.isUppercase == true
                     let cased = capital ? rhyme.prefix(1).uppercased() + rhyme.dropFirst() : rhyme
                     let spaces = String(repeating: " ", count: trailing.trailingSpaces)
-                    #expect(page.text == before.dropLast(trailing.deleteCount) + cased + spaces, "\(context)")
+                    let expected = String(before.dropLast(trailing.deleteCount)) + cased + spaces
+                    #expect(page.text == expected, "\(context)")
                     #expect(WordFamilies.family(of: cased) == WordFamilies.family(of: trailing.word), "\(context)")
                 }
             case .selectFirst, .selectSecond:
