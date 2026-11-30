@@ -6,33 +6,33 @@ Of 26 invariants, 5 were false and are fixed here, 6 are open or held only by co
 
 ## How they are checked
 
-| Check | Where | Runs |
-| :---- | :---- | :--- |
-| Z3 proofs of the layout math, over every real width from 320 to 1400pt | `apps/ios/Proofs/layout.py` | `uv run --with z3-solver apps/ios/Proofs/layout.py` |
-| Exhaustive model check of a key press, before and after the fix | `apps/ios/Proofs/press.py` | `python3 apps/ios/Proofs/press.py` |
-| Finite tables checked over every value: letters, phonograms, sounds, families, numbers, settings | `apps/ios/Tests/CoreTests/InvariantTests.swift` | `bun run ios:test`, and the `iOS` workflow |
-| The popup for every letter at every point of width; `KeyboardModel` through every run of 3 steps (25 kinds) and of 4 core steps, about 105,000 runs | `apps/ios/Tests/KeyboardTests` (`PopupLayoutTests`, `ModelTests`) | same |
-| Key rows at random widths (from the property-test work, ENG-2569) | `apps/ios/Tests/CoreTests/KeyRowsTests.swift` | same |
-| The site's copy of phonograms, families and bead colors against the Swift | `apps/site/test/parity.test.ts` | `bun run test`, and CI |
+| Check                                                                                                                                               | Where                                                             | Runs                                                |
+| :-------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------- | :-------------------------------------------------- |
+| Z3 proofs of the layout math, over every real width from 320 to 1400pt                                                                              | `apps/ios/Proofs/layout.py`                                       | `uv run --with z3-solver apps/ios/Proofs/layout.py` |
+| Exhaustive model check of a key press, before and after the fix                                                                                     | `apps/ios/Proofs/press.py`                                        | `python3 apps/ios/Proofs/press.py`                  |
+| Finite tables checked over every value: letters, phonograms, sounds, families, numbers, settings                                                    | `apps/ios/Tests/CoreTests/InvariantTests.swift`                   | `bun run ios:test`, and the `iOS` workflow          |
+| The popup for every letter at every point of width; `KeyboardModel` through every run of 3 steps (25 kinds) and of 4 core steps, about 105,000 runs | `apps/ios/Tests/KeyboardTests` (`PopupLayoutTests`, `ModelTests`) | same                                                |
+| Key rows at random widths (from the property-test work, ENG-2569)                                                                                   | `apps/ios/Tests/CoreTests/KeyRowsTests.swift`                     | same                                                |
+| The site's copy of phonograms, families and bead colors against the Swift                                                                           | `apps/site/test/parity.test.ts`                                   | `bun run test`, and CI                              |
 
 The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact arithmetic. If either changes, change `layout.py` with it; the Swift tests check the same claims on the real code in floating point.
 
 ## Summary
 
-| # | Invariant | Status |
-| :- | :-------- | :----- |
-| 1 | A press that ends types something | **Broken, fixed** |
-| 2 | The held letter's chip is the one under the finger | **Broken, fixed** |
-| 3 | A picked Word mat letter belongs to the word before the cursor | **Broken, fixed** |
-| 4 | A rhyme offered rhymes with the word typed | **Broken, fixed** (one known gap) |
-| 5 | The popup is open only while phonograms are on, over the current layout | **Broken, fixed** |
-| 6 | The app knows whether Full Access is on | Open, can't be held |
-| 7 | The site draws the same rows as the app | Open, already with Karel |
-| 8 | The site finds rhymes the way the app does | Open, low |
-| 9 | The strip is as tall as `KeyboardView.height` assumes | Was convention, now one constant |
-| 10 | A delete tap isn't cancelled by its own release | Held by SwiftUI's event order |
-| 11 | The keyboard can read the settings without Full Access | Held by iOS, check on device |
-| 12 to 26 | Layout, tables, numbers, settings, model state | Proved or checked exhaustively |
+| #        | Invariant                                                               | Status                            |
+| :------- | :---------------------------------------------------------------------- | :-------------------------------- |
+| 1        | A press that ends types something                                       | **Broken, fixed**                 |
+| 2        | The held letter's chip is the one under the finger                      | **Broken, fixed**                 |
+| 3        | A picked Word mat letter belongs to the word before the cursor          | **Broken, fixed**                 |
+| 4        | A rhyme offered rhymes with the word typed                              | **Broken, fixed** (one known gap) |
+| 5        | The popup is open only while phonograms are on, over the current layout | **Broken, fixed**                 |
+| 6        | The app knows whether Full Access is on                                 | Open, can't be held               |
+| 7        | The site draws the same rows as the app                                 | Open, already with Karel          |
+| 8        | The site finds rhymes the way the app does                              | Open, low                         |
+| 9        | The strip is as tall as `KeyboardView.height` assumes                   | Was convention, now one constant  |
+| 10       | A delete tap isn't cancelled by its own release                         | Held by SwiftUI's event order     |
+| 11       | The keyboard can read the settings without Full Access                  | Held by iOS, check on device      |
+| 12 to 26 | Layout, tables, numbers, settings, model state                          | Proved or checked exhaustively    |
 
 ## The five that were broken
 

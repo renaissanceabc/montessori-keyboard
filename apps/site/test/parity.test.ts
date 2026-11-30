@@ -35,8 +35,9 @@ describe("the site's keyboard matches the app's", () => {
   });
 
   it("paints the bead stair in the app's colors", () => {
-    const hexes = [...core("Beads.swift").matchAll(/0x([0-9A-F]{6}),\s+\/\/ \d/g)].map((m) => `#${m[1]}`);
-    const ten = /ten: UInt32 = 0x([0-9A-F]{6})/.exec(core("Beads.swift"))?.[1];
+    const beads = core("Beads.swift");
+    const hexes = [...beads.matchAll(/0x([0-9A-F]{6}),\s+\/\/ \d/g)].map((m) => `#${m[1]}`);
+    const ten = /ten: UInt32 = 0x([0-9A-F]{6})/.exec(beads)?.[1];
     expect(BEADS.map((b) => b.color)).toEqual([...hexes, `#${ten}`]);
   });
 });
