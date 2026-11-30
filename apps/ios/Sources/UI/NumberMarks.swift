@@ -11,31 +11,24 @@ public struct NumberMarks: View {
         self.style = style
     }
 
-    /// The height of the tallest marks in a style: two rows of beads, or one rod.
-    /// A digit key keeps this much room under every numeral, so 0, which has no marks, sits as high as the rest.
-    static func height(for style: NumberStyle) -> CGFloat {
-        switch style {
-        case .plain: 0
-        case .beads: 4 + 1.5 + 4
-        case .rods: 4
-        }
-    }
-
     public var body: some View {
         switch style {
         case .plain:
             EmptyView()
         case .beads:
             if let hex = BeadStair.color(for: digit) {
-                let columns = Array(repeating: GridItem(.fixed(4), spacing: 1.5), count: min(digit, 5))
-                LazyVGrid(columns: columns, spacing: 1.5) {
+                let size = NumberStyle.beadSize
+                let columns = Array(
+                    repeating: GridItem(.fixed(size), spacing: NumberStyle.beadGap),
+                    count: min(digit, NumberStyle.beadsPerRow))
+                LazyVGrid(columns: columns, spacing: NumberStyle.beadGap) {
                     ForEach(0..<digit, id: \.self) { _ in
                         Circle()
                             .fill(Color(hex: hex))
                             .overlay {
                                 if digit == 7 { Circle().strokeBorder(Color(hex: BeadStair.sevenRim), lineWidth: 1) }
                             }
-                            .frame(width: 4, height: 4)
+                            .frame(width: size, height: size)
                     }
                 }
                 .fixedSize()
@@ -47,7 +40,7 @@ public struct NumberMarks: View {
                     ForEach(0..<digit, id: \.self) { index in
                         Rectangle()
                             .fill(Color(hex: index.isMultiple(of: 2) ? BeadStair.rodRed : BeadStair.rodBlue))
-                            .frame(width: digit > 6 ? 3 : 4, height: 4)
+                            .frame(width: digit > 6 ? 3 : 4, height: NumberStyle.rodHeight)
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 2))
@@ -73,7 +66,7 @@ struct DigitKey: View {
                         .foregroundStyle(palette.ink)
                     if style != .plain {
                         NumberMarks(digit: digit, style: style)
-                            .frame(height: NumberMarks.height(for: style), alignment: .top)
+                            .frame(height: style.roomUnderNumeral, alignment: .top)
                     }
                 }
                 .padding(.bottom, 3)

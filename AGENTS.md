@@ -4,8 +4,8 @@ An iOS keyboard for young learners modelled on the Montessori moveable alphabet 
 
 ## Layout
 
-- `apps/ios/Sources/Core` (MontessoriCore): plain Swift with no UI. Layouts, letter colors, phonograms, word families, number words, bead colors, settings and the App Group store. Unit tests live in `apps/ios/Tests/CoreTests` (Swift Testing).
-- `apps/ios/Sources/UI` (MontessoriUI): the SwiftUI keyboard, shared by the extension and the app's preview and Pad. `KeyboardModel` holds state; `KeyboardHost` is what it types into.
+- `apps/ios/Sources/Core` (MontessoriCore): plain Swift with no UI. Layouts, letter colors, phonograms, word families, number words, bead colors, settings and the App Group store. Unit tests live in `apps/ios/Tests/CoreTests` (Swift Testing). `KeyboardRows` and `RowLayout` are the keyboard's rows, which `KeyboardView` draws.
+- `apps/ios/Sources/UI` (MontessoriUI): the SwiftUI keyboard, shared by the extension and the app's preview and Pad. `KeyboardModel` holds state; `KeyboardHost` is what it types into. Its tests live in `apps/ios/Tests/KeyboardTests`.
 - `apps/ios/Sources/Keyboard`: the keyboard extension. A `UIInputViewController` hosting `KeyboardView`.
 - `apps/ios/Sources/App`: the companion app (setup, Try it, Settings behind the grown-ups gate, Pad, guide, about).
 - `apps/ios/Project.swift`: the Tuist project. Never commit the generated `.xcodeproj` or `.xcworkspace`.
