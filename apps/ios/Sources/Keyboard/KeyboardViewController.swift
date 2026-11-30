@@ -86,8 +86,14 @@ final class KeyboardViewController: UIInputViewController {
     /// that asks for a dark keyboard gets walnut too. (`keyboardAppearance` can say light for a field in a dark app,
     /// which put maple on the dark panel, so it no longer decides light.)
     private var appearanceScheme: ColorScheme {
-        if textDocumentProxy.keyboardAppearance == .dark { return .dark }
-        return view.traitCollection.userInterfaceStyle == .dark ? .dark : .light
+        let field: TrayLook.FieldAsks =
+            switch textDocumentProxy.keyboardAppearance ?? .default {
+            case .dark: .dark
+            case .light: .light
+            default: .standard
+            }
+        let look = TrayLook.keyboard(field: field, hostIsDark: view.traitCollection.userInterfaceStyle == .dark)
+        return look == .walnut ? .dark : .light
     }
 
     private func makeHost() -> KeyboardHost {

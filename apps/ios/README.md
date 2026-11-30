@@ -9,8 +9,11 @@ You need Xcode 26 and the tools from `mise install` at the repo root. Run `bun r
 | MontessoriCore     | Static framework, no UI                                               |
 | MontessoriUI       | Static framework, the SwiftUI keyboard                                |
 | CoreTests          | Swift Testing unit tests for MontessoriCore                           |
+| KeyboardTests      | Swift Testing unit tests for MontessoriUI's state and key presses     |
 
 The app and the keyboard share settings through the App Group `group.com.renaissance.montessorikeyboard`. To try the keyboard in the simulator, run the app, then add it in Settings, General, Keyboard, Keyboards.
+
+Property tests draw random cases from a fixed seed (`Tests/Support/Property.swift`), and each suite names the fix it guards. The site does the same in `apps/site/test/fixes.test.tsx`.
 
 Debug builds can open straight to one screen with a launch argument, such as `-screen settings`. The screens are listed in `Sources/App/DebugScreens.swift`.
 

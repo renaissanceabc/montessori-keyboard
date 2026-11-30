@@ -40,3 +40,32 @@ public enum NumberStyle: String, Codable, CaseIterable, Sendable {
     /// Digits only.
     case plain
 }
+
+extension NumberStyle {
+    /// A bead's size and the gap between beads, in points, and how many beads sit on a row before the next starts.
+    public static let beadSize: Double = 4
+    public static let beadGap: Double = 1.5
+    public static let beadsPerRow = 5
+    /// A rod's height.
+    public static let rodHeight: Double = 4
+
+    /// How tall a digit's own marks are: its rows of beads, or its rod. Zero has none.
+    public func marksHeight(for digit: Int) -> Double {
+        guard (1...9).contains(digit) else { return 0 }
+        switch self {
+        case .plain:
+            return 0
+        case .beads:
+            let rows = Double((digit + Self.beadsPerRow - 1) / Self.beadsPerRow)
+            return rows * Self.beadSize + (rows - 1) * Self.beadGap
+        case .rods:
+            return Self.rodHeight
+        }
+    }
+
+    /// The room a digit key keeps under its numeral: the tallest marks in the style, whatever the digit, so every
+    /// numeral sits at the same height. 0, which has no marks, sits as high as 1 to 9.
+    public var roomUnderNumeral: Double {
+        (0...9).map { marksHeight(for: $0) }.max() ?? 0
+    }
+}
