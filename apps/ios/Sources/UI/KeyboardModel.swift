@@ -54,7 +54,13 @@ public enum KeyLayer: Sendable {
 @Observable
 public final class KeyboardModel {
     public var settings: KeyboardSettings {
-        didSet { if !settings.capitalsWithShift { shifted = false } }
+        didSet {
+            // A setting can change under the keyboard (the Settings preview, or the app between two showings), so
+            // drop any state the new settings no longer allow.
+            if !settings.capitalsWithShift { shifted = false }
+            if !settings.phonograms || settings.order != oldValue.order { closeTray() }
+            if settings.strip != .letters { letGoOfLetter() }
+        }
     }
     @ObservationIgnored public var host: KeyboardHost
     public private(set) var layer: KeyLayer = .letters
@@ -67,6 +73,8 @@ public final class KeyboardModel {
     public private(set) var trayChoice: Int?
     /// In the letters strip, the tile picked to be changed by the next letter typed.
     public private(set) var selectedLetter: Int?
+    /// The word `selectedLetter` was picked in. If the word before the cursor becomes another, the pick lets go.
+    @ObservationIgnored private var selectedWord: String?
     /// The word before the cursor, refreshed after every key and whenever the host's text changes.
     public private(set) var trailing: TrailingWord?
 
@@ -105,7 +113,7 @@ public final class KeyboardModel {
     /// Re-reads the text before the cursor. Call when the host's text changes from outside the keyboard.
     public func refresh() {
         trailing = TrailingWord(before: host.textBeforeCursor())
-        if let selected = selectedLetter, selected >= (trailing?.word.count ?? 0) { selectedLetter = nil }
+        if selectedLetter != nil, trailing?.word != selectedWord { letGoOfLetter() }
     }
 
     // MARK: Keys
@@ -129,15 +137,18 @@ public final class KeyboardModel {
         refresh()
     }
 
-    /// Holding a tile opens its phonograms over it, when that's on and the letter has any.
-    public func hold(letter: Character, at anchor: CGRect = .zero) {
-        guard settings.phonograms, layer == .letters else { return }
+    /// Holding a tile opens its phonograms over it, when that's on and the letter has any. Returns whether it opened:
+    /// when it didn't, the key types its letter on lift like any tap.
+    @discardableResult
+    public func hold(letter: Character, at anchor: CGRect = .zero) -> Bool {
+        guard settings.phonograms, layer == .letters else { return false }
         let key = Character(label(for: letter))
-        guard !Phonograms.teams(for: key).isEmpty else { return }
+        guard !Phonograms.teams(for: key).isEmpty else { return false }
         trayLetter = key
         trayAnchor = anchor
         trayChoice = 0
         say(String(key))
+        return true
     }
 
     /// The finger slid over a popup choice, or off them all.
@@ -203,7 +214,7 @@ public final class KeyboardModel {
         host.click()
         closeTray()
         host.insert(" ")
-        selectedLetter = nil
+        letGoOfLetter()
         refresh()
     }
 
@@ -211,7 +222,7 @@ public final class KeyboardModel {
         host.click()
         closeTray()
         host.insert("\n")
-        selectedLetter = nil
+        letGoOfLetter()
         refresh()
     }
 
@@ -247,7 +258,19 @@ public final class KeyboardModel {
     /// Picks a letter in the strip's word; the next letter tile replaces it. Tapping it again lets go.
     public func select(letterAt index: Int) {
         host.click()
-        selectedLetter = selectedLetter == index ? nil : index
+        guard settings.strip == .letters, selectedLetter != index, let trailing,
+            (0..<trailing.word.count).contains(index)
+        else {
+            letGoOfLetter()
+            return
+        }
+        selectedLetter = index
+        selectedWord = trailing.word
+    }
+
+    private func letGoOfLetter() {
+        selectedLetter = nil
+        selectedWord = nil
     }
 
     private func replaceLetter(at index: Int, in trailing: TrailingWord, with typed: String) {
@@ -256,7 +279,7 @@ public final class KeyboardModel {
         let after = String(letters[(index + 1)...])
         for _ in 0..<(letters.count - index + trailing.trailingSpaces) { host.deleteBackward() }
         host.insert(typed + after + String(repeating: " ", count: trailing.trailingSpaces))
-        selectedLetter = nil
+        letGoOfLetter()
     }
 
     // MARK: Sound

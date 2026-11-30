@@ -83,8 +83,9 @@ struct KeyButton<Label: View>: View {
     var accessibilityLabel: String
     var repeats = false
     var onTap: () -> Void
-    /// Gets the key's frame in the keyboard's coordinate space, so a popup can sit over it.
-    var onHold: ((CGRect) -> Void)?
+    /// Gets the key's frame in the keyboard's coordinate space, so a popup can sit over it. Returns whether the hold
+    /// opened anything: when it didn't (a letter with no teams), lifting still types the key.
+    var onHold: ((CGRect) -> Bool)?
     var onSlide: ((CGPoint) -> Void)?
     var onLift: (() -> Void)?
     @ViewBuilder var label: (_ pressed: Bool) -> Label
@@ -137,8 +138,7 @@ struct KeyButton<Label: View>: View {
             timer = Task {
                 try? await Task.sleep(for: .milliseconds(400))
                 guard !Task.isCancelled, press.active else { return }
-                press.hold()
-                onHold(frame)
+                if onHold(frame) { press.hold() }
             }
         }
     }
@@ -213,7 +213,7 @@ struct LetterKey: View {
     var fontSize: CGFloat
     var lifts = true
     var onTap: () -> Void
-    var onHold: ((CGRect) -> Void)?
+    var onHold: ((CGRect) -> Bool)?
     var onSlide: ((CGPoint) -> Void)?
     var onLift: (() -> Void)?
 
