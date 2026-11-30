@@ -53,8 +53,8 @@ struct KeyRowsTests {
             let width = Self.width(&random)
             let unit = (width - 9 * RowLayout.spacing) / 10
             let count = Int.random(in: 1...9, using: &random)
-            let keys = (0..<count).map { _ in RowKey(.blank) }
-                + [RowKey(.blank, weight: Double.random(in: 0...1, using: &random), fills: true)]
+            let filler = RowKey(.blank, weight: Double.random(in: 0...1, using: &random), fills: true)
+            let keys = Array(repeating: RowKey(.blank), count: count) + [filler]
             let spans = RowLayout.spans(for: keys, width: width)
             for span in spans.dropLast() { #expect(near(span.width, unit), "seed \(seed)") }
         }
