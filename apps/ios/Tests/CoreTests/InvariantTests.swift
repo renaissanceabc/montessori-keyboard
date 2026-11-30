@@ -112,18 +112,17 @@ struct InvariantTests {
     }()
 
     @Test func `deleting deleteCount characters removes exactly the word and its spaces`() {
-        for text in Self.texts {
-            guard let trailing = TrailingWord(before: text) else {
+        for sample in Self.texts {
+            guard let trailing = TrailingWord(before: sample) else {
                 // No word: the text doesn't end in letters, spaces aside.
-                #expect(text.reversed().drop { $0 == " " }.first?.isLetter != true)
+                #expect(sample.reversed().drop { $0 == " " }.first?.isLetter != true)
                 continue
             }
-            let kept = String(text.dropLast(trailing.deleteCount))
+            let kept = String(sample.dropLast(trailing.deleteCount))
             let spaces = String(repeating: " ", count: trailing.trailingSpaces)
             let rebuilt = kept + trailing.word + spaces
-            let same = rebuilt == text
-            #expect(same, "\(text.debugDescription) rebuilt as \(rebuilt.debugDescription)")
-            #expect(trailing.word.allSatisfy(\.isLetter))
+            #expect(rebuilt == sample)
+            #expect(trailing.word.allSatisfy { $0.isLetter })
             // The word is the whole run: nothing kept just before it is a letter.
             #expect(kept.last?.isLetter != true)
         }

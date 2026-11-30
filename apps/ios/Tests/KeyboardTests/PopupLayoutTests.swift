@@ -37,7 +37,8 @@ struct PopupLayoutTests {
                 #expect(layout.frame.maxX <= CGFloat(width) - PopupLayout.margin + Self.tolerance)
                 #expect(layout.frame.minY >= 0)
                 // Each choice has its own slot, inside the popup.
-                #expect(Set(layout.chips.map(\.minX)).count == count)
+                let slots = Set(layout.chips.map { $0.minX })
+                #expect(slots.count == count)
                 #expect(layout.chips.allSatisfy { layout.frame.insetBy(dx: -0.01, dy: -0.01).contains($0) })
                 // A finger that wobbles on the held key keeps the letter itself.
                 let finger = CGPoint(x: tile.midX, y: tile.midY)
