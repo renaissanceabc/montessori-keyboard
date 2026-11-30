@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Where the phonogram popup and its choices sit, in the keyboard's coordinate space (`KeyboardView.space`).
-/// The letter's own tile sits over the held key, like Apple's accent picker, and its teams run on to the right.
+/// The letter's own tile sits over the held key, like Apple's accent picker, and its teams run on to the right (or,
+/// near the right edge, around it).
 /// A keyboard can't draw above its own frame, so over the top row the popup stops at the keyboard's top edge.
 struct PopupLayout: Equatable {
     static let chip = CGSize(width: 38, height: 44)
@@ -23,13 +24,20 @@ struct PopupLayout: Equatable {
         let x = min(max(anchor.midX - Self.inset - chipWidth / 2, Self.margin), width - Self.margin - size.width)
         let y = max(anchor.minY - 4 - size.height, 0)
         frame = CGRect(origin: CGPoint(x: x, y: y), size: size)
-        chips = (0..<max(count, 0)).map { index in
+        let slots = (0..<max(count, 0)).map { index in
             CGRect(
                 x: x + Self.inset + CGFloat(index) * (chipWidth + Self.gap),
                 y: y + Self.inset,
                 width: chipWidth,
                 height: Self.chip.height
             )
+        }
+        // Near an edge the popup can't center on the key, so the letter takes whichever slot is nearest it and the
+        // teams fill the rest in order. The finger starts on the letter, so a wobble before sliding keeps it.
+        let home = slots.indices.min { abs(slots[$0].midX - anchor.midX) < abs(slots[$1].midX - anchor.midX) } ?? 0
+        chips = slots.indices.map { choice in
+            if choice == 0 { return slots[home] }
+            return slots[choice <= home ? choice - 1 : choice]
         }
     }
 

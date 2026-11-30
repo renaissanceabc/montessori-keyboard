@@ -38,25 +38,44 @@ struct KeyRow: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard !subviews.isEmpty else { return }
-        let weights = subviews.map { $0[KeyWeight.self] }
-        let fills = subviews.map { $0[KeyFills.self] }
-        let inner = weights.indices.map { subviews[$0][KeySpans.self] ? max(weights[$0] - 1, 0) * spacing : 0 }
-        let gaps = spacing * CGFloat(subviews.count - 1) + inner.reduce(0, +)
+        let frames = Self.frames(
+            weights: subviews.map { $0[KeyWeight.self] },
+            fills: subviews.map { $0[KeyFills.self] },
+            spans: subviews.map { $0[KeySpans.self] },
+            width: bounds.width,
+            spacing: spacing
+        )
+        for (subview, frame) in zip(subviews, frames) {
+            subview.place(
+                at: CGPoint(x: bounds.minX + frame.x, y: bounds.minY),
+                proposal: ProposedViewSize(width: frame.width, height: height))
+        }
+    }
+
+    /// Each key's left edge and width in a row `width` wide. Pure, so the tests and `Proofs/layout.py` can hold it
+    /// to its promises: a tile is the same width in every row, and a row with a key that fills meets both edges.
+    static func frames(
+        weights: [CGFloat], fills: [Bool], spans: [Bool], width: CGFloat, spacing: CGFloat
+    ) -> [(x: CGFloat, width: CGFloat)] {
+        guard !weights.isEmpty else { return [] }
+        let inner = weights.indices.map { spans[$0] ? max(weights[$0] - 1, 0) * spacing : 0 }
+        let gaps = spacing * CGFloat(weights.count - 1) + inner.reduce(0, +)
         let weight = weights.reduce(0, +)
-        var unit = (bounds.width - spacing * 9) / 10
-        if weight * unit + gaps > bounds.width { unit = (bounds.width - gaps) / weight }
+        var unit = (width - spacing * 9) / 10
+        if weight * unit + gaps > width { unit = (width - gaps) / weight }
         let fillWeight = weights.indices.filter { fills[$0] }.map { weights[$0] }.reduce(0, +)
-        let spare = fillWeight > 0 ? max(bounds.width - (weight * unit + gaps), 0) : 0
+        let spare = fillWeight > 0 ? max(width - (weight * unit + gaps), 0) : 0
         let widths = weights.indices.map { i in
             weights[i] * unit + inner[i] + (fills[i] ? spare * weights[i] / fillWeight : 0)
         }
-        let total = widths.reduce(0, +) + spacing * CGFloat(subviews.count - 1)
-        var x = bounds.minX + (bounds.width - total) / 2
-        for (subview, width) in zip(subviews, widths) {
-            subview.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: height))
-            x += width + spacing
+        let total = widths.reduce(0, +) + spacing * CGFloat(weights.count - 1)
+        var x = (width - total) / 2
+        var frames: [(x: CGFloat, width: CGFloat)] = []
+        for keyWidth in widths {
+            frames.append((x: x, width: keyWidth))
+            x += keyWidth + spacing
         }
+        return frames
     }
 }
 
@@ -67,8 +86,9 @@ struct KeyButton<Label: View>: View {
     var accessibilityLabel: String
     var repeats = false
     var onTap: () -> Void
-    /// Gets the key's frame in the keyboard's coordinate space, so a popup can sit over it.
-    var onHold: ((CGRect) -> Void)?
+    /// Gets the key's frame in the keyboard's coordinate space, so a popup can sit over it. Returns whether the hold
+    /// opened anything: when it didn't (a letter with no teams), lifting still types the key.
+    var onHold: ((CGRect) -> Bool)?
     var onSlide: ((CGPoint) -> Void)?
     var onLift: (() -> Void)?
     @ViewBuilder var label: (_ pressed: Bool) -> Label
@@ -123,8 +143,7 @@ struct KeyButton<Label: View>: View {
             timer = Task {
                 try? await Task.sleep(for: .milliseconds(400))
                 guard !Task.isCancelled else { return }
-                held = true
-                onHold(frame)
+                held = onHold(frame)
             }
         }
     }
@@ -200,7 +219,7 @@ struct LetterKey: View {
     var fontSize: CGFloat
     var lifts = true
     var onTap: () -> Void
-    var onHold: ((CGRect) -> Void)?
+    var onHold: ((CGRect) -> Bool)?
     var onSlide: ((CGPoint) -> Void)?
     var onLift: (() -> Void)?
 

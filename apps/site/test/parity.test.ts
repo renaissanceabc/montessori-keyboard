@@ -1,0 +1,42 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import { BEADS, FAMILIES, PHONOGRAMS } from "../lib/keyboard";
+
+/**
+ * The site draws the keyboard from its own copy of the app's tables. These read the Swift sources and
+ * hold the copy to them, so a change to one side fails here until the other follows (docs/invariants.md).
+ */
+const coreDir = join(import.meta.dirname, "..", "..", "ios", "Sources", "Core");
+const core = (file: string) => readFileSync(join(coreDir, file), "utf8");
+
+/** `"a": ["ai", "ay"],` lines of a Swift dictionary literal, as a record. */
+function swiftTable(source: string, name: string): Record<string, string[]> {
+  const body = source.slice(source.indexOf(name)).split("]\n")[0] ?? "";
+  const table: Record<string, string[]> = {};
+  for (const [, key = "", list = ""] of body.matchAll(/"(\w+)": \[([^\]]*)\]/g)) {
+    table[key] = [...list.matchAll(/"(\w+)"/g)].map((m) => m[1] ?? "");
+  }
+  return table;
+}
+
+describe("the site's keyboard matches the app's", () => {
+  it("offers the same phonograms on the same tiles", () => {
+    expect(PHONOGRAMS).toEqual(swiftTable(core("Phonograms.swift"), "byLetter"));
+  });
+
+  it("uses the app's word families, word for word", () => {
+    const app = swiftTable(core("WordFamilies.swift"), "families");
+    for (const [family, words] of Object.entries(FAMILIES)) {
+      expect(app[family]).toEqual(words);
+    }
+  });
+
+  it("paints the bead stair in the app's colors", () => {
+    const hexes = [...core("Beads.swift").matchAll(/0x([0-9A-F]{6}),\s+\/\/ \d/g)].map((m) => `#${m[1]}`);
+    const ten = /ten: UInt32 = 0x([0-9A-F]{6})/.exec(core("Beads.swift"))?.[1];
+    expect(BEADS.map((b) => b.color)).toEqual([...hexes, `#${ten}`]);
+  });
+});

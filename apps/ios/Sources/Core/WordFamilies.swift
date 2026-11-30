@@ -30,10 +30,18 @@ public enum WordFamilies {
     ]
 
     /// The ending the word belongs to, if it's in a family. "Cat" and "cat" both give "at".
+    /// The ending must follow only consonants, as in a word family ("c-at", "fl-at"): "boat" and "great" end in
+    /// "at" but don't rhyme with cat, so they get none.
     public static func family(of word: String) -> String? {
         let lower = word.lowercased()
         guard lower.count >= 2 else { return nil }
-        return families.keys.filter { lower.hasSuffix($0) }.max { $0.count < $1.count }
+        return families.keys.filter { lower.hasSuffix($0) && isOnset(lower.dropLast($0.count)) }
+            .max { $0.count < $1.count }
+    }
+
+    /// Letters that can start a family word: consonants only. "y" counts as one, as on the tiles.
+    static func isOnset(_ letters: Substring) -> Bool {
+        letters.allSatisfy { $0.isLetter && LetterKind($0) == .consonant }
     }
 
     /// Other words in the family, without the word itself. Empty when it has no family.

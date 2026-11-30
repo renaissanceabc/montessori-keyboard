@@ -122,7 +122,7 @@ struct StripView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 44)
+        .frame(height: KeyboardView.stripHeight)
     }
 
     /// Three rhymes in three equal slots, like the system suggestion bar. With none, the strip is blank.

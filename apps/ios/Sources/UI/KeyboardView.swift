@@ -119,7 +119,10 @@ public struct KeyboardView: View {
 
     private var rows: [[Character]] { model.settings.order.rows }
 
-    private var functionWeight: CGFloat { model.settings.order == .abc ? 1 : 1.45 }
+    private var functionWeight: CGFloat { Self.functionWeight(for: model.settings.order) }
+
+    /// How wide shift and delete are, in tiles: ABC's 8-letter last row fills the grid with them at one tile each.
+    static func functionWeight(for order: KeyOrder) -> CGFloat { order == .abc ? 1 : 1.45 }
 
     @ViewBuilder private var letterRows: some View {
         ForEach(Array(rows.enumerated()), id: \.offset) { index, row in

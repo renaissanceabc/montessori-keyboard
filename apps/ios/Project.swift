@@ -123,13 +123,23 @@ let project = Project(
             sources: ["Tests/CoreTests/**"],
             dependencies: [.target(name: "MontessoriCore")]
         ),
+        // The keyboard's rules: key-row and popup layout, and KeyboardModel's state through every short run of keys.
+        .target(
+            name: "KeyboardTests",
+            destinations: .iOS,
+            product: .unitTests,
+            bundleId: "\(bundleIdPrefix).keyboardtests",
+            deploymentTargets: deploymentTarget,
+            sources: ["Tests/KeyboardTests/**"],
+            dependencies: [.target(name: "MontessoriCore"), .target(name: "MontessoriUI")]
+        ),
     ],
     schemes: [
         .scheme(
             name: "MontessoriKeyboard",
             shared: true,
             buildAction: .buildAction(targets: ["MontessoriKeyboard"]),
-            testAction: .targets(["CoreTests"]),
+            testAction: .targets(["CoreTests", "KeyboardTests"]),
             runAction: .runAction(executable: "MontessoriKeyboard")
         ),
         .scheme(
