@@ -121,7 +121,8 @@ struct InvariantTests {
             let kept = String(text.dropLast(trailing.deleteCount))
             let spaces = String(repeating: " ", count: trailing.trailingSpaces)
             let rebuilt = kept + trailing.word + spaces
-            #expect(rebuilt == text)
+            let same = rebuilt == text
+            #expect(same, "\(text.debugDescription) rebuilt as \(rebuilt.debugDescription)")
             #expect(trailing.word.allSatisfy(\.isLetter))
             // The word is the whole run: nothing kept just before it is a letter.
             #expect(kept.last?.isLetter != true)
