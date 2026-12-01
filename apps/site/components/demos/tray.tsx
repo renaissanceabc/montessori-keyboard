@@ -97,27 +97,48 @@ type Key = {
   id: string;
   w?: number;
   node: ReactNode;
-  kind: "letter" | "fn" | "digit" | "mark";
+  kind: "letter" | "fn" | "digit" | "mark" | "blank";
   letter?: string;
+  /** Shares the room left over, so the row meets both edges (RowKey.fills). */
+  fills?: boolean;
+  /** Keys that together take the room of `w` tiles, gaps included (RowKey.spans). */
+  parts?: Key[];
 };
 
-/** Lays a row on the app's ten-tile grid: tiles one unit wide, wider keys in units, the row centered. */
+/**
+ * Lays a row on the app's ten-tile grid, as RowLayout.spans does in KeyRows.swift: tiles one unit wide,
+ * wider keys in units, keys that fill sharing the spare room, the row centered. Blanks only hold room.
+ */
 function layout(width: number, keys: Key[]) {
   const W = width - 6;
   const weights = keys.map((k) => k.w ?? 1);
-  const gaps = GAP * (keys.length - 1);
+  const inner = keys.map((k, i) => (k.parts ? Math.max(weights[i] - 1, 0) * GAP : 0));
+  const gaps = GAP * (keys.length - 1) + inner.reduce((a, b) => a + b, 0);
   const sum = weights.reduce((a, b) => a + b, 0);
   let unit = (W - GAP * 9) / 10;
 
   if (sum * unit + gaps > W) unit = (W - gaps) / sum;
-  let x = 3 + (W - (sum * unit + gaps)) / 2;
+  const fillWeight = keys.reduce((a, k, i) => a + (k.fills ? weights[i] : 0), 0);
+  const spare = fillWeight > 0 ? Math.max(W - (sum * unit + gaps), 0) : 0;
+  const widths = keys.map(
+    (k, i) => weights[i] * unit + inner[i] + (k.fills ? (spare * weights[i]) / fillWeight : 0),
+  );
+  const total = widths.reduce((a, b) => a + b, 0) + GAP * (keys.length - 1);
+  let x = 3 + (W - total) / 2;
 
-  return keys.map((k, i) => {
-    const w = weights[i] * unit;
-    const at = { ...k, x, w };
+  return keys.flatMap((k, i) => {
+    const w = widths[i];
+    const start = x;
+
     x += w + GAP;
+    if (k.parts) {
+      const n = k.parts.length;
+      const pw = (w - GAP * (n - 1)) / n;
 
-    return at;
+      return k.parts.map((part, j) => ({ ...part, x: start + j * (pw + GAP), w: pw }));
+    }
+
+    return k.kind === "blank" ? [] : [{ ...k, x: start, w }];
   });
 }
 
@@ -219,8 +240,8 @@ function rows(
       }));
 
       if (i === 2) {
-        keys.unshift({ id: "shift", w: fw, kind: "fn", node: ICONS.shift });
-        keys.push({ id: "delete", w: fw, kind: "fn", node: ICONS.delete });
+        keys.unshift({ id: "shift", w: fw, fills: true, kind: "fn", node: ICONS.shift });
+        keys.push({ id: "delete", w: fw, fills: true, kind: "fn", node: ICONS.delete });
       }
       out.push(keys);
     });
@@ -238,17 +259,33 @@ function rows(
       })),
     );
     out.push([..."-/:;()$&@"].map((s) => ({ id: s, kind: "mark", node: s })));
+    // Bare tray under shift, the marks across the letters' room, delete where it sits on the letters.
     out.push([
-      ...[...".,?!'"].map((s): Key => ({ id: s, w: 1.4, kind: "mark", node: s })),
-      { id: "delete", w: 1.45, kind: "fn", node: ICONS.delete },
+      { id: "blank", w: fw, fills: true, kind: "blank", node: null },
+      {
+        id: "marks",
+        w: ROWS[order][2].length,
+        kind: "mark",
+        node: null,
+        parts: [...".,?!'"].map((s): Key => ({ id: s, kind: "mark", node: s })),
+      },
+      { id: "delete", w: fw, fills: true, kind: "fn", node: ICONS.delete },
     ]);
   }
 
   out.push([
-    { id: "123", w: globe ? 1.5 : 2.3, kind: "fn", node: layer === "letters" ? "123" : "abc" },
-    ...(globe ? [{ id: "globe", w: 1.2, kind: "fn" as const, node: ICONS.globe }] : []),
-    { id: "space", w: globe ? 4.6 : 5, kind: "fn", node: "space" },
-    { id: "return", w: globe ? 2 : 2.3, kind: "fn", node: ICONS.return },
+    {
+      id: "123",
+      w: globe ? 1.5 : 2.3,
+      fills: true,
+      kind: "fn",
+      node: layer === "letters" ? "123" : "abc",
+    },
+    ...(globe
+      ? [{ id: "globe", w: 1.2, fills: true, kind: "fn" as const, node: ICONS.globe }]
+      : []),
+    { id: "space", w: globe ? 4.6 : 5, fills: true, kind: "fn", node: null },
+    { id: "return", w: globe ? 2 : 2.3, fills: true, kind: "fn", node: ICONS.return },
   ]);
 
   return out;

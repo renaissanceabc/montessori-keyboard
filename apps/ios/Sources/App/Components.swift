@@ -4,18 +4,16 @@ import MontessoriUI
 import SwiftUI
 import UIKit
 
-/// The dark, full-width button at the bottom of setup screens.
+/// The dark, full-width button at the bottom of setup screens: 52pt tall on every page, so it reads as one button.
 struct PrimaryButton: View {
     var title: String
     var systemImage: String?
-    var height: CGFloat = 52
     var action: () -> Void
     @Environment(\.palette) private var palette
 
-    init(_ title: String, systemImage: String? = nil, height: CGFloat = 52, action: @escaping () -> Void) {
+    init(_ title: String, systemImage: String? = nil, action: @escaping () -> Void) {
         self.title = title
         self.systemImage = systemImage
-        self.height = height
         self.action = action
     }
 
@@ -25,8 +23,8 @@ struct PrimaryButton: View {
                 if let systemImage { Image(systemName: systemImage) }
                 Text(title)
             }
-            .font(TileFont.text(height < 52 ? 16 : 17, weight: .semibold))
-            .frame(maxWidth: .infinity, minHeight: height)
+            .font(TileFont.text(17, weight: .semibold))
+            .frame(maxWidth: .infinity, minHeight: 52)
             .foregroundStyle(palette.paper)
             .background(palette.ink, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }

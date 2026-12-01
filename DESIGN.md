@@ -4,11 +4,11 @@ The sizes, colors and type the code depends on. Change them here and in the code
 
 ## Tiles
 
-- Letter tiles are 46pt tall, 7pt corners, on a ten-tile grid with 6pt gaps, 11pt between rows and 3pt at the sides. Every row uses the same tile width; the third row scales down to fit shift and delete.
+- Letter tiles are 46pt tall on iPhone and 60pt on iPad (where letters, numerals and marks grow by the same ratio), 7pt corners, on a ten-tile grid with 6pt gaps, 11pt between rows and 3pt at the sides. Every row uses the same tile width; shift, delete and the bottom row grow to meet the tray's edges.
 - A tile is a gradient face on a darker edge 2pt below it, over a soft shadow, all drawn from parts. Pressed, the face sinks 2pt onto the edge at once and rises over 80ms, keeping its color. Only shift, when on, gets the pale face, and it stays raised.
 - Shift, delete and return are drawn strokes (1.8pt, round caps). The space bar is blank.
 - Vowels are blue, consonants red, "y" included in red, as in the classroom box.
-- ABC rows: `abcdefghi`, `jklmnopqr`, `stuvwxyz`. QWERTY as usual. Shift and delete are 1 tile wide in ABC and 1.45 in QWERTY. With capitals off, shift's slot stays empty, so nothing moves.
+- ABC rows: `abcdefghij`, `klmnopqrs`, `tuvwxyz`, the same 10/9/7 shape as QWERTY. QWERTY as usual. Shift and delete take the room the last row leaves. With capitals off, shift's slot stays empty, so nothing moves.
 - Bottom row: 123 (2.3), space (5), return (2.3). When iOS asks for a globe: 123 (1.5), globe (1.2), space (4.6), return (2).
 
 ## Colors

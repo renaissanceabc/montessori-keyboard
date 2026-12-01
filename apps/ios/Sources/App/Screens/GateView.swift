@@ -66,7 +66,7 @@ struct GateView: View {
             }
 
             if let biometry = Biometry.current {
-                PrimaryButton(biometry.title, systemImage: biometry.symbol, height: 48) { authenticate() }
+                PrimaryButton(biometry.title, systemImage: biometry.symbol) { authenticate() }
             }
         }
         .padding(.horizontal, 24)
