@@ -34,7 +34,7 @@ jobs:
       run:
         working-directory: apps/ios
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Select Xcode
         run: |
@@ -42,7 +42,7 @@ jobs:
           xcodebuild -version
 
       # Installs the Tuist and SwiftLint pinned in mise.toml and caches them between runs.
-      - uses: jdx/mise-action@v2
+      - uses: jdx/mise-action@v4
         with:
           install_args: tuist swiftlint
           cache: true
@@ -56,7 +56,7 @@ jobs:
       # The precompiled SDK and framework modules: the slow part of a cold build that
       # doesn't depend on our sources. Keyed on Xcode, so a new Xcode starts fresh.
       - name: Cache module cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: apps/ios/build/ModuleCache.noindex
           key: ios-modules-${{ runner.os }}-xcode${{ env.XCODE_VERSION }}-${{ hashFiles('apps/ios/Project.swift') }}
@@ -118,7 +118,7 @@ jobs:
           done
           ls shots
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && github.event_name != 'push'
         with:
           name: screenshots
