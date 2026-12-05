@@ -549,7 +549,10 @@ pre {
     right: 0;
     margin: 0;
   }
+  /* Clear of the theme switch (three 28px buttons, 92px in all) by 12px: on the
+     narrowest phones the name wraps to two lines, as in the sidebar, rather than running under it. */
   .wordmark {
+    max-width: calc(100% - 104px);
     margin-bottom: 12px;
   }
   /* On a phone the name is one line: the logo stays a little taller than it. */
