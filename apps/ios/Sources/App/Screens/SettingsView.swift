@@ -196,7 +196,7 @@ struct NumbersOptionsView: View {
         OptionsPage(title: "Numbers", subtitle: "How the 123 keys show quantity.") {
             card(.beads, "Each key shows its number as bead-stair beads, so 3 is always three pink beads.")
             card(.rods, "Red and blue stripes, like the number rods. One stripe per unit.")
-            card(.plain, "Just the numerals.")
+            card(.plain, "Numerals only.")
         }
     }
 
