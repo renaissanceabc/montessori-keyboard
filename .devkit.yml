@@ -2,7 +2,7 @@ devkit: v1
 skills:
   - swift
   - emil
-  - nextjs
+  - stageshow
 review: claude
 release: true
 dependabot:
