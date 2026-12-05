@@ -14,6 +14,17 @@
        of it, not against its left edge */
     margin-inline: auto;
   }
+  /* Before the script measures its box (no data-fit yet), keep the wide
+     design's shape and hide the stage, so a slow load never shows it at full
+     size, cut off, then jumping smaller. Without scripts it shows as drawn. */
+  .ss-fit:not([data-fit]) {
+    aspect-ratio: var(--ss-w) / var(--ss-h);
+  }
+  @media (scripting: enabled) {
+    .ss-fit:not([data-fit]) > .ss-stage {
+      visibility: hidden;
+    }
+  }
 
   .ss-stage {
     /* Surfaces */

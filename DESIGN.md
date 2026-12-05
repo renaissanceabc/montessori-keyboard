@@ -11,6 +11,10 @@ The sizes, colors and type the code depends on. Change them here and in the code
 - ABC rows: `abcdefghij`, `klmnopqrs`, `tuvwxyz`, the same 10/9/7 shape as QWERTY. QWERTY as usual. Shift and delete take the room the last row leaves. With capitals off, shift's slot stays empty, so nothing moves.
 - Bottom row: 123 (2.3), space (5), return (2.3). When iOS asks for a globe: 123 (1.5), globe (1.2), space (4.6), return (2).
 
+- **Every key that types a character lifts a copy of its tile while pressed: letters, digits and marks alike.** Shift, delete, return, 123, globe and space don't lift.
+  Why: one press behavior for every typing key (_inferred_). On iPad the 60pt lift is clipped over the top row (see `apps/ios/Proofs/layout.py`, ENG-2967); fix the clip, don't drop the lift.
+  <!-- 2026-11-30: Karel picked "digit and mark keys lift like letters" (ENG-2627) -->
+
 ## Colors
 
 |           | Maple (light)          | Walnut (dark)          |
@@ -31,9 +35,19 @@ Allo everywhere: Bold for tiles and headings, Regular for children's writing, an
 
 44pt above the tiles. Rhymes (default: three rhymes in three equal slots, no family label, blank when there are none), Word mat (tap a letter, then a tile, to change it) or Quiet. The strip never shows helper text. It never autocorrects. Holding a tile opens its phonograms in a popup over the tile instead, like Apple's accent picker; over the top row the popup stops at the keyboard's top edge, because a keyboard can't draw above its frame.
 
+- **Rhymes never shows the word being typed, as tiles or as text, not even while there are no rhymes.** Only Word mat, which a grown-up picks in Settings, shows the last word as tiles.
+  Why: Karel: showing the typed word as tappable tiles is "confusing for kids".
+  <!-- 2026-11-18: rejected the typed-word-as-tiles strip direction -->
+
 ## Icon
 
 Three tiles stacked as a triangle, a on top and b c below, drawn by `scripts/icons.py`. The tiles have a faint wood grain and a lit top edge, and the letters look cut into them. It is maple only: one icon in light and dark mode, with no dark or tinted variant. The favicon is the same triangle filling a transparent square, drawn separately at each size.
+
+## App
+
+- **The main button (`PrimaryButton`, `Components.swift`) is 52pt tall on every device and page, iPad included.**
+  Why: it reads as one button wherever it appears (_inferred_, from the code comment).
+  <!-- 2026-11-30: Karel picked "main button 52pt everywhere" (ENG-2627) -->
 
 ## Settings preview
 

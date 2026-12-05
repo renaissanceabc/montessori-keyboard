@@ -22,6 +22,19 @@ An iOS keyboard for young learners modelled on the Montessori moveable alphabet 
 - Docs move with the code: a change to a feature updates its page in `docs/features/`.
 - Commits and PR titles are Conventional Commits, lowercase, 72 characters max. Scopes are in `commitlint.config.ts`.
 
+### What enforces each rule
+
+A rule here with nothing enforcing it is one an agent will break again. When a correction repeats, enforce it and add a row; drop the row once the mistake can't happen.
+
+| Rule                                                                                                   | Enforced by                                                                                                                                                                        | Past mistakes                                          |
+| :----------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------- |
+| Colors live only in `Palette` (`Theme.swift`), bead and rod colors only in `BeadStair` (`Beads.swift`) | `scripts/swift-rules.ts` rule `palette`, in `bun run lint` (CI Check) and pre-commit                                                                                               | `594a476`, `7d94e91` (raw hex in `NumberMarks.swift`)  |
+| Swift is formatted by swift-format (`apps/ios/.swift-format`)                                          | `swift-format lint` in the iOS job (macOS only); its whitespace part (trailing spaces, tabs, blank-line runs, the file's last line) also in `scripts/swift-rules.ts` rule `layout` | `954876c` (#31 merged unformatted; `27e222f` fixed it) |
+| No `Co-Authored-By: Claude` or `Claude-Session:` trailer in a commit                                   | commitlint rule `no-agent-trailers`, in the commit-msg hook                                                                                                                        | branch commits in #1 to #26, e.g. `4cb0ba1`'s          |
+| A feature that changes the app or keyboard updates `docs/features/`                                    | `scripts/feature-docs.ts` in the pre-push hook: a `feat` branch that changes `apps/ios/Sources` Swift and no feature page fails, unless a commit body says `Docs: none, <reason>`  | `5e3ae4d` (#3), `3b13733` (#13), `4018af7` (#23)       |
+| Bead colors in `Beads.swift` match `apps/site/lib/keyboard.ts`                                         | `apps/site/test/parity.test.ts`, in `bun run test`                                                                                                                                 | none yet                                               |
+| Never commit the generated `.xcodeproj` or `.xcworkspace`                                              | `.gitignore`                                                                                                                                                                       | none yet                                               |
+
 ## Checks
 
 - Lint and format: `bun run lint`, `bun run format:check`. Swift on macOS: `bun run lint:swift`, `bun run format:swift`. lefthook runs them on commit and push.

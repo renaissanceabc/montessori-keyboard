@@ -14,6 +14,10 @@ pre-commit:
         - "**/*.xcassets/**"
       run: bunx oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
+    # Repo rules for Swift that need no Swift toolchain, so they run in cloud sessions too.
+    - name: swift-rules
+      glob: "apps/ios/**/*.swift"
+      run: bun scripts/swift-rules.ts {staged_files}
     # Swift tools come from Xcode (swift-format) and mise (swiftlint), so a machine without them
     # skips this and CI's iOS job catches it.
     - name: swift-format
@@ -45,6 +49,8 @@ pre-push:
       run: bun run typecheck
     - name: test
       run: bun run test
+    - name: feature-docs
+      run: bun scripts/feature-docs.ts
 
 commit-msg:
   jobs:

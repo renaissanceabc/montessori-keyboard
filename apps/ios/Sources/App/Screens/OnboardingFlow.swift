@@ -34,7 +34,7 @@ struct WelcomeView: View {
         VStack(spacing: 30) {
             TileTrio().padding(.top, 40)
             ScreenHeading(
-                title: "A keyboard for\nyoung learners", subtitle: "A moveable alphabet in the palm of your hands",
+                title: "A keyboard for\nyoung learners", subtitle: "The moveable alphabet, as a keyboard for every app",
                 centered: true)
             VStack(alignment: .leading, spacing: 18) {
                 point(
@@ -44,7 +44,7 @@ struct WelcomeView: View {
                     icon: AnyView(DecorTile(letter: "m", size: 18)), title: "Big, clear tiles",
                     detail: "Lowercase print, like the moveable alphabet.")
                 point(
-                    icon: AnyView(Image(systemName: "lock")), title: "Private by design",
+                    icon: AnyView(Image(systemName: "lock")), title: "Nothing collected",
                     detail: "No ads, no accounts. Nothing leaves this \(Device.name).")
                 point(
                     icon: AnyView(Image(systemName: "heart")), title: "Open source",
@@ -52,7 +52,7 @@ struct WelcomeView: View {
             }
             Spacer(minLength: 0)
             VStack(spacing: 10) {
-                Text("Takes about 1 min").font(TileFont.text(13.5)).foregroundStyle(palette.muted)
+                Text("Takes about a minute").font(TileFont.text(13.5)).foregroundStyle(palette.muted)
                 PrimaryButton("Set up keyboard", action: next)
             }
         }

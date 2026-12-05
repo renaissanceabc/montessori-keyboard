@@ -36,7 +36,7 @@ export default function Install() {
       <section id="source">
         <h2>Build from source</h2>
         <p>
-          Needs a Mac with Xcode, Tuist and Bun. The{" "}
+          You need a Mac with Xcode, Tuist and Bun. The{" "}
           <ExternalLink href={site.githubUrl}>README</ExternalLink> has the details.
         </p>
         <pre>{`bun install

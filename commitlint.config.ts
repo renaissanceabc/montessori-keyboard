@@ -18,7 +18,16 @@ const trailer = /^[A-Za-z][\w-]*: \S/;
 // trailer. The matcher keys on that line. Human commits are still checked.
 const dependabotSignoff = /^Signed-off-by: dependabot\[bot\] <support@github.com>$/m;
 
-type Commit = { subject: string | null; body: string | null; footer: string | null };
+// Agent tools add these trailers to every commit, and agents kept them (dozens of commits in
+// #1 to #26). AGENTS.md says no: history should read as the repo's own.
+const agentTrailer = /^(Co-Authored-By: Claude\b|Claude-Session:)/im;
+
+type Commit = {
+  subject: string | null;
+  body: string | null;
+  footer: string | null;
+  raw?: string | null;
+};
 
 export default {
   extends: ["@commitlint/config-conventional"],
@@ -35,6 +44,10 @@ export default {
             "start the subject with a lowercase letter (names inside it keep their case)",
           ];
         },
+        "no-agent-trailers": ({ raw }: Commit) => [
+          !agentTrailer.test(raw ?? ""),
+          "drop the Co-Authored-By: Claude and Claude-Session: lines, even when your tool adds them (AGENTS.md › Pull requests)",
+        ],
         "body-max-lines": ({ body, footer }: Commit, _when: string, max = maxBodyLines) => {
           const lines = `${body ?? ""}\n${footer ?? ""}`
             .split("\n")
@@ -71,6 +84,7 @@ export default {
     "subject-full-stop": [2, "never", "."],
     "body-max-line-length": [2, "always", 100],
     "body-max-lines": [2, "always", maxBodyLines],
+    "no-agent-trailers": [2, "always"],
     "footer-max-line-length": [2, "always", 100],
   },
 };

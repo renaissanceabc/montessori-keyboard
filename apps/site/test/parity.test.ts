@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { BEADS, FAMILIES, PHONOGRAMS } from "../lib/keyboard";
+import { BEADS, FAMILIES, PHONOGRAMS, ROWS } from "../lib/keyboard";
 
 /**
  * The site draws the keyboard from its own copy of the app's tables. These read the Swift sources and
@@ -31,6 +31,15 @@ describe("the site's keyboard matches the app's", () => {
     const app = swiftTable(core("WordFamilies.swift"), "families");
     for (const [family, words] of Object.entries(FAMILIES)) {
       expect(app[family]).toEqual(words);
+    }
+  });
+
+  it("lays the letters in the app's rows, in both orders", () => {
+    const letters = core("Letters.swift");
+    for (const order of ["abc", "qwerty"] as const) {
+      const line = new RegExp(`case \\.${order}: \\[([^\\]]*)\\]`).exec(letters)?.[1] ?? "";
+      const app = [...line.matchAll(/"(\w+)"/g)].map((m) => [...(m[1] ?? "")]);
+      expect(ROWS[order]).toEqual(app);
     }
   });
 

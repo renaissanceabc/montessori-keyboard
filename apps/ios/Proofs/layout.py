@@ -156,4 +156,22 @@ for n in (2, 3, 4, 5, 6, 8):
         on_a_tile,
     )
 
+# A pressed letter, digit or mark lifts a copy 1.35 times the key's height, its bottom 0.26 of the way down the key
+# (LiftedTile in Keys.swift). Over the top row it rises past the key by 1.09 times the tile height, into the strip
+# (44pt) and the tray's top inset (8pt) (KeyboardView.swift). Apple's keyboard extensions can't draw above their frame,
+# so any more is cut off. The tile is 46pt on iPhone and 60pt on iPad (KeyboardView.tileHeight).
+LIFT_H, LIFT_BOTTOM = RealVal(135) / 100, RealVal(26) / 100
+ROOM_ABOVE_TOP_ROW = 44 + 8
+tile = Real("tile")
+lift_fits = tile * LIFT_H - tile * LIFT_BOTTOM <= ROOM_ABOVE_TOP_ROW
+
+print("Lifted tile")
+check("iPhone, strip on: a top-row tile's lifted copy stays inside the keyboard", lift_fits, tile == 46)
+check(
+    "iPad, strip on, open (ENG-2967): a top-row tile's lifted copy stays inside the keyboard",
+    lift_fits,
+    tile == 60,
+    expect_counterexample=True,
+)
+
 sys.exit(1 if failures else 0)
