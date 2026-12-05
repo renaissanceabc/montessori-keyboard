@@ -18,9 +18,9 @@ export default function Credits() {
           a b c d e f g
         </p>
         <p>
-          A friendly sans by Josh Puckett. We turn on its single-storey a, its tailed l and its
-          serifed I, so the letters look the way children learn to write them. The print tiles, the
-          app and this site use it.{" "}
+          A sans-serif typeface by Josh Puckett. We turn on its single-storey a, its tailed l and
+          its serifed I, so the letters look the way children learn to write them. The print tiles,
+          the app and this site use it.{" "}
           <ExternalLink href="https://allo.joshpuckett.me">allo.joshpuckett.me</ExternalLink> · SIL
           Open Font License 1.1
         </p>

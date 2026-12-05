@@ -14,6 +14,24 @@ export function Sidebar() {
   const isOn = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
+  // On a phone the pages are a row that scrolls sideways: bring the page you're on into it, so it isn't off the edge.
+  const pages = useRef<HTMLUListElement>(null);
+  const current = PAGES.findIndex((p) => isOn(p.href));
+
+  useLayoutEffect(() => {
+    const row = pages.current;
+    const on = row?.querySelector<HTMLElement>(`:scope > li:nth-child(${current + 1}) > a`);
+
+    if (!row || !on || row.scrollWidth <= row.clientWidth) return;
+    const left = on.offsetLeft - row.offsetLeft;
+    const right = left + on.offsetWidth;
+
+    if (left < row.scrollLeft || right > row.scrollLeft + row.clientWidth) {
+      // 16px: the page's gutter, as the row's own left padding.
+      row.scrollLeft = left < row.scrollLeft ? left - 16 : right - row.clientWidth + 16;
+    }
+  }, [current]);
+
   return (
     <aside className="sidebar">
       <Link className="wordmark" href="/">
@@ -21,7 +39,7 @@ export function Sidebar() {
         montessori keyboard
       </Link>
       <nav className="toc" aria-label="Site">
-        <ul>
+        <ul ref={pages}>
           {PAGES.map((p) => (
             <li key={p.href}>
               <Link

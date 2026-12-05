@@ -57,7 +57,7 @@ export default function Overview() {
         <h2>On iPad</h2>
         <p>
           The same tiles on the bigger screen. They stretch to its width and keep their height, so a
-          child’s finger finds them just as easily.
+          child’s finger finds them as easily.
         </p>
         <PadScene />
       </section>
