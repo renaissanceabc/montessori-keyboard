@@ -129,6 +129,12 @@
     bottom: 12px;
   }
 }
+/* A finger's 44px hit area around the 28px button. */
+.mk-pause::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
 .mk-pause:active {
   transform: scale(0.92);
 }

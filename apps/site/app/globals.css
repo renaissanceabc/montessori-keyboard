@@ -488,6 +488,15 @@ pre {
     background-color var(--dur-press) var(--ease-out),
     transform var(--dur-press) var(--ease-out);
 }
+/* A finger's 44px tall hit area around each small button; 1px a side meets the next one's. */
+.theme-switch button {
+  position: relative;
+}
+.theme-switch button::after {
+  content: "";
+  position: absolute;
+  inset: -10px -1px;
+}
 .theme-switch button:active {
   transform: scale(0.92);
 }
