@@ -49,6 +49,8 @@ pre-push:
       run: bun run typecheck
     - name: test
       run: bun run test
+    - name: feature-docs
+      run: bun scripts/feature-docs.ts
 
 commit-msg:
   jobs:
