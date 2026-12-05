@@ -22,6 +22,16 @@ An iOS keyboard for young learners modelled on the Montessori moveable alphabet 
 - Docs move with the code: a change to a feature updates its page in `docs/features/`.
 - Commits and PR titles are Conventional Commits, lowercase, 72 characters max. Scopes are in `commitlint.config.ts`.
 
+### What enforces each rule
+
+A rule here with nothing enforcing it is one an agent will break again. When a correction repeats, enforce it and add a row; drop the row once the mistake can't happen.
+
+| Rule                                                                                                   | Enforced by                                                                          | Past mistakes                                         |
+| :----------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- | :---------------------------------------------------- |
+| Colors live only in `Palette` (`Theme.swift`), bead and rod colors only in `BeadStair` (`Beads.swift`) | `scripts/swift-rules.ts` rule `palette`, in `bun run lint` (CI Check) and pre-commit | `594a476`, `7d94e91` (raw hex in `NumberMarks.swift`) |
+| Bead colors in `Beads.swift` match `apps/site/lib/keyboard.ts`                                         | `apps/site/test/parity.test.ts`, in `bun run test`                                   | none yet                                              |
+| Never commit the generated `.xcodeproj` or `.xcworkspace`                                              | `.gitignore`                                                                         | none yet                                              |
+
 ## Checks
 
 - Lint and format: `bun run lint`, `bun run format:check`. Swift on macOS: `bun run lint:swift`, `bun run format:swift`. lefthook runs them on commit and push.
