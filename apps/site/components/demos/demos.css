@@ -180,6 +180,15 @@
   font-feature-settings: "ss01", "cv03", "cv04";
 }
 
+/* Before it is measured, a narrow figure's demo takes the compact design's height
+   (it scales to the column, up to its design width), so nothing moves when it shows. */
+@container (max-width: 559px) {
+  .mk-stage:not([data-fit]) {
+    aspect-ratio: auto;
+    height: calc(min(100cqw, var(--ss-cw) * 1px) * var(--ss-ch) / var(--ss-cw));
+  }
+}
+
 /* The phone runs past the frame on purpose: clip it there, and fade the cut edge into the page */
 .mk-stage {
   overflow: clip;

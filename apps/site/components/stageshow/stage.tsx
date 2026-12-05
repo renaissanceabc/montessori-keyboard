@@ -163,6 +163,9 @@ export function Stage<S extends object>({
   // the drag owns the kind until release.
   const autoRef = useRef<((p: Point) => void) | null>(null)
   const [inset, setInset] = useState(0)
+  // False until the box is measured: the server's HTML doesn't know the
+  // screen, so the host sizes and hides the stage until then (data-fit)
+  const [fitted, setFitted] = useState(false)
   const autoUsed = useRef(false)
   const dragging = useRef(false)
   const hovered = useRef<Element | null>(null)
@@ -186,6 +189,7 @@ export function Stage<S extends object>({
       const dw = next === 'compact' ? compact!.width : width
       const s = Math.min(grow ? 2 : 1, w / dw)
       setScale(s)
+      setFitted(true)
       // A design narrower than its box (a compact layout, or a stage that has
       // stopped at its design size) sits in the middle of it, not at its left
       setInset(Math.max(0, (w - dw * s) / 2))
@@ -567,7 +571,18 @@ export function Stage<S extends object>({
   const showCursor = cursor && (!script || !still || cursor.still)
 
   return (
-    <div ref={fitRef} className={`ss-fit${className ? ` ${className}` : ''}`} style={{ maxWidth: grows ? undefined : width, height: designH * scale }}>
+    <div
+      ref={fitRef}
+      className={`ss-fit${className ? ` ${className}` : ''}`}
+      data-fit={fitted || undefined}
+      style={{
+        maxWidth: grows ? undefined : width,
+        // Unmeasured, the height is left to the host's CSS, which gets both designs' sizes
+        ...(fitted
+          ? { height: designH * scale }
+          : ({ '--ss-w': width, '--ss-h': height, '--ss-cw': compact?.width ?? width, '--ss-ch': compact?.height ?? height } as CSSProperties)),
+      }}
+    >
       <div
         ref={rootRef}
         className="ss-stage"
