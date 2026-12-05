@@ -63,7 +63,42 @@ const lineRules: LineRule[] = [
   },
 ];
 
-const fileRules: FileRule[] = [];
+/**
+ * The part of `.swift-format` a grep can hold. swift-format needs Xcode, so a cloud session can't
+ * run it, and Swift it would reformat reached develop (27e222f fixed a blank line at the end of
+ * NumberMarksTests.swift after #31 merged). CI's iOS job runs swift-format itself.
+ */
+const layoutFix = "run `bun run format:swift` on a Mac, or fix it by hand (apps/ios/.swift-format)";
+
+const fileRules: FileRule[] = [
+  {
+    name: "layout",
+    check: (lines) => {
+      const found: { line: number; message: string }[] = [];
+      let blanks = 0;
+      lines.forEach((line, index) => {
+        const last = index === lines.length - 1;
+        if (/[ \t]+$/.test(line))
+          found.push({ line: index + 1, message: `trailing whitespace: ${layoutFix}` });
+        if (line.includes("\t"))
+          found.push({ line: index + 1, message: `a tab: indent with 4 spaces; ${layoutFix}` });
+        blanks = line.trim() === "" && !last ? blanks + 1 : 0;
+        if (blanks === 2)
+          found.push({
+            line: index + 1,
+            message: `more than one blank line in a row: ${layoutFix}`,
+          });
+      });
+      const end = lines.length;
+      if (lines[end - 1] !== "") {
+        found.push({ line: end, message: `no newline at the end of the file: ${layoutFix}` });
+      } else if (end > 1 && (lines[end - 2] ?? "").trim() === "") {
+        found.push({ line: end - 1, message: `a blank line at the end of the file: ${layoutFix}` });
+      }
+      return found;
+    },
+  },
+];
 
 const allow = /\/\/ swift-rules-allow ([\w-]+): .+; until (\d{4}-\d{2}-\d{2}); approved by \S+/;
 
