@@ -42,7 +42,7 @@ jobs:
           xcodebuild -version
 
       # Installs the Tuist and SwiftLint pinned in mise.toml and caches them between runs.
-      - uses: jdx/mise-action@v4
+      - uses: jdx/mise-action@v5
         with:
           install_args: tuist swiftlint
           cache: true
