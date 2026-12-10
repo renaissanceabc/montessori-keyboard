@@ -61,13 +61,13 @@ The store listing lives in this repo, so a change to it is a pull request. `fast
 
 The answers, and why:
 
-| Question                     | Answer                                                                                                     |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Age rating                   | Every content question None, every feature question No: no web access, chat, ads, user content or purchases |
-| Kids category                | Not in it (`kidsAgeBand` null). Apple won't let an app leave Kids once it's approved                         |
-| Export compliance            | No non-exempt encryption (`ITSAppUsesNonExemptEncryption` is false in the Info.plist)                       |
-| Content rights               | Yes, third-party content with the rights to it: the Allo and Playwrite typefaces, under the SIL OFL          |
-| App Privacy                  | Data Not Collected                                                                                         |
+| Question          | Answer                                                                                                      |
+| ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| Age rating        | Every content question None, every feature question No: no web access, chat, ads, user content or purchases |
+| Kids category     | Not in it (`kidsAgeBand` null). Apple won't let an app leave Kids once it's approved                        |
+| Export compliance | No non-exempt encryption (`ITSAppUsesNonExemptEncryption` is false in the Info.plist)                       |
+| Content rights    | Yes, third-party content with the rights to it: the Allo and Playwrite typefaces, under the SIL OFL         |
+| App Privacy       | Data Not Collected                                                                                          |
 
 A maintainer sets these by hand in App Store Connect, because the API key can't:
 
