@@ -54,3 +54,24 @@ Montessori Keyboard is a paid download: $1.99 (USD), once. There are no in-app p
 3. Leave **In-App Purchases** empty, and leave the app out of Volume Purchase / Apple School Manager discounts unless Renaissance decides otherwise.
 
 App copy never says "free": the app, the screenshots and the site say "open source" instead.
+
+## App Store
+
+The store listing lives in this repo, so a change to it is a pull request. `fastlane/metadata` holds the copy (name, subtitle, description, keywords, URLs, categories and the App Review notes), `fastlane/screenshots/en-US` the three iPhone (6.9-inch) and three iPad (13-inch) screenshots, and `fastlane/age_rating.json` the age rating answers. Run the `TestFlight` workflow with lane `metadata` to upload them all; App Store Connect then matches the repo. Lane `submit` does the same, attaches the newest processed build and sends it to App Review, so run it only after that build has been tested on a device.
+
+The answers, and why:
+
+| Question                     | Answer                                                                                                     |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Age rating                   | Every content question None, every feature question No: no web access, chat, ads, user content or purchases |
+| Kids category                | Not in it (`kidsAgeBand` null). Apple won't let an app leave Kids once it's approved                         |
+| Export compliance            | No non-exempt encryption (`ITSAppUsesNonExemptEncryption` is false in the Info.plist)                       |
+| Content rights               | Yes, third-party content with the rights to it: the Allo and Playwrite typefaces, under the SIL OFL          |
+| App Privacy                  | Data Not Collected                                                                                         |
+
+A maintainer sets these by hand in App Store Connect, because the API key can't:
+
+1. **App Privacy:** Get Started, then "No, we do not collect data from this app", then Publish.
+2. **App Review contact phone**, in the version's App Review Information.
+3. **EU Digital Services Act trader status**, under Business.
+4. **Price**, as [Price](#price) says.

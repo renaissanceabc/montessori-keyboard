@@ -1,0 +1,5 @@
+Montessori Keyboard is a custom keyboard. To try it: open Settings > General > Keyboard > Keyboards > Add New Keyboard and pick Montessori Keyboard, then switch to it with the globe key in any text field. The app's Try it screen and Pad also show the keyboard without turning it on.
+
+Settings in the app sit behind a grown-ups gate (a number spelled out in words, or Face ID, Touch ID or the passcode).
+
+Allow Full Access is optional. It only lets the keyboard play letter sounds and clicks. The app and keyboard have no network code and collect nothing.
