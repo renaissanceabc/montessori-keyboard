@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. Montessori Keyboard is small on purpose, so start with the rules in [AGENTS.md](AGENTS.md#rules). They apply to people too. The short version: the keyboard only types, nothing leaves the device, and every color and size comes from [DESIGN.md](DESIGN.md).
+Thanks for helping. Montessori Keyboard is small on purpose, so start with [AGENTS.md](AGENTS.md) and [DESIGN.md](DESIGN.md). They apply to people too. The short version: the keyboard only types, nothing leaves the device, and every color lives in `Palette` (`apps/ios/Sources/UI/Theme.swift`). `bun run lint` checks the rest.
 
 ## Running it
 

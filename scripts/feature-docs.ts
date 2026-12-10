@@ -1,6 +1,6 @@
 /**
  * A feature that changes the app or the keyboard updates its page in docs/features/ in the same
- * branch (AGENTS.md › Rules). #3 (Allo), #13 (Dynamic Type) and #23 (the price) changed the app's
+ * branch (AGENTS.md › Product). #3 (Allo), #13 (Dynamic Type) and #23 (the price) changed the app's
  * Swift as `feat` with no docs/features change. The pre-push hook runs this over the branch.
  *
  *   bun scripts/feature-docs.ts [base] [head]     (defaults: origin/develop, HEAD)
