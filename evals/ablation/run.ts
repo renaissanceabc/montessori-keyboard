@@ -230,7 +230,7 @@ async function pool<T>(items: T[], size: number, work: (item: T) => Promise<void
   );
 }
 
-async function agents() {
+async function runAgents() {
   const todo: { c: Condition; r: number; t: Task }[] = [];
   for (let r = 1; r <= REPLICATES; r++) {
     for (const c of CONDITIONS) for (const t of TASKS) todo.push({ c, r, t });
@@ -406,6 +406,8 @@ const median = (values: number[]) => {
   return sorted.length % 2 ? (sorted[mid] ?? 0) : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
 };
 
+const f = (n: number) => n.toFixed(2);
+
 function score() {
   const rows = allRuns().map((meta) => {
     const dir = metaDir(meta.id);
@@ -434,7 +436,6 @@ function score() {
   const keepB = medians.B >= medians.C + 2;
   const kept = keepB ? medians.B : medians.C;
   const keepA = medians.A >= kept + 2;
-  const f = (n: number) => n.toFixed(2);
 
   const lines = [
     "# Ablation scorecard (ENG-3271)",
@@ -550,7 +551,7 @@ if (import.meta.main) {
   const step = args[0] ?? "all";
   mkdirSync(out, { recursive: true });
   if (step === "build" || step === "all") build();
-  if (step === "agents" || step === "all") await agents();
+  if (step === "agents" || step === "all") await runAgents();
   if (step === "judge" || step === "all") await judge();
   if (step === "score" || step === "all") score();
 }
