@@ -53,42 +53,20 @@ struct PopupLayout: Equatable {
 
 /// The letter and its teams on a darker tray over the held tile. The one under the finger is lit and outlined;
 /// lifting types it. If the finger lifted away from them all, the popup stays and its tiles can be tapped.
-///
-/// It opens out of the held tile, as one object: the lifted copy of the letter (`LiftedTile`) settles into the
-/// letter's place in the popup, the tray widens out from behind it, and the teams follow, nearest first, sliding
-/// out from the letter. Closing is a quick fade (`KeyboardView`).
 struct PhonogramPopup: View {
     var choices: [String]
     var layout: PopupLayout
-    /// The held key's frame, in the keyboard's coordinate space: where the lifted letter was.
-    var anchor: CGRect
     var chosen: Int?
     var cursive: Bool
     var onPick: (Int) -> Void
     @Environment(\.palette) private var palette
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var open = false
-
-    /// The opening: a strong ease-out, so it moves the moment the hold lands (a spring starts from rest, which
-    /// reads as a lag under the finger).
-    static let opening = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.28)
-    /// How long each team waits after the one before it, nearer the letter first.
-    static let stagger = 0.025
 
     var body: some View {
-        let home = layout.chips.first ?? .zero
-        // The tray starts as a frame around the letter's tile and widens to hold them all.
-        let tray = open ? layout.frame : home.insetBy(dx: -PopupLayout.inset, dy: -PopupLayout.inset)
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(palette.popup)
                 .shadow(color: palette.popupShadow, radius: 8, y: 6)
-                .frame(width: tray.width, height: tray.height)
-                .offset(x: tray.minX - layout.frame.minX, y: tray.minY - layout.frame.minY)
-                .animation(reduceMotion ? nil : Self.opening, value: open)
-                // Solid almost at once, so the tiles under it never show through as it widens.
-                .opacity(open ? 1 : 0)
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.06), value: open)
+                .frame(width: layout.frame.width, height: layout.frame.height)
             ForEach(Array(zip(choices.indices, choices)), id: \.0) { index, choice in
                 let chip = layout.chips[index]
                 Button {
@@ -98,64 +76,12 @@ struct PhonogramPopup: View {
                 }
                 .buttonStyle(.plain)
                 .frame(width: chip.width, height: chip.height)
-                .modifier(index == 0 ? arrival(letter: chip) : arrival(team: chip, from: home))
                 .accessibilityLabel(choice)
                 .offset(x: chip.minX - layout.frame.minX, y: chip.minY - layout.frame.minY)
             }
         }
         .frame(width: layout.frame.width, height: layout.frame.height, alignment: .topLeading)
         .offset(x: layout.frame.minX, y: layout.frame.minY)
-        .onAppear {
-            open = true
-        }
-    }
-
-    /// The letter's tile starts where the lifted copy was, at its size, and settles into its slot.
-    private func arrival(letter chip: CGRect) -> Arrival {
-        // LiftedTile: 1.35 times the key's height, its bottom a quarter of the way down the key.
-        let lifted = CGRect(
-            x: anchor.midX - anchor.width * 0.69,
-            y: anchor.minY + anchor.height * (0.26 - 1.35),
-            width: anchor.width * 1.38,
-            height: anchor.height * 1.35
-        )
-        return Arrival(
-            open: open,
-            offset: CGSize(width: lifted.midX - chip.midX, height: lifted.midY - chip.midY),
-            scale: max(lifted.height / max(chip.height, 1), 1),
-            opacity: 1,
-            animation: reduceMotion ? nil : Self.opening
-        )
-    }
-
-    /// A team slides a little way out from the letter and fades in, after the ones nearer the letter.
-    private func arrival(team chip: CGRect, from home: CGRect) -> Arrival {
-        let distance = abs(chip.midX - home.midX)
-        let rank = (distance / (chip.width + PopupLayout.gap)).rounded()
-        return Arrival(
-            open: open,
-            offset: CGSize(width: (home.midX - chip.midX) * 0.35, height: 0),
-            scale: 0.9,
-            opacity: 0,
-            animation: reduceMotion ? nil : Self.opening.delay(0.04 + Self.stagger * max(rank - 1, 0))
-        )
-    }
-}
-
-/// Where a popup tile starts before the popup has opened, and how it gets to its place.
-private struct Arrival: ViewModifier {
-    var open: Bool
-    var offset: CGSize
-    var scale: CGFloat
-    var opacity: Double
-    var animation: Animation?
-
-    func body(content: Content) -> some View {
-        content
-            .scaleEffect(open ? 1 : scale)
-            .offset(open ? .zero : offset)
-            .opacity(open ? 1 : opacity)
-            .animation(animation, value: open)
     }
 }
 
@@ -164,7 +90,6 @@ private struct PopupChip: View {
     var cursive: Bool
     var chosen: Bool
     @Environment(\.palette) private var palette
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -187,8 +112,5 @@ private struct PopupChip: View {
             .overlay {
                 if chosen { shape.strokeBorder(palette.vowel, lineWidth: 3) }
             }
-            // The tile under the finger rises a little, so sliding across the teams is felt as well as seen.
-            .scaleEffect(chosen && !reduceMotion ? 1.06 : 1, anchor: .bottom)
-            .animation(.spring(duration: 0.16, bounce: 0.2), value: chosen)
     }
 }
