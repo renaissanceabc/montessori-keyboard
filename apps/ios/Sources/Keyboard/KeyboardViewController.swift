@@ -85,6 +85,16 @@ final class KeyboardViewController: UIInputViewController {
     /// A 13-inch iPad gets the number row.
     private var numberRow: Bool { KeyboardView.numberRow(screen: screenSize) }
 
+    /// In portrait the tray runs under the side insets (the folded iPhone Duo's status column), and the strip keeps
+    /// clear of them.
+    private var underSideInsets: Bool { KeyboardView.runsUnderSideInsets(screen: screenSize) }
+
+    private var stripInsets: EdgeInsets {
+        guard underSideInsets else { return EdgeInsets() }
+        let insets = view.safeAreaInsets
+        return EdgeInsets(top: 0, leading: insets.left, bottom: 0, trailing: insets.right)
+    }
+
     /// A short screen gets compact tiles.
     private var compact: CGFloat { KeyboardView.compact(screen: screenSize) }
 

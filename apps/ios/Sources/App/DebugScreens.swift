@@ -13,6 +13,9 @@ enum DebugScreen: String {
         return DebugScreen(rawValue: args[index + 1])
     }
 
+    /// `-split`: the Pad draws the split keyboard on any screen, to see it without unfolding a Duo.
+    static var forcesSplit: Bool { ProcessInfo.processInfo.arguments.contains("-split") }
+
     static var padText: String {
         let args = ProcessInfo.processInfo.arguments
         guard let index = args.firstIndex(of: "-padText"), args.indices.contains(index + 1) else { return "" }

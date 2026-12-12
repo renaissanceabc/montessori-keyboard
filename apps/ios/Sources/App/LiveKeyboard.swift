@@ -41,12 +41,16 @@ struct LiveKeyboard: View {
     var compact: CGFloat = 0
     /// See `KeyboardView.numberRow`.
     var numberRow = false
+    /// See `KeyboardView.split` and `KeyboardView.stripInsets`.
+    var split = false
+    var stripInsets = EdgeInsets()
     @State private var model: KeyboardModel?
 
     var body: some View {
         Group {
             if let model {
-                KeyboardView(model: model, compact: compact, numberRow: numberRow)
+                KeyboardView(
+                    model: model, compact: compact, numberRow: numberRow, split: split, stripInsets: stripInsets)
             } else {
                 Color.clear.frame(height: KeyboardView.height(for: settings, compact: compact, numberRow: numberRow))
             }
