@@ -42,6 +42,12 @@ public struct KeyboardView: View {
         UIDevice.current.userInterfaceIdiom == .pad && min(screen.width, screen.height) >= 1000
     }
 
+    /// Short screens get the compact tiles the Settings preview settles into: the folded iPhone Duo (678pt tall),
+    /// an iPhone SE (667pt), and any iPhone on its side. Under 700pt the full keyboard took over 40% of the screen.
+    public static func compact(screen: CGSize) -> CGFloat {
+        screen.height < 700 ? 1 : 0
+    }
+
     /// The coordinate space keys report their frames and touches in, for the phonogram popup.
     static let space = "keyboard"
 

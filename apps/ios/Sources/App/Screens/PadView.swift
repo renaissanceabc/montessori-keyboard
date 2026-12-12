@@ -6,12 +6,30 @@ struct PadView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var text: TypedText
+    /// The page's width, so writing grows on a wide screen.
+    @State private var width: CGFloat = 390
 
     init(initialText: String = "") {
         let typed = TypedText()
         typed.text = initialText
         _text = State(initialValue: typed)
+    }
+
+    /// On a wide screen the page is a sheet this wide, centered, like a sheet of writing paper, not a line
+    /// running the width of a 13-inch iPad.
+    static let pageWidth: CGFloat = 760
+
+    /// The writing grows with the screen: 34pt on iPhone, 44pt on the open iPhone Duo, 52pt on iPad.
+    private var writingSize: CGFloat {
+        width >= 700 ? 52 : width >= 600 ? 44 : 34
+    }
+
+    /// Compact tiles on a short screen, or an iPhone on its side, like the keyboard in other apps. Reading the
+    /// vertical size class redraws this when the phone turns.
+    private var compact: CGFloat {
+        verticalSizeClass == .compact ? 1 : KeyboardView.compact(screen: UIScreen.main.bounds.size)
     }
 
     var body: some View {
@@ -23,7 +41,7 @@ struct PadView: View {
                         let on = reduceMotion || Int(context.date.timeIntervalSinceReferenceDate * 2).isMultiple(of: 2)
                         Text("\(text.text)\(Text("|").foregroundStyle(palette.vowel.opacity(on ? 1 : 0)))")
                     }
-                    .font(TileFont.writing(34))
+                    .font(TileFont.writing(writingSize))
                     .foregroundStyle(palette.ink)
                     .frame(maxWidth: .infinity, alignment: .topLeading)
                     .padding(.horizontal, 18)
@@ -38,12 +56,18 @@ struct PadView: View {
                     .fill(palette.card)
                     .shadow(color: palette.separator, radius: 1.5, y: 1)
             }
+            .frame(maxWidth: Self.pageWidth)
             .padding(.horizontal, 16)
             .padding(.bottom, 14)
 
             LiveKeyboard(
-                settings: model.settings, text: text,
+                settings: model.settings, text: text, compact: compact,
                 numberRow: KeyboardView.numberRow(screen: UIScreen.main.bounds.size))
+        }
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: {
+            width = $0
         }
         .pageBackground(palette.page)
         .navigationTitle("Pad")
