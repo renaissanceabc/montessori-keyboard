@@ -19,14 +19,14 @@ struct SettingsView: View {
 
     @Environment(AppModel.self) private var model
     @Environment(\.palette) private var palette
-    @State private var previewText = TypedText(limit: 40)
+    @State private var previewText = TypedText(limit: 200)
     @State private var scrolled: CGFloat = 0
     /// Two panes, the keyboard beside the settings, when the page is at least `twoPaneWidth` wide.
     @State private var wide = false
 
     /// An iPad in landscape (1133pt and up), or a 13-inch iPad in portrait (1032pt).
     static let twoPaneWidth: CGFloat = 1000
-    static let settingsPaneWidth: CGFloat = 440
+    static let settingsPaneWidth: CGFloat = 400
 
     /// 0 at rest, 1 once the settings have scrolled `settleDistance`, eased at both ends so the tray starts and
     /// finishes settling gently rather than at a constant rate.
@@ -95,38 +95,45 @@ struct SettingsView: View {
         }
     }
 
-    /// An iPad in landscape, or a 13-inch in portrait: the keyboard to try on the left, at full size, with the line
-    /// it types above it, and the settings on the right. Each change shows on the left at once, and the keyboard
-    /// stays put while the settings scroll.
+    /// An iPad in landscape, or a 13-inch in portrait: the settings in a column on the left, like the iPad's own
+    /// Settings, and on the right a page to write on with the keyboard docked under it, as in any app. Every change,
+    /// the strip included, shows on the real keyboard at once, and the keyboard stays put while the settings scroll.
     private var twoPanes: some View {
-        HStack(alignment: .top, spacing: 24) {
-            VStack(spacing: 16) {
-                Text(previewText.text.isEmpty ? "Try the tiles" : previewText.text)
-                    .font(TileFont.writing(40))
-                    .foregroundStyle(previewText.text.isEmpty ? palette.muted : palette.ink)
-                    .lineLimit(1)
-                    .truncationMode(.head)
-                    .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
-                    .padding(.horizontal, 20)
-                    .background(palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .accessibilityLabel(previewText.text.isEmpty ? "Nothing typed yet" : previewText.text)
-                LiveKeyboard(settings: previewSettings, text: previewText)
-                    .padding(Self.restPadding)
-                    .background(palette.tray, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(palette.line, lineWidth: 1)
-                    }
-                Spacer(minLength: 0)
-            }
-            .padding(.leading, 24)
-            .padding(.top, 16)
+        HStack(spacing: 0) {
             ScrollView {
                 groups
-                    .padding(.trailing, 24)
-                    .padding(.top, 16)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
                     .padding(.bottom, 28)
             }
             .frame(width: Self.settingsPaneWidth)
+            Rectangle().fill(palette.separator).frame(width: 1).ignoresSafeArea(edges: .bottom)
+            VStack(spacing: 0) {
+                ScrollView {
+                    Text("\(previewText.text)\(Text("|").foregroundStyle(palette.vowel))")
+                        .font(TileFont.writing(48))
+                        .foregroundStyle(palette.ink)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 22)
+                        .accessibilityLabel(previewText.text.isEmpty ? "Empty page" : previewText.text)
+                }
+                .background {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(palette.card)
+                        .shadow(color: palette.separator, radius: 1.5, y: 1)
+                }
+                .overlay(alignment: .topTrailing) {
+                    if previewText.text.isEmpty {
+                        Text("Try the tiles below")
+                            .font(TileFont.text(15))
+                            .foregroundStyle(palette.muted)
+                            .padding(24)
+                    }
+                }
+                .padding(20)
+                LiveKeyboard(settings: model.settings, text: previewText)
+            }
         }
     }
 
@@ -151,7 +158,7 @@ struct SettingsView: View {
             SettingsGroup(
                 title: "Sound",
                 footer:
-                    "Tap the tiles above to hear them. On other apps, sounds need Allow Full Access in \(Device.name) Settings."
+                    "Tap the tiles to hear them. On other apps, sounds need Allow Full Access in \(Device.name) Settings."
             ) {
                 ToggleRow(title: "Say letter sounds", isOn: $model.settings.letterSounds)
                 ToggleRow(title: "Key clicks", isOn: $model.settings.keyClicks)
