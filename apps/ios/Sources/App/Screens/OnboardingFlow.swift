@@ -31,6 +31,8 @@ struct WelcomeView: View {
     @Environment(\.palette) private var palette
     /// An iPad, or the open iPhone Duo: the page fills the screen instead of sitting in a phone-sized column.
     @State private var wide = false
+    /// A short screen: the folded iPhone Duo or an iPhone SE.
+    @State private var short = false
 
     /// Wide from here: the open Duo (626pt) stays a phone page, every iPad (744pt and up) fills.
     static let wideWidth: CGFloat = 700
@@ -44,23 +46,39 @@ struct WelcomeView: View {
         } action: {
             wide = $0
         }
+        .onGeometryChange(for: Bool.self) {
+            $0.size.height < 720
+        } action: {
+            short = $0
+        }
         .pageBackground(palette.paper)
         .toolbar(.hidden, for: .navigationBar)
     }
 
+    /// The phone page. On a short screen (the folded iPhone Duo, 678pt tall, or an iPhone SE) the tiles and gaps
+    /// shrink so it all fits; past that, or at a large Dynamic Type size, it scrolls rather than cut lines short, and
+    /// the button stays at the bottom either way.
     private var phonePage: some View {
-        VStack(spacing: 30) {
-            TileTrio().padding(.top, 40)
-            heading(large: false)
-            VStack(alignment: .leading, spacing: 18) {
-                ForEach(Self.points, id: \.title) { point($0, large: false) }
+        ScrollView {
+            VStack(spacing: short ? 18 : 30) {
+                TileTrio(size: short ? 52 : 70).padding(.top, short ? 28 : 40)
+                heading(large: false)
+                VStack(alignment: .leading, spacing: short ? 12 : 18) {
+                    ForEach(Self.points, id: \.title) { point($0, large: false) }
+                }
             }
-            Spacer(minLength: 0)
-            start(large: false)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 16)
+            .readableWidth()
         }
-        .padding(.horizontal, 24)
-        .padding(.bottom, 12)
-        .readableWidth()
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            start(large: false)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 12)
+                .readableWidth()
+                .background(palette.paper)
+        }
     }
 
     /// The same page at iPad scale: bigger tiles and type, the four points as cards in two columns, and the whole
