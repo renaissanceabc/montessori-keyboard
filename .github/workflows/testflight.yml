@@ -4,14 +4,16 @@ name: TestFlight
 # for testing on real devices. Manual only: run it from the Actions tab or
 # `gh workflow run testflight.yml --ref develop`. With lane `setup`, it makes the App Store
 # profiles in the match repo instead (once, and again for a new bundle id or an expired
-# certificate). Setup: apps/ios/README.md, "TestFlight".
+# certificate). Lane `metadata` uploads the App Store listing (copy, screenshots, age rating) from
+# apps/ios/fastlane, and `submit` does that and sends the newest build to App Review. Setup:
+# apps/ios/README.md, "TestFlight" and "App Store".
 on:
   workflow_dispatch:
     inputs:
       lane:
-        description: release uploads a build; setup makes the App Store profiles in the match repo
+        description: release uploads a build; setup makes the match profiles; metadata uploads the listing; submit sends the newest build to App Review
         type: choice
-        options: [release, setup]
+        options: [release, setup, metadata, submit]
         default: release
 
 # A second run waits for the first. Cancelling mid-upload can leave a half-sent build at App

@@ -33,7 +33,6 @@ apps/ios/vendor/bundle
 apps/ios/fastlane/report.xml
 apps/ios/fastlane/README.md
 apps/ios/fastlane/Preview.html
-apps/ios/fastlane/screenshots
 apps/ios/fastlane/test_output
 
 # Signing files live in the match repo or Apple's portal, never here.
@@ -56,3 +55,6 @@ mise.local.toml
 
 # Python bytecode from the scripts
 __pycache__/
+
+# App Store screenshot captures, remade from the simulator (apps/ios/fastlane/stageshow/README.md)
+apps/ios/fastlane/stageshow/assets
