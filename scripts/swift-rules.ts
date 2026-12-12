@@ -21,7 +21,8 @@ type LineRule = {
   name: string;
   /** Repo-relative paths the rule skips. */
   skip?: (path: string) => boolean;
-  test: (line: string) => boolean;
+  /** The line's code, then the code of the lines before it, nearest first. */
+  test: (line: string, before: string[]) => boolean;
   message: string;
 };
 
@@ -48,6 +49,11 @@ function code(line: string): string {
   return out;
 }
 
+const systemFont =
+  /\bFont\.system\b|\.system\(size:|\bUIFont\.(systemFont|boldSystemFont|preferredFont)\b/;
+const textStyle =
+  /\.font\(\.(largeTitle|title|title2|title3|headline|subheadline|body|callout|footnote|caption|caption2)\b/;
+
 const lineRules: LineRule[] = [
   {
     // NumberMarks.swift drew the seven's rim and the rods from raw hex twice (594a476, 7d94e91).
@@ -56,10 +62,50 @@ const lineRules: LineRule[] = [
       path === "apps/ios/Sources/UI/Theme.swift" || path === "apps/ios/Sources/Core/Beads.swift",
     test: (line) =>
       /\b0x[0-9A-Fa-f]{6}\b|\b(UI)?Color\(\s*(red|white|hue|\.sRGB|displayP3)\b|\bColor\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|white|gray|black)\b/.test(
-        code(line),
+        line,
       ),
     message:
       "a color outside Palette: add it to `Palette` in apps/ios/Sources/UI/Theme.swift (maple and walnut) and read it from `@Environment(\\.palette)`, or to `BeadStair` in apps/ios/Sources/Core/Beads.swift for a bead or rod color",
+  },
+  {
+    // AGENTS.md said "Nothing leaves the device" in prose only (ENG-3271).
+    name: "offline",
+    test: (line) =>
+      /\b(URLSession|URLRequest|NWConnection|NWPathMonitor|WKWebView|SFSafariViewController)\b|^\s*import\s+(Network|WebKit|SafariServices)\b/.test(
+        line,
+      ),
+    message:
+      "a network API: the app and the keyboard make no network requests (no analytics, accounts or downloads). To open a web page, use SwiftUI's `Link`, which hands it to Safari",
+  },
+  {
+    // AGENTS.md said "MontessoriCore stays nonisolated", with no UI, in prose only (ENG-3271).
+    name: "core",
+    skip: (path) => !path.startsWith("apps/ios/Sources/Core/"),
+    test: (line) => /^\s*import\s+(SwiftUI|UIKit)\b|@MainActor\b/.test(line),
+    message:
+      "MontessoriCore is plain, nonisolated Swift with no UI: move UI code and @MainActor state to MontessoriUI (apps/ios/Sources/UI)",
+  },
+  {
+    // AGENTS.md said "Allo everywhere" in prose only (ENG-3271). SF Symbols may take a text style;
+    // a `UIFont(name:) ?? .systemFont` fallback for a missing font file is allowed.
+    name: "allo",
+    test: (line, before) => {
+      if (systemFont.test(line)) return true;
+      if (/\.systemFont\(/.test(line)) return !/UIFont\(name:/.test(line);
+      if (!textStyle.test(line)) return false;
+      return ![line, ...before].some((l) => l.includes("Image(systemName:"));
+    },
+    message:
+      "a system font: text is set in Allo (`TileFont`, apps/ios/Sources/UI/Fonts.swift), which follows Dynamic Type through `relativeTo:`. Only an SF Symbol `Image(systemName:)` may take a text style",
+  },
+  {
+    // AGENTS.md said "Keyboard art is drawn from parts, never a single image" in prose only (ENG-3271).
+    name: "parts",
+    skip: (path) =>
+      !path.startsWith("apps/ios/Sources/UI/") && !path.startsWith("apps/ios/Sources/Keyboard/"),
+    test: (line) => /\bImage\("|\bUIImage\(named:|\bImage\(uiImage:/.test(line),
+    message:
+      "an image in the keyboard: tiles and keys are drawn from parts (face, edge, shadow) as SwiftUI shapes, so they scale and take both palettes. Draw it in code",
   },
 ];
 
@@ -109,9 +155,12 @@ function check(path: string, text: string, today: string): Finding[] {
     const match = allow.exec(lines[index] ?? "");
     return match?.[1] === rule && (match[2] ?? "") >= today;
   };
-  lines.forEach((line, index) => {
+  const codes = lines.map(code);
+  lines.forEach((_, index) => {
+    const before = codes.slice(Math.max(0, index - 3), index).toReversed();
     for (const rule of lineRules) {
-      if (rule.skip?.(path) || !rule.test(line) || excused(index, rule.name)) continue;
+      if (rule.skip?.(path) || !rule.test(codes[index] ?? "", before)) continue;
+      if (excused(index, rule.name)) continue;
       findings.push({ file: path, line: index + 1, rule: rule.name, message: rule.message });
     }
   });
@@ -142,7 +191,7 @@ const findings = files.flatMap((file) => {
 for (const f of findings) console.error(`${f.file}:${f.line}: [${f.rule}] ${f.message}`);
 if (findings.length > 0) {
   console.error(
-    `\nswift-rules: ${findings.length} finding(s). AGENTS.md › Rules says why each rule exists.`,
+    `\nswift-rules: ${findings.length} finding(s). Each message says the fix; the comment above each rule in scripts/swift-rules.ts says why it exists.`,
   );
   process.exit(1);
 }

@@ -18,6 +18,11 @@ pre-commit:
     - name: swift-rules
       glob: "apps/ios/**/*.swift"
       run: bun scripts/swift-rules.ts {staged_files}
+    - name: repo-rules
+      glob:
+        - "apps/site/**/*.{ts,tsx,json}"
+        - "apps/ios/Sources/**/*.{swift,json}"
+      run: bun scripts/repo-rules.ts
     # Swift tools come from Xcode (swift-format) and mise (swiftlint), so a machine without them
     # skips this and CI's iOS job catches it.
     - name: swift-format

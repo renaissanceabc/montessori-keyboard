@@ -12,7 +12,7 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "lint": "oxlint --deny-warnings && bun scripts/swift-rules.ts",
+    "lint": "oxlint --deny-warnings && bun scripts/swift-rules.ts && bun scripts/repo-rules.ts",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint:swift": "cd apps/ios && xcrun swift-format lint --strict --recursive --configuration .swift-format Sources Tests Project.swift Tuist.swift && swiftlint lint --strict --quiet",
