@@ -19,6 +19,16 @@ public enum KeySlot: Hashable, Sendable {
     case returnKey
 }
 
+extension KeySlot {
+    /// A letter, digit or mark: a tile one unit wide, rather than a function key or bare tray.
+    public var isTile: Bool {
+        switch self {
+        case .letter, .digit, .mark: true
+        default: false
+        }
+    }
+}
+
 /// One key on a row: what it is and its share of the row on the ten-tile grid.
 public struct RowKey: Hashable, Sendable {
     public var slot: KeySlot
@@ -89,6 +99,45 @@ public enum KeyboardRows {
         ]
     }
 
+    /// Whether the keys split: on a phone at least 600pt across its shorter side, in either orientation. That's the
+    /// iPhone Duo open, using both screens as one (626 × 890pt); folded (466 × 678pt) it keeps one keyboard, and so
+    /// does every iPhone. iPads never split: children type there with one finger and the iPad flat.
+    public static func splits(phone: Bool, width: Double, height: Double) -> Bool {
+        phone && min(width, height) >= 600
+    }
+
+    /// A row cut in two for the split keyboard (the open iPhone Duo, as Apple's keyboard does there):
+    /// the first half of its tiles on the left, the rest on the right, each half on a five-tile grid. A run of marks
+    /// becomes its own keys, so it can be cut; shift (or its bare tray) stays on the left and delete on the right,
+    /// one tile wide. The bottom row, with no tiles, cuts space in two: 123 and the globe with a space on the left,
+    /// a space and return on the right, so either thumb can reach a space.
+    public static func split(_ row: [RowKey]) -> (left: [RowKey], right: [RowKey]) {
+        let keys = row.flatMap { key -> [RowKey] in
+            if case .marks(let marks) = key.slot { return marks.map { RowKey(.mark($0)) } }
+            if key.slot.isTile { return [key] }
+            return [RowKey(key.slot, weight: halfWeight(key.slot), fills: true)]
+        }
+        let tiles = keys.indices.filter { keys[$0].slot.isTile }
+        guard !tiles.isEmpty else {
+            guard let space = keys.firstIndex(where: { $0.slot == .space }) else {
+                let cut = (keys.count + 1) / 2
+                return (Array(keys[..<cut]), Array(keys[cut...]))
+            }
+            return (Array(keys[...space]), Array(keys[space...]))
+        }
+        let cut = tiles[(tiles.count + 1) / 2 - 1] + 1
+        return (Array(keys[..<cut]), Array(keys[cut...]))
+    }
+
+    /// A function key's width on a half: 123 and return two tiles, space three, the rest one.
+    private static func halfWeight(_ slot: KeySlot) -> Double {
+        switch slot {
+        case .layer, .returnKey: 2
+        case .space: 3
+        default: 1
+        }
+    }
+
     /// 123, the globe when the system wants one, space and return. Every key fills, so the row runs edge to edge.
     public static func bottom(globe: Bool) -> [RowKey] {
         var keys = [RowKey(.layer, weight: globe ? 1.5 : 2.3, fills: true)]
@@ -112,12 +161,15 @@ public enum RowLayout {
         public var maxX: Double { x + width }
     }
 
-    public static func spans(for keys: [RowKey], width: Double, spacing: Double = spacing) -> [Span] {
+    /// `columns` is the grid's width in tiles: ten for a whole row, five for a half of the split keyboard.
+    public static func spans(for keys: [RowKey], width: Double, spacing: Double = spacing, columns: Int = 10) -> [Span]
+    {
         guard !keys.isEmpty else { return [] }
         let inner = keys.map { $0.spans ? max($0.weight - 1, 0) * spacing : 0 }
         let gaps = spacing * Double(keys.count - 1) + inner.reduce(0, +)
         let weight = keys.map(\.weight).reduce(0, +)
-        var unit = (width - spacing * 9) / 10
+        let grid = Double(max(columns, 1))
+        var unit = (width - spacing * (grid - 1)) / grid
         if weight * unit + gaps > width { unit = (width - gaps) / weight }
         let fillWeight = keys.filter(\.fills).map(\.weight).reduce(0, +)
         let spare = fillWeight > 0 ? max(width - (weight * unit + gaps), 0) : 0

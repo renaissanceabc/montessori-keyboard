@@ -18,6 +18,12 @@ public struct KeyboardView: View {
     /// Digits on a row of their own above the letters, as Apple's keyboard has on a 13-inch iPad. Only where the
     /// keyboard runs the width of a big screen: the extension and the Pad, not the Settings preview.
     public var numberRow: Bool
+    /// The keys in two halves at the bottom corners, for thumbs, as Apple's keyboard on the open iPhone Duo. Never on
+    /// iPad, where children type with one finger and the iPad flat.
+    public var split: Bool
+    /// Room the strip keeps clear at its sides: on the folded iPhone Duo, the status column down the screen's right
+    /// edge ends above the keyboard, so the tray runs under it, edge to edge, but the strip stays beside it.
+    public var stripInsets: EdgeInsets
 
     /// 46pt on iPhone. On iPad the tiles are about twice as wide, so they get taller too, 60pt, closer to Apple's
     /// iPad keys, and everything drawn on them grows by `scale`.
@@ -42,6 +48,27 @@ public struct KeyboardView: View {
         UIDevice.current.userInterfaceIdiom == .pad && min(screen.width, screen.height) >= 1000
     }
 
+    /// Whether this screen gets the split keyboard: the open iPhone Duo, in portrait and landscape
+    /// (`KeyboardRows.splits`).
+    public static func split(screen: CGSize) -> Bool {
+        KeyboardRows.splits(
+            phone: UIDevice.current.userInterfaceIdiom == .phone, width: Double(screen.width),
+            height: Double(screen.height))
+    }
+
+    /// Whether to run the tray under the screen's side insets: in portrait, where the folded iPhone Duo's status
+    /// column ends above the keyboard, as Apple's keyboard does. On its side a phone's insets are the sensor housing
+    /// and the keys stay clear of them.
+    public static func runsUnderSideInsets(screen: CGSize) -> Bool {
+        screen.height > screen.width
+    }
+
+    /// Short screens get the compact tiles the Settings preview settles into: the folded iPhone Duo (678pt tall),
+    /// an iPhone SE (667pt), and any iPhone on its side. Under 700pt the full keyboard took over 40% of the screen.
+    public static func compact(screen: CGSize) -> CGFloat {
+        screen.height < 700 ? 1 : 0
+    }
+
     /// The coordinate space keys report their frames and touches in, for the phonogram popup.
     static let space = "keyboard"
 
@@ -51,10 +78,12 @@ public struct KeyboardView: View {
 
     public init(
         model: KeyboardModel, showsGlobe: Bool = false, systemBackdrop: Bool = false, compact: CGFloat = 0,
-        numberRow: Bool = false
+        numberRow: Bool = false, split: Bool = false, stripInsets: EdgeInsets = EdgeInsets()
     ) {
         self.model = model
         self.numberRow = numberRow
+        self.split = split
+        self.stripInsets = stripInsets
         self.showsGlobe = showsGlobe
         self.systemBackdrop = systemBackdrop
         self.compact = min(max(compact, 0), 1)
@@ -79,20 +108,32 @@ public struct KeyboardView: View {
         VStack(spacing: 0) {
             if model.settings.strip != .off {
                 StripView(model: model)
+                    .padding(.leading, stripInsets.leading)
+                    .padding(.trailing, stripInsets.trailing)
             }
-            VStack(spacing: Self.rowGap(at: compact)) {
-                switch model.layer {
-                case .letters: letterRows
-                case .numbers: numberRows
+            if split {
+                HStack(alignment: .top, spacing: 0) {
+                    half(left: true)
+                    Spacer(minLength: 0)
+                    half(left: false)
                 }
-                bottomRow
+                .padding(.horizontal, Self.trayMargin)
+                .padding(.bottom, Self.trayMargin)
+            } else {
+                VStack(spacing: Self.rowGap(at: compact)) {
+                    switch model.layer {
+                    case .letters: letterRows
+                    case .numbers: numberRows
+                    }
+                    bottomRow
+                }
+                .padding(.horizontal, 3)
+                .padding(.top, Self.topInset)
+                .padding(.bottom, Self.bottomInset)
+                .background(tray)
+                .padding(.horizontal, Self.trayMargin)
+                .padding(.bottom, Self.trayMargin)
             }
-            .padding(.horizontal, 3)
-            .padding(.top, Self.topInset)
-            .padding(.bottom, Self.bottomInset)
-            .background(tray)
-            .padding(.horizontal, Self.trayMargin)
-            .padding(.bottom, Self.trayMargin)
         }
         .overlay(alignment: .topLeading) {
             if model.trayLetter != nil {
@@ -156,9 +197,41 @@ public struct KeyboardView: View {
         }
     }
 
+    // MARK: Split
+
+    /// Every row of the layer showing, the bottom row included.
+    private var rows: [[RowKey]] {
+        let settings = model.settings
+        let layer =
+            model.layer == .letters
+            ? KeyboardRows.letters(order: settings.order, capitals: settings.capitalsWithShift, numberRow: numberRow)
+            : KeyboardRows.numbers(order: settings.order, numberRow: numberRow)
+        return layer + [KeyboardRows.bottom(globe: showsGlobe && model.host.nextKeyboard != nil)]
+    }
+
+    /// Each half is a little over a third of the screen, 340pt at most, like Apple's: about 225pt on the open Duo in
+    /// portrait (tiles about 39pt wide, wider than an iPhone's 33pt) and 320pt on its side, with the middle left to
+    /// the system's panel.
+    private var halfWidth: CGFloat { min(width * 0.36, 340) }
+
+    /// One half of the split keyboard on its own tray, on a five-tile grid.
+    private func half(left: Bool) -> some View {
+        VStack(spacing: Self.rowGap(at: compact)) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                let halves = KeyboardRows.split(row)
+                keyRow(left ? halves.left : halves.right, columns: 5)
+            }
+        }
+        .padding(.horizontal, 3)
+        .padding(.top, Self.topInset)
+        .padding(.bottom, Self.bottomInset)
+        .background(tray)
+        .frame(width: halfWidth)
+    }
+
     /// One row of the plan in `KeyboardRows`, laid out by `RowLayout`.
-    private func keyRow(_ keys: [RowKey]) -> some View {
-        KeyRow(height: tile) {
+    private func keyRow(_ keys: [RowKey], columns: Int = 10) -> some View {
+        KeyRow(height: tile, columns: columns) {
             ForEach(Array(keys.enumerated()), id: \.offset) { _, key in
                 slot(key.slot).rowKey(key)
             }

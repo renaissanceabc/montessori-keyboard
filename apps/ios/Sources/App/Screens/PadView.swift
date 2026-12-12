@@ -6,13 +6,43 @@ struct PadView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var text: TypedText
+    /// The page's width, so writing grows on a wide screen.
+    @State private var width: CGFloat = 390
+    /// The page's side insets, which the strip keeps clear of while the tray runs under them.
+    @State private var sideInsets = EdgeInsets()
 
     init(initialText: String = "") {
         let typed = TypedText()
         typed.text = initialText
         _text = State(initialValue: typed)
     }
+
+    /// On a wide screen the page is a sheet this wide, centered, like a sheet of writing paper, not a line
+    /// running the width of a 13-inch iPad.
+    static let pageWidth: CGFloat = 760
+
+    /// The writing grows with the screen: 34pt on iPhone, 44pt on the open iPhone Duo, 52pt on iPad.
+    private var writingSize: CGFloat {
+        width >= 700 ? 52 : width >= 600 ? 44 : 34
+    }
+
+    /// Compact tiles on a short screen, or an iPhone on its side, like the keyboard in other apps. Reading the
+    /// vertical size class redraws this when the phone turns.
+    private var compact: CGFloat {
+        verticalSizeClass == .compact ? 1 : KeyboardView.compact(screen: UIScreen.main.bounds.size)
+    }
+
+    private var screen: CGSize { UIScreen.main.bounds.size }
+    private var numberRow: Bool { KeyboardView.numberRow(screen: screen) }
+    private var split: Bool {
+        #if DEBUG
+        if DebugScreen.forcesSplit { return true }
+        #endif
+        return KeyboardView.split(screen: screen)
+    }
+    private var underSideInsets: Bool { KeyboardView.runsUnderSideInsets(screen: screen) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -23,7 +53,7 @@ struct PadView: View {
                         let on = reduceMotion || Int(context.date.timeIntervalSinceReferenceDate * 2).isMultiple(of: 2)
                         Text("\(text.text)\(Text("|").foregroundStyle(palette.vowel.opacity(on ? 1 : 0)))")
                     }
-                    .font(TileFont.writing(34))
+                    .font(TileFont.writing(writingSize))
                     .foregroundStyle(palette.ink)
                     .frame(maxWidth: .infinity, alignment: .topLeading)
                     .padding(.horizontal, 18)
@@ -38,12 +68,25 @@ struct PadView: View {
                     .fill(palette.card)
                     .shadow(color: palette.separator, radius: 1.5, y: 1)
             }
+            .frame(maxWidth: Self.pageWidth)
             .padding(.horizontal, 16)
             .padding(.bottom, 14)
 
             LiveKeyboard(
-                settings: model.settings, text: text,
-                numberRow: KeyboardView.numberRow(screen: UIScreen.main.bounds.size))
+                settings: model.settings, text: text, compact: compact, numberRow: numberRow, split: split,
+                stripInsets: underSideInsets ? sideInsets : EdgeInsets()
+            )
+            .ignoresSafeArea(.container, edges: underSideInsets ? .horizontal : [])
+        }
+        .onGeometryChange(for: EdgeInsets.self) {
+            EdgeInsets(top: 0, leading: $0.safeAreaInsets.leading, bottom: 0, trailing: $0.safeAreaInsets.trailing)
+        } action: {
+            sideInsets = $0
+        }
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: {
+            width = $0
         }
         .pageBackground(palette.page)
         .navigationTitle("Pad")

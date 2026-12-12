@@ -19,8 +19,14 @@ struct SettingsView: View {
 
     @Environment(AppModel.self) private var model
     @Environment(\.palette) private var palette
-    @State private var previewText = TypedText(limit: 40)
+    @State private var previewText = TypedText(limit: 200)
     @State private var scrolled: CGFloat = 0
+    /// Two panes, the keyboard beside the settings, when the page is at least `twoPaneWidth` wide.
+    @State private var wide = false
+
+    /// An iPad in landscape (1133pt and up), or a 13-inch iPad in portrait (1032pt).
+    static let twoPaneWidth: CGFloat = 1000
+    static let settingsPaneWidth: CGFloat = 400
 
     /// 0 at rest, 1 once the settings have scrolled `settleDistance`, eased at both ends so the tray starts and
     /// finishes settling gently rather than at a constant rate.
@@ -36,64 +42,13 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        @Bindable var model = model
-        VStack(spacing: 0) {
-            // The settings scroll under the pinned preview. Their top margin is the preview's rest height, fixed, so
-            // only the small tray relayouts as it settles.
-            ZStack(alignment: .top) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 18) {
-                        SettingsGroup(title: "Keyboard") {
-                            SegmentRow(
-                                title: "Order", selection: $model.settings.order,
-                                options: [(.abc, "ABC"), (.qwerty, "QWERTY")])
-                            SegmentRow(
-                                title: "Letter shapes", selection: $model.settings.cursive,
-                                options: [(false, "Print"), (true, "Cursive")])
-                            ToggleRow(title: "Capitals with shift", isOn: $model.settings.capitalsWithShift)
-                        }
-                        SettingsGroup(title: "Learning") {
-                            ToggleRow(title: "Phonograms on long press", isOn: $model.settings.phonograms)
-                            LinkRow(title: "Strip", value: model.settings.strip.title) { StripOptionsView() }
-                            LinkRow(title: "Numbers", value: model.settings.numbers.title) { NumbersOptionsView() }
-                        }
-                        SettingsGroup(
-                            title: "Sound",
-                            footer:
-                                "Tap the tiles above to hear them. On other apps, sounds need Allow Full Access in \(Device.name) Settings."
-                        ) {
-                            ToggleRow(title: "Say letter sounds", isOn: $model.settings.letterSounds)
-                            ToggleRow(title: "Key clicks", isOn: $model.settings.keyClicks)
-                        }
-                        VStack(alignment: .leading, spacing: 6) {
-                            SettingsGroup(title: "More") {
-                                LinkRow(title: "Setup guide") { GuideView() }
-                                LinkRow(title: "About and source code") { AboutView() }
-                            }
-                            HStack(spacing: 8) {
-                                Circle().fill(model.keyboardEnabled ? palette.success : Color(hex: BeadStair.ten))
-                                    .frame(width: 8, height: 8)
-                                Text(model.statusLine)
-                            }
-                            .font(TileFont.text(13, relativeTo: .footnote))
-                            .foregroundStyle(model.keyboardEnabled ? palette.successInk : palette.muted)
-                            .padding(.horizontal, 4)
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 10)
-                    .padding(.bottom, 28)
-                    .readableWidth()
-                }
-                .contentMargins(.top, restHeight, for: .scrollContent)
-                .onScrollGeometryChange(for: CGFloat.self) {
-                    $0.contentOffset.y + $0.contentInsets.top
-                } action: { _, offset in
-                    scrolled = offset
-                }
-
-                preview
-            }
+        Group {
+            if wide { twoPanes } else { pinned }
+        }
+        .onGeometryChange(for: Bool.self) {
+            $0.size.width >= Self.twoPaneWidth
+        } action: {
+            wide = $0
         }
         .pageBackground(palette.page)
         // The native bar stays up on every page in this stack, so push and pop (and swipe back) are Apple's own.
@@ -112,6 +67,118 @@ struct SettingsView: View {
             }
         }
         .onAppear { model.refreshStatus() }
+    }
+
+    /// iPhone, the folded and open Duo, and an iPad in portrait up to 11 inches: the keyboard pinned above the
+    /// settings, settling into a compact tray as they scroll under it.
+    private var pinned: some View {
+        VStack(spacing: 0) {
+            // The settings scroll under the pinned preview. Their top margin is the preview's rest height, fixed, so
+            // only the small tray relayouts as it settles.
+            ZStack(alignment: .top) {
+                ScrollView {
+                    groups
+                        .padding(.horizontal, 16)
+                        .padding(.top, 10)
+                        .padding(.bottom, 28)
+                        .readableWidth()
+                }
+                .contentMargins(.top, restHeight, for: .scrollContent)
+                .onScrollGeometryChange(for: CGFloat.self) {
+                    $0.contentOffset.y + $0.contentInsets.top
+                } action: { _, offset in
+                    scrolled = offset
+                }
+
+                preview
+            }
+        }
+    }
+
+    /// An iPad in landscape, or a 13-inch in portrait: the settings in a column on the left, like the iPad's own
+    /// Settings, and on the right a page to write on with the keyboard docked under it, as in any app. Every change,
+    /// the strip included, shows on the real keyboard at once, and the keyboard stays put while the settings scroll.
+    private var twoPanes: some View {
+        HStack(spacing: 0) {
+            ScrollView {
+                groups
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+                    .padding(.bottom, 28)
+            }
+            .frame(width: Self.settingsPaneWidth)
+            Rectangle().fill(palette.separator).frame(width: 1).ignoresSafeArea(edges: .bottom)
+            VStack(spacing: 0) {
+                ScrollView {
+                    Text("\(previewText.text)\(Text("|").foregroundStyle(palette.vowel))")
+                        .font(TileFont.writing(48))
+                        .foregroundStyle(palette.ink)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 22)
+                        .accessibilityLabel(previewText.text.isEmpty ? "Empty page" : previewText.text)
+                }
+                .background {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(palette.card)
+                        .shadow(color: palette.separator, radius: 1.5, y: 1)
+                }
+                .overlay(alignment: .topTrailing) {
+                    if previewText.text.isEmpty {
+                        Text("Try the tiles below")
+                            .font(TileFont.text(15))
+                            .foregroundStyle(palette.muted)
+                            .padding(24)
+                    }
+                }
+                .padding(20)
+                LiveKeyboard(settings: model.settings, text: previewText)
+            }
+        }
+    }
+
+    /// The settings themselves, the same in both layouts.
+    private var groups: some View {
+        @Bindable var model = model
+        return VStack(alignment: .leading, spacing: 18) {
+            SettingsGroup(title: "Keyboard") {
+                SegmentRow(
+                    title: "Order", selection: $model.settings.order,
+                    options: [(.abc, "ABC"), (.qwerty, "QWERTY")])
+                SegmentRow(
+                    title: "Letter shapes", selection: $model.settings.cursive,
+                    options: [(false, "Print"), (true, "Cursive")])
+                ToggleRow(title: "Capitals with shift", isOn: $model.settings.capitalsWithShift)
+            }
+            SettingsGroup(title: "Learning") {
+                ToggleRow(title: "Phonograms on long press", isOn: $model.settings.phonograms)
+                LinkRow(title: "Strip", value: model.settings.strip.title) { StripOptionsView() }
+                LinkRow(title: "Numbers", value: model.settings.numbers.title) { NumbersOptionsView() }
+            }
+            SettingsGroup(
+                title: "Sound",
+                footer:
+                    "Tap the tiles to hear them. On other apps, sounds need Allow Full Access in \(Device.name) Settings."
+            ) {
+                ToggleRow(title: "Say letter sounds", isOn: $model.settings.letterSounds)
+                ToggleRow(title: "Key clicks", isOn: $model.settings.keyClicks)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                SettingsGroup(title: "More") {
+                    LinkRow(title: "Setup guide") { GuideView() }
+                    LinkRow(title: "About and source code") { AboutView() }
+                }
+                HStack(spacing: 8) {
+                    Circle().fill(model.keyboardEnabled ? palette.success : Color(hex: BeadStair.ten))
+                        .frame(width: 8, height: 8)
+                    Text(model.statusLine)
+                }
+                .font(TileFont.text(13, relativeTo: .footnote))
+                .foregroundStyle(model.keyboardEnabled ? palette.successInk : palette.muted)
+                .padding(.horizontal, 4)
+            }
+        }
+
     }
 
     /// The pinned tray. The preview never shows the strip: it's there to try the tiles. The page color behind it

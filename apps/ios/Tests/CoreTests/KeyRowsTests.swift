@@ -157,6 +157,75 @@ struct KeyRowsTests {
         }
     }
 
+    // MARK: The split keyboard on the open iPhone Duo (ENG-3298)
+
+    /// Every row the keyboard can show, on both layers, in both orders, with and without capitals and the number row.
+    static var everyRow: [[RowKey]] {
+        KeyOrder.allCases.flatMap { order in
+            [false, true].flatMap { capitals in
+                [false, true].flatMap { numberRow in
+                    KeyboardRows.letters(order: order, capitals: capitals, numberRow: numberRow)
+                        + KeyboardRows.numbers(order: order, numberRow: numberRow)
+                }
+            }
+        } + [KeyboardRows.bottom(globe: false), KeyboardRows.bottom(globe: true)]
+    }
+
+    /// The tiles of a row in order, a run of marks counted one by one.
+    static func tiles(_ row: [RowKey]) -> [KeySlot] {
+        row.flatMap { key -> [KeySlot] in
+            if case .marks(let marks) = key.slot { return marks.map { .mark($0) } }
+            return key.slot.isTile ? [key.slot] : []
+        }
+    }
+
+    @Test func `the open Duo splits in both orientations, the folded Duo, iPhones and iPads don't`() {
+        // The open iPhone Duo, portrait and landscape.
+        #expect(KeyboardRows.splits(phone: true, width: 626, height: 890))
+        #expect(KeyboardRows.splits(phone: true, width: 890, height: 626))
+        // The folded Duo, the largest iPhone either way up, and iPads.
+        #expect(!KeyboardRows.splits(phone: true, width: 466, height: 678))
+        #expect(!KeyboardRows.splits(phone: true, width: 440, height: 956))
+        #expect(!KeyboardRows.splits(phone: true, width: 956, height: 440))
+        #expect(!KeyboardRows.splits(phone: false, width: 744, height: 1133))
+        #expect(!KeyboardRows.splits(phone: false, width: 1376, height: 1032))
+    }
+
+    @Test func `the split keeps every tile, in order, the first half on the left`() {
+        for row in Self.everyRow {
+            let (left, right) = KeyboardRows.split(row)
+            let all = Self.tiles(row)
+            #expect(Self.tiles(left) + Self.tiles(right) == all, "\(row.map(\.slot))")
+            #expect(Self.tiles(left).count == (all.count + 1) / 2, "\(row.map(\.slot))")
+            // Shift and its bare tray stay on the left, delete on the right.
+            #expect(!right.contains { $0.slot == .shift } && !left.contains { $0.slot == .delete })
+        }
+    }
+
+    @Test func `both halves of the bottom row have a space, with 123 on the left and return on the right`() {
+        for globe in [false, true] {
+            let (left, right) = KeyboardRows.split(KeyboardRows.bottom(globe: globe))
+            #expect(left.first?.slot == .layer && left.contains { $0.slot == .space })
+            #expect(right.last?.slot == .returnKey && right.contains { $0.slot == .space })
+        }
+    }
+
+    @Test func `a tile is the same width on every half row, and no half overflows`() {
+        forAll { random, seed in
+            let width = Double.random(in: 150...360, using: &random)
+            var widths: [Double] = []
+            for row in Self.everyRow {
+                let (left, right) = KeyboardRows.split(row)
+                for half in [left, right] {
+                    let spans = RowLayout.spans(for: half, width: width, columns: 5)
+                    #expect(spans.last.map { $0.maxX <= width + 0.001 } ?? true, "seed \(seed)")
+                    for (key, span) in zip(half, spans) where key.slot.isTile { widths.append(span.width) }
+                }
+            }
+            #expect(widths.allSatisfy { near($0, widths[0]) }, "seed \(seed)")
+        }
+    }
+
     @Test func `123 starts at the left edge and return ends at the right`() {
         forAll { random, seed in
             let width = Self.width(&random)

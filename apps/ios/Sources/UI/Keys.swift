@@ -15,6 +15,8 @@ extension View {
 struct KeyRow: Layout {
     var spacing: CGFloat = RowLayout.spacing
     var height: CGFloat
+    /// Ten for a whole row, five for a half of the split keyboard.
+    var columns = 10
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         CGSize(width: proposal.width ?? 375, height: height)
@@ -22,7 +24,8 @@ struct KeyRow: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let spans = RowLayout.spans(
-            for: subviews.map { $0[RowKeyValue.self] }, width: Double(bounds.width), spacing: Double(spacing))
+            for: subviews.map { $0[RowKeyValue.self] }, width: Double(bounds.width), spacing: Double(spacing),
+            columns: columns)
         for (subview, span) in zip(subviews, spans) {
             subview.place(
                 at: CGPoint(x: bounds.minX + span.x, y: bounds.minY),

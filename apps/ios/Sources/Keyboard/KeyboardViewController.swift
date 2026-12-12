@@ -40,8 +40,7 @@ final class KeyboardViewController: UIInputViewController {
         host.didMove(toParent: self)
         self.host = host
 
-        let height = view.heightAnchor.constraint(
-            equalToConstant: KeyboardView.height(for: model.settings, numberRow: numberRow))
+        let height = view.heightAnchor.constraint(equalToConstant: keyboardHeight(for: model.settings))
         height.priority = .required - 1
         height.isActive = true
         heightConstraint = height
@@ -60,7 +59,7 @@ final class KeyboardViewController: UIInputViewController {
         let settings = store.load()
         if settings != model.settings { model.settings = settings }
         model.host = makeHost()
-        heightConstraint?.constant = KeyboardView.height(for: settings, numberRow: numberRow)
+        heightConstraint?.constant = keyboardHeight(for: settings)
         if hasFullAccess { store.fullAccessSeen = true }
         model.refresh()
     }
@@ -73,19 +72,43 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         // The globe key comes and goes with the device (Face ID iPhones put it below the keyboard).
+        // So do the compact tiles, when the phone turns on its side and back.
         guard let model, let host else { return }
+        let height = keyboardHeight(for: model.settings)
+        if heightConstraint?.constant != height { heightConstraint?.constant = height }
         host.rootView = AnyView(root(model))
     }
 
-    /// A 13-inch iPad gets the number row. Before the view is in a window, the main screen stands in.
-    private var numberRow: Bool {
-        KeyboardView.numberRow(screen: (view.window?.windowScene?.screen ?? UIScreen.main).bounds.size)
+    /// The screen the keyboard is on. Before the view is in a window, the main screen stands in.
+    private var screenSize: CGSize { (view.window?.windowScene?.screen ?? UIScreen.main).bounds.size }
+
+    /// A 13-inch iPad gets the number row.
+    private var numberRow: Bool { KeyboardView.numberRow(screen: screenSize) }
+
+    /// In portrait the tray runs under the side insets (the folded iPhone Duo's status column), and the strip keeps
+    /// clear of them.
+    private var underSideInsets: Bool { KeyboardView.runsUnderSideInsets(screen: screenSize) }
+
+    private var stripInsets: EdgeInsets {
+        guard underSideInsets else { return EdgeInsets() }
+        let insets = view.safeAreaInsets
+        return EdgeInsets(top: 0, leading: insets.left, bottom: 0, trailing: insets.right)
+    }
+
+    /// A short screen gets compact tiles.
+    private var compact: CGFloat { KeyboardView.compact(screen: screenSize) }
+
+    private func keyboardHeight(for settings: KeyboardSettings) -> CGFloat {
+        KeyboardView.height(for: settings, compact: compact, numberRow: numberRow)
     }
 
     private func root(_ model: KeyboardModel) -> some View {
-        KeyboardView(model: model, showsGlobe: needsInputModeSwitchKey, systemBackdrop: true, numberRow: numberRow)
-            .environment(\.palette, Palette.for(appearanceScheme))
-            .environment(\.colorScheme, appearanceScheme)
+        KeyboardView(
+            model: model, showsGlobe: needsInputModeSwitchKey, systemBackdrop: true, compact: compact,
+            numberRow: numberRow
+        )
+        .environment(\.palette, Palette.for(appearanceScheme))
+        .environment(\.colorScheme, appearanceScheme)
     }
 
     /// Match the panel iOS draws behind us: it follows the host's style, which reaches us as our view's trait. A field

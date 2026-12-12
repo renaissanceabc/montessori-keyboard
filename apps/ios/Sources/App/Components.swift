@@ -37,17 +37,19 @@ struct ScreenHeading: View {
     var title: String
     var subtitle: String?
     var centered = false
+    /// A page that fills an iPad: the title and the line under it a size up.
+    var large = false
     @Environment(\.palette) private var palette
 
     var body: some View {
-        VStack(alignment: centered ? .center : .leading, spacing: 8) {
+        VStack(alignment: centered ? .center : .leading, spacing: large ? 14 : 8) {
             Text(title)
-                .font(TileFont.heading(30))
+                .font(TileFont.heading(large ? 50 : 30))
                 .foregroundStyle(palette.ink)
                 .accessibilityAddTraits(.isHeader)
             if let subtitle {
                 Text(subtitle)
-                    .font(TileFont.text(15))
+                    .font(TileFont.text(large ? 21 : 15))
                     .foregroundStyle(palette.ink2)
                     .lineSpacing(2)
             }
