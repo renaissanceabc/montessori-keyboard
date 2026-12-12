@@ -9,14 +9,27 @@ struct ColoredWord: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(word.enumerated()), id: \.offset) { _, ch in
-                Text(String(ch)).foregroundStyle(palette.color(for: LetterKind(ch)))
+        Group {
+            if cursive {
+                CursiveLetters(text: word, size: size, styled: colored)
+            } else {
+                HStack(spacing: 0) {
+                    ForEach(Array(word.enumerated()), id: \.offset) { _, ch in
+                        Text(String(ch)).foregroundStyle(palette.color(for: LetterKind(ch)))
+                    }
+                }
+                .font(TileFont.tile(size: size, cursive: false))
             }
         }
-        .font(TileFont.tile(size: size, cursive: cursive))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(word)
+    }
+
+    /// The word as one Text, each letter in its color, so cursive joins and keeps its loops.
+    private var colored: Text {
+        word.reduce(Text("")) { text, ch in
+            text + Text(String(ch)).foregroundStyle(palette.color(for: LetterKind(ch)))
+        }
     }
 }
 
