@@ -8,10 +8,8 @@ import SwiftUI
 struct SettingsView: View {
     /// Points of scrolling over which the tray settles.
     static let settleDistance: CGFloat = 120
-    /// The tray's padding at rest and compact, and the gap above it.
-    static let restPadding: CGFloat = 14
-    static let compactPadding: CGFloat = 10
-    static let topGap: CGFloat = 4
+    /// The gap above the tray.
+    static let topGap: CGFloat = 8
     /// A solid band of page color under the tray, so a row passing under it never shows as ghosted half letters.
     static let bottomGap: CGFloat = 6
     /// How far below that band the rows fade out.
@@ -38,7 +36,7 @@ struct SettingsView: View {
     /// The pinned area's height at rest. The settings start under it, and it never changes while scrolling, so the
     /// scroll content never relayouts.
     private var restHeight: CGFloat {
-        KeyboardView.height(for: previewSettings) + 2 * Self.restPadding + Self.topGap + Self.bottomGap
+        KeyboardView.height(for: previewSettings) + Self.topGap + Self.bottomGap
     }
 
     var body: some View {
@@ -181,16 +179,12 @@ struct SettingsView: View {
 
     }
 
-    /// The pinned tray. The preview never shows the strip: it's there to try the tiles. The page color behind it
-    /// hides the rows passing under, and they fade out just below its edge.
+    /// The pinned tray. The preview never shows the strip: it's there to try the tiles. It's the keyboard's own
+    /// wooden tray set straight on the page, with no gray system panel around it, which only belongs at the bottom of
+    /// the screen. The page color behind it hides the rows passing under, and they fade out just below its edge.
     private var preview: some View {
-        let padding = Self.restPadding - (Self.restPadding - Self.compactPadding) * settle
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-        return LiveKeyboard(settings: previewSettings, text: previewText, compact: settle)
-            .padding(padding)
-            .background(palette.tray, in: shape)
-            .overlay { shape.strokeBorder(palette.line, lineWidth: 1) }
-            .padding(.horizontal, 16)
+        LiveKeyboard(settings: previewSettings, text: previewText, compact: settle, panel: false)
+            .padding(.horizontal, 12)
             .readableWidth()
             .padding(.top, Self.topGap)
             .padding(.bottom, Self.bottomGap)
