@@ -33,7 +33,6 @@ apps/ios/vendor/bundle
 apps/ios/fastlane/report.xml
 apps/ios/fastlane/README.md
 apps/ios/fastlane/Preview.html
-apps/ios/fastlane/screenshots
 apps/ios/fastlane/test_output
 
 # Signing files live in the match repo or Apple's portal, never here.
