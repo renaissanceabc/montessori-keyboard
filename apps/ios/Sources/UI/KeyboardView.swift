@@ -30,6 +30,8 @@ public struct KeyboardView: View {
     /// are rounded like the panel's, so it reads as a tray set on the panel rather than a square cut into it.
     public static let trayMargin: CGFloat = 4
     public static let trayRadius: CGFloat = 14
+    /// The phonogram popup's opening: a strong ease-out, so it moves the moment the hold lands.
+    static let popupOpening = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.16)
     /// The coordinate space keys report their frames and touches in, for the phonogram popup.
     static let space = "keyboard"
 
@@ -85,17 +87,22 @@ public struct KeyboardView: View {
                     cursive: model.settings.cursive,
                     onPick: { model.pick($0) }
                 )
+                // It opens whole, out of the held tile: tray and teams arrive together, so it never shows a
+                // half-filled tray. A child holds tiles often, so it's quick, and closing is quicker still, since
+                // what it typed is already on the page.
                 .transition(
                     reduceMotion
                         ? .opacity
-                        : .opacity.combined(
-                            with: .scale(
-                                scale: 0.96,
-                                anchor: UnitPoint(
-                                    x: (model.trayAnchor.midX - popupLayout.frame.minX)
-                                        / max(popupLayout.frame.width, 1),
-                                    y: 1
-                                )))
+                        : .asymmetric(
+                            insertion: .opacity.combined(
+                                with: .scale(
+                                    scale: 0.96,
+                                    anchor: UnitPoint(
+                                        x: (model.trayAnchor.midX - popupLayout.frame.minX)
+                                            / max(popupLayout.frame.width, 1),
+                                        y: 1
+                                    ))),
+                            removal: .opacity)
                 )
             }
         }
@@ -106,7 +113,8 @@ public struct KeyboardView: View {
         } action: {
             width = $0
         }
-        .animation(.easeOut(duration: 0.15), value: model.trayLetter)
+        .animation(
+            model.trayLetter == nil ? .easeOut(duration: 0.1) : Self.popupOpening, value: model.trayLetter)
     }
 
     /// The tray under the tiles: wood with a dark lip at its edge, so it ends cleanly against the gray panel.
