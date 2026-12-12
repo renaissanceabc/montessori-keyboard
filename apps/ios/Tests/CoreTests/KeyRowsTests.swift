@@ -181,8 +181,8 @@ struct KeyRowsTests {
 
     @Test func `the open Duo splits in both orientations, the folded Duo, iPhones and iPads don't`() {
         // The open iPhone Duo, portrait and landscape.
-        #expect(KeyboardRows.splits(phone: true, width: 626, height: 890))
-        #expect(KeyboardRows.splits(phone: true, width: 890, height: 626))
+        #expect(KeyboardRows.splits(phone: true, width: 669, height: 951))
+        #expect(KeyboardRows.splits(phone: true, width: 951, height: 669))
         // The folded Duo, the largest iPhone either way up, and iPads.
         #expect(!KeyboardRows.splits(phone: true, width: 466, height: 678))
         #expect(!KeyboardRows.splits(phone: true, width: 440, height: 956))

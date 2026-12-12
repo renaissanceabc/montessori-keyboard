@@ -12,6 +12,9 @@ struct PadView: View {
     @State private var width: CGFloat = 390
     /// The page's side insets, which the strip keeps clear of while the tray runs under them.
     @State private var sideInsets = EdgeInsets()
+    /// The window's size: the page plus its safe area. Read from the layout, not `UIScreen`, so it changes the moment
+    /// the iPhone Duo folds or unfolds, or the phone turns.
+    @State private var screen = UIScreen.main.bounds.size
 
     init(initialText: String = "") {
         let typed = TypedText()
@@ -19,11 +22,11 @@ struct PadView: View {
         _text = State(initialValue: typed)
     }
 
-    /// On a wide screen the page is a sheet this wide, centered, like a sheet of writing paper, not a line
-    /// running the width of a 13-inch iPad.
+    /// On an iPad the page is a sheet this wide, centered, like a sheet of writing paper, not a line running the
+    /// width of a 13-inch iPad. The open iPhone Duo's page runs its full width, like any phone's.
     static let pageWidth: CGFloat = 760
 
-    /// The writing grows with the screen: 34pt on iPhone, 44pt on the open iPhone Duo, 52pt on iPad.
+    /// The writing grows with the screen: 34pt on iPhone, 44pt on the open iPhone Duo upright, 52pt on its side and on iPad.
     private var writingSize: CGFloat {
         width >= 700 ? 52 : width >= 600 ? 44 : 34
     }
@@ -31,10 +34,9 @@ struct PadView: View {
     /// Compact tiles on a short screen, or an iPhone on its side, like the keyboard in other apps. Reading the
     /// vertical size class redraws this when the phone turns.
     private var compact: CGFloat {
-        verticalSizeClass == .compact ? 1 : KeyboardView.compact(screen: UIScreen.main.bounds.size)
+        verticalSizeClass == .compact ? 1 : KeyboardView.compact(screen: screen)
     }
 
-    private var screen: CGSize { UIScreen.main.bounds.size }
     private var numberRow: Bool { KeyboardView.numberRow(screen: screen) }
     private var split: Bool {
         #if DEBUG
@@ -68,7 +70,7 @@ struct PadView: View {
                     .fill(palette.card)
                     .shadow(color: palette.separator, radius: 1.5, y: 1)
             }
-            .frame(maxWidth: Self.pageWidth)
+            .frame(maxWidth: UIDevice.current.userInterfaceIdiom == .pad ? Self.pageWidth : .infinity)
             .padding(.horizontal, 16)
             .padding(.bottom, 14)
 
@@ -82,6 +84,14 @@ struct PadView: View {
             EdgeInsets(top: 0, leading: $0.safeAreaInsets.leading, bottom: 0, trailing: $0.safeAreaInsets.trailing)
         } action: {
             sideInsets = $0
+        }
+        .onGeometryChange(for: CGSize.self) {
+            let insets = $0.safeAreaInsets
+            return CGSize(
+                width: $0.size.width + insets.leading + insets.trailing,
+                height: $0.size.height + insets.top + insets.bottom)
+        } action: {
+            screen = $0
         }
         .onGeometryChange(for: CGFloat.self) {
             $0.size.width

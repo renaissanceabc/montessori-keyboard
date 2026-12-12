@@ -34,7 +34,7 @@ struct WelcomeView: View {
     /// A short screen: the folded iPhone Duo or an iPhone SE.
     @State private var short = false
 
-    /// Wide from here: the open Duo (626pt) stays a phone page, every iPad (744pt and up) fills.
+    /// Wide from here: the open Duo (669pt) stays a phone page, every iPad (744pt and up) fills.
     static let wideWidth: CGFloat = 700
 
     var body: some View {

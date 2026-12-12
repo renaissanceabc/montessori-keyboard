@@ -58,9 +58,10 @@ public struct KeyboardView: View {
 
     /// Whether to run the tray under the screen's side insets: in portrait, where the folded iPhone Duo's status
     /// column ends above the keyboard, as Apple's keyboard does. On its side a phone's insets are the sensor housing
-    /// and the keys stay clear of them.
+    /// and the keys stay clear of them, except on the open iPhone Duo, whose side inset is the same status column, so
+    /// the two halves sit evenly in both corners.
     public static func runsUnderSideInsets(screen: CGSize) -> Bool {
-        screen.height > screen.width
+        screen.height > screen.width || split(screen: screen)
     }
 
     /// Short screens get the compact tiles the Settings preview settles into: the folded iPhone Duo (678pt tall),
@@ -108,6 +109,11 @@ public struct KeyboardView: View {
         VStack(spacing: 0) {
             if model.settings.strip != .off {
                 StripView(model: model)
+                    // Split, the strip sits over the left half: the middle is the open Duo's fold, so nothing
+                    // there, and the left thumb, where a word starts, reaches it.
+                    .frame(width: split ? halfWidth : nil)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, split ? Self.trayMargin : 0)
                     .padding(.leading, stripInsets.leading)
                     .padding(.trailing, stripInsets.trailing)
             }
@@ -209,8 +215,8 @@ public struct KeyboardView: View {
         return layer + [KeyboardRows.bottom(globe: showsGlobe && model.host.nextKeyboard != nil)]
     }
 
-    /// Each half is a little over a third of the screen, 340pt at most, like Apple's: about 225pt on the open Duo in
-    /// portrait (tiles about 39pt wide, wider than an iPhone's 33pt) and 320pt on its side, with the middle left to
+    /// Each half is a little over a third of the screen, 340pt at most, like Apple's: about 240pt on the open Duo in
+    /// portrait (tiles about 42pt wide, wider than an iPhone’s 33pt) and 340pt on its side, with the middle left to
     /// the system's panel.
     private var halfWidth: CGFloat { min(width * 0.36, 340) }
 

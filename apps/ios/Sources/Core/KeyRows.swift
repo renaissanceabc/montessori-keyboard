@@ -100,7 +100,7 @@ public enum KeyboardRows {
     }
 
     /// Whether the keys split: on a phone at least 600pt across its shorter side, in either orientation. That's the
-    /// iPhone Duo open, using both screens as one (626 × 890pt); folded (466 × 678pt) it keeps one keyboard, and so
+    /// iPhone Duo open, using both screens as one (669 × 951pt); folded (466 × 678pt) it keeps one keyboard, and so
     /// does every iPhone. iPads never split: children type there with one finger and the iPad flat.
     public static func splits(phone: Bool, width: Double, height: Double) -> Bool {
         phone && min(width, height) >= 600

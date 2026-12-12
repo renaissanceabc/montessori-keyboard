@@ -72,15 +72,19 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         // The globe key comes and goes with the device (Face ID iPhones put it below the keyboard).
-        // So do the compact tiles, when the phone turns on its side and back.
+        // So do the compact tiles, when the phone turns on its side and back, and the split, when the Duo unfolds.
         guard let model, let host else { return }
         let height = keyboardHeight(for: model.settings)
         if heightConstraint?.constant != height { heightConstraint?.constant = height }
         host.rootView = AnyView(root(model))
     }
 
-    /// The screen the keyboard is on. Before the view is in a window, the main screen stands in.
-    private var screenSize: CGSize { (view.window?.windowScene?.screen ?? UIScreen.main).bounds.size }
+    /// The screen the keyboard is on: its window, which follows the iPhone Duo folding and unfolding and the phone
+    /// turning. Before the view is in a window, the main screen stands in.
+    private var screenSize: CGSize { (view.window?.bounds ?? UIScreen.main.bounds).size }
+
+    /// The open iPhone Duo splits the keys for thumbs.
+    private var split: Bool { KeyboardView.split(screen: screenSize) }
 
     /// A 13-inch iPad gets the number row.
     private var numberRow: Bool { KeyboardView.numberRow(screen: screenSize) }
@@ -105,8 +109,9 @@ final class KeyboardViewController: UIInputViewController {
     private func root(_ model: KeyboardModel) -> some View {
         KeyboardView(
             model: model, showsGlobe: needsInputModeSwitchKey, systemBackdrop: true, compact: compact,
-            numberRow: numberRow
+            numberRow: numberRow, split: split, stripInsets: stripInsets
         )
+        .ignoresSafeArea(.container, edges: underSideInsets ? .horizontal : [])
         .environment(\.palette, Palette.for(appearanceScheme))
         .environment(\.colorScheme, appearanceScheme)
     }
