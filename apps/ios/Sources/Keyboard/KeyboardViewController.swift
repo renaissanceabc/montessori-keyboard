@@ -40,7 +40,8 @@ final class KeyboardViewController: UIInputViewController {
         host.didMove(toParent: self)
         self.host = host
 
-        let height = view.heightAnchor.constraint(equalToConstant: KeyboardView.height(for: model.settings))
+        let height = view.heightAnchor.constraint(
+            equalToConstant: KeyboardView.height(for: model.settings, numberRow: numberRow))
         height.priority = .required - 1
         height.isActive = true
         heightConstraint = height
@@ -59,7 +60,7 @@ final class KeyboardViewController: UIInputViewController {
         let settings = store.load()
         if settings != model.settings { model.settings = settings }
         model.host = makeHost()
-        heightConstraint?.constant = KeyboardView.height(for: settings)
+        heightConstraint?.constant = KeyboardView.height(for: settings, numberRow: numberRow)
         if hasFullAccess { store.fullAccessSeen = true }
         model.refresh()
     }
@@ -76,8 +77,13 @@ final class KeyboardViewController: UIInputViewController {
         host.rootView = AnyView(root(model))
     }
 
+    /// A 13-inch iPad gets the number row. Before the view is in a window, the main screen stands in.
+    private var numberRow: Bool {
+        KeyboardView.numberRow(screen: (view.window?.windowScene?.screen ?? UIScreen.main).bounds.size)
+    }
+
     private func root(_ model: KeyboardModel) -> some View {
-        KeyboardView(model: model, showsGlobe: needsInputModeSwitchKey, systemBackdrop: true)
+        KeyboardView(model: model, showsGlobe: needsInputModeSwitchKey, systemBackdrop: true, numberRow: numberRow)
             .environment(\.palette, Palette.for(appearanceScheme))
             .environment(\.colorScheme, appearanceScheme)
     }

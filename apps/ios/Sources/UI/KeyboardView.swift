@@ -15,6 +15,9 @@ public struct KeyboardView: View {
     /// 0 is the full keyboard; 1 is the Settings preview's compact size, with shorter tiles and tighter rows.
     /// Anything between eases from one to the other, so the preview can settle as the settings scroll.
     public var compact: CGFloat
+    /// Digits on a row of their own above the letters, as Apple's keyboard has on a 13-inch iPad. Only where the
+    /// keyboard runs the width of a big screen: the extension and the Pad, not the Settings preview.
+    public var numberRow: Bool
 
     /// 46pt on iPhone. On iPad the tiles are about twice as wide, so they get taller too, 60pt, closer to Apple's
     /// iPad keys, and everything drawn on them grows by `scale`.
@@ -32,6 +35,13 @@ public struct KeyboardView: View {
     public static let trayRadius: CGFloat = 14
     /// The phonogram popup's opening: a strong ease-out, so it moves the moment the hold lands.
     static let popupOpening = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.16)
+
+    /// Whether this screen gets the number row: a 13-inch iPad, whose shorter side is over 1000pt, in either
+    /// orientation, as with Apple's keyboard. The 11-inch iPad and the iPad mini (820 and 744pt) don't.
+    public static func numberRow(screen: CGSize) -> Bool {
+        UIDevice.current.userInterfaceIdiom == .pad && min(screen.width, screen.height) >= 1000
+    }
+
     /// The coordinate space keys report their frames and touches in, for the phonogram popup.
     static let space = "keyboard"
 
@@ -39,17 +49,23 @@ public struct KeyboardView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var width: CGFloat = 375
 
-    public init(model: KeyboardModel, showsGlobe: Bool = false, systemBackdrop: Bool = false, compact: CGFloat = 0) {
+    public init(
+        model: KeyboardModel, showsGlobe: Bool = false, systemBackdrop: Bool = false, compact: CGFloat = 0,
+        numberRow: Bool = false
+    ) {
         self.model = model
+        self.numberRow = numberRow
         self.showsGlobe = showsGlobe
         self.systemBackdrop = systemBackdrop
         self.compact = min(max(compact, 0), 1)
     }
 
     /// The keyboard's height for its settings, so the extension can size itself before it draws.
-    public static func height(for settings: KeyboardSettings, compact: CGFloat = 0) -> CGFloat {
+    public static func height(for settings: KeyboardSettings, compact: CGFloat = 0, numberRow: Bool = false) -> CGFloat
+    {
         let c = min(max(compact, 0), 1)
-        let rows = 4 * tile(at: c) + 3 * rowGap(at: c) + topInset + bottomInset + trayMargin
+        let count: CGFloat = numberRow ? 5 : 4
+        let rows = count * tile(at: c) + (count - 1) * rowGap(at: c) + topInset + bottomInset + trayMargin
         return rows + (settings.strip == .off ? 0 : stripHeight)
     }
 
@@ -133,7 +149,8 @@ public struct KeyboardView: View {
     @ViewBuilder private var letterRows: some View {
         // Without capitals there's no shift tile at all, just bare tray where it sat, so delete and the letters keep
         // their places (`KeyboardRows`).
-        let rows = KeyboardRows.letters(order: model.settings.order, capitals: model.settings.capitalsWithShift)
+        let rows = KeyboardRows.letters(
+            order: model.settings.order, capitals: model.settings.capitalsWithShift, numberRow: numberRow)
         ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
             keyRow(row)
         }
@@ -230,7 +247,9 @@ public struct KeyboardView: View {
     /// Bare tray where shift sits on the letters, then delete exactly where it is on the letters, so switching layers
     /// never moves it (`KeyboardRows.numbers`).
     @ViewBuilder private var numberRows: some View {
-        ForEach(Array(KeyboardRows.numbers(order: model.settings.order).enumerated()), id: \.offset) { _, row in
+        ForEach(
+            Array(KeyboardRows.numbers(order: model.settings.order, numberRow: numberRow).enumerated()), id: \.offset
+        ) { _, row in
             keyRow(row)
         }
     }

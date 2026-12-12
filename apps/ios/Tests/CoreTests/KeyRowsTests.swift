@@ -117,6 +117,46 @@ struct KeyRowsTests {
         }
     }
 
+    // MARK: The number row on a 13-inch iPad (ENG-3298)
+
+    @Test func `with the number row both layers have the same rows, digits first`() {
+        forAll { random, seed in
+            let order = Self.order(&random)
+            let capitals = Bool.random(using: &random)
+            let letters = KeyboardRows.letters(order: order, capitals: capitals, numberRow: true)
+            let numbers = KeyboardRows.numbers(order: order, numberRow: true)
+            // Same height on both layers, so the keyboard never resizes when the layer changes.
+            #expect(letters.count == numbers.count, "seed \(seed), \(order)")
+            // The digits sit in the same place on both, so they don't move either.
+            #expect(letters.first == KeyboardRows.digits && numbers.first == KeyboardRows.digits, "seed \(seed)")
+            // Below them, everything else is as without the number row.
+            #expect(Array(letters.dropFirst()) == KeyboardRows.letters(order: order, capitals: capitals))
+        }
+    }
+
+    @Test func `with the number row delete keeps its place and tiles keep their width`() {
+        forAll { random, seed in
+            let width = Self.width(&random)
+            let order = Self.order(&random)
+            let capitals = Bool.random(using: &random)
+            let letters = KeyboardRows.letters(order: order, capitals: capitals, numberRow: true)
+            let numbers = KeyboardRows.numbers(order: order, numberRow: true)
+            let onLetters = Self.span(of: .delete, in: letters.last!, width: width)!
+            let onNumbers = Self.span(of: .delete, in: numbers.last!, width: width)!
+            #expect(near(onLetters.x, onNumbers.x) && near(onLetters.width, onNumbers.width), "seed \(seed), \(order)")
+            var tileWidths: [Double] = []
+            for row in letters + numbers {
+                for (key, span) in zip(row, RowLayout.spans(for: row, width: width)) {
+                    switch key.slot {
+                    case .letter, .digit, .mark: tileWidths.append(span.width)
+                    default: break
+                    }
+                }
+            }
+            #expect(tileWidths.allSatisfy { near($0, tileWidths[0]) }, "seed \(seed), \(order)")
+        }
+    }
+
     @Test func `123 starts at the left edge and return ends at the right`() {
         forAll { random, seed in
             let width = Self.width(&random)

@@ -55,13 +55,31 @@ public enum KeyboardRows {
         }
     }
 
+    /// The digits, 1 to 9 then 0, each with its beads: the 123 layer's first row, and on a 13-inch iPad a row of its
+    /// own above the letters, as Apple's keyboard has there.
+    public static let digits: [RowKey] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map { RowKey(.digit($0)) }
+
+    /// The letters with the number row on top (a 13-inch iPad).
+    public static func letters(order: KeyOrder, capitals: Bool, numberRow: Bool) -> [[RowKey]] {
+        (numberRow ? [digits] : []) + letters(order: order, capitals: capitals)
+    }
+
+    /// 123 under the number row (a 13-inch iPad): the digits stay where they are on the letters, so they don't move
+    /// when the layer changes, and a second row of marks takes the place of the first letter row, so the layers are
+    /// the same height and delete still sits exactly where it is on the letters.
+    public static func numbers(order: KeyOrder, numberRow: Bool) -> [[RowKey]] {
+        var rows = numbers(order: order)
+        if numberRow { rows.insert(Array("#%+=*_\"<>").map { RowKey(.mark(String($0))) }, at: 2) }
+        return rows
+    }
+
     /// Digits, then the marks. The last row keeps bare tray where shift sits and delete exactly where it is on the
     /// letters, with the five marks spanning the letters' room between, so switching layers never moves delete.
     public static func numbers(order: KeyOrder) -> [[RowKey]] {
         let side = functionWeight(order)
         let lastLetters = order.rows.last?.count ?? 7
         return [
-            [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map { RowKey(.digit($0)) },
+            digits,
             Array("-/:;()$&@").map { RowKey(.mark(String($0))) },
             [
                 RowKey(.blank, weight: side, fills: true),

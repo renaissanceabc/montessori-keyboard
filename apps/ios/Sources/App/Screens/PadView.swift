@@ -41,7 +41,9 @@ struct PadView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 14)
 
-            LiveKeyboard(settings: model.settings, text: text)
+            LiveKeyboard(
+                settings: model.settings, text: text,
+                numberRow: KeyboardView.numberRow(screen: UIScreen.main.bounds.size))
         }
         .pageBackground(palette.page)
         .navigationTitle("Pad")
