@@ -81,22 +81,14 @@ public struct KeyboardView: View {
                 PhonogramPopup(
                     choices: model.trayChoices,
                     layout: popupLayout,
+                    anchor: model.trayAnchor,
                     chosen: model.trayChoice,
                     cursive: model.settings.cursive,
                     onPick: { model.pick($0) }
                 )
-                .transition(
-                    reduceMotion
-                        ? .opacity
-                        : .opacity.combined(
-                            with: .scale(
-                                scale: 0.96,
-                                anchor: UnitPoint(
-                                    x: (model.trayAnchor.midX - popupLayout.frame.minX)
-                                        / max(popupLayout.frame.width, 1),
-                                    y: 1
-                                )))
-                )
+                // The popup opens itself out of the held tile (PhonogramPopup), so it arrives as it is; it leaves
+                // with a quick fade, faster than it opened, since what it typed is already on the page.
+                .transition(reduceMotion ? .opacity : .asymmetric(insertion: .identity, removal: .opacity))
             }
         }
         .background(systemBackdrop ? .clear : palette.systemBand)
@@ -106,7 +98,7 @@ public struct KeyboardView: View {
         } action: {
             width = $0
         }
-        .animation(.easeOut(duration: 0.15), value: model.trayLetter)
+        .animation(.easeOut(duration: model.trayLetter == nil ? 0.1 : 0.15), value: model.trayLetter)
     }
 
     /// The tray under the tiles: wood with a dark lip at its edge, so it ends cleanly against the gray panel.
