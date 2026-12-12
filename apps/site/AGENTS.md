@@ -7,8 +7,3 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
-
-# The site
-
-- Copy is short, plain and warm, in sentence case, and says only what the app really does. `bun run lint` checks the rules a script can (no em dashes, never "free", nothing from another host, static only).
-- Look at a changed page at 390px and 1440px, in light and dark (the `verify-site` skill).

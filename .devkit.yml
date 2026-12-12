@@ -1,9 +1,12 @@
 devkit: v1
-skills:
-  - swift
-  - emil
-  - stageshow
-review: claude
+# The ENG-3271 ablation pruned every skill and REVIEW.md. devkit sync skips this repo because it is
+# public, and has no option for baseline skills, so these keys only record that choice.
+skip_packs:
+  - pstack
+  - agent-browser
+  - security-audit
+  - learn-taste
+review: none
 release: true
 dependabot:
   ecosystem: bun

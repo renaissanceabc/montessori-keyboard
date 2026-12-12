@@ -30,7 +30,7 @@ The keyboard collects nothing and sends nothing. There are no accounts, ads or a
 | `apps/site`     | The website, a static Next.js export                                                                     |
 | `scripts/`      | The app icon and favicons, drawn from code (`icons.py`), and the Allo Learner fonts (`learner-fonts.py`) |
 | `docs/features` | How each part works                                                                                      |
-| `DESIGN.md`     | The sizes, colors and type the code depends on                                                           |
+| `DESIGN.md`     | The look and feel decisions a check holds, and why                                                       |
 
 ## Getting started
 
