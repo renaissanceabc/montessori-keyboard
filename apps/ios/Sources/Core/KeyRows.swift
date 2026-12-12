@@ -99,7 +99,14 @@ public enum KeyboardRows {
         ]
     }
 
-    /// A row cut in two for the split keyboard (the open iPhone Duo in landscape, as Apple's keyboard does there):
+    /// Whether the keys split: on a phone at least 600pt across its shorter side, in either orientation. That's the
+    /// iPhone Duo open, using both screens as one (626 × 890pt); folded (466 × 678pt) it keeps one keyboard, and so
+    /// does every iPhone. iPads never split: children type there with one finger and the iPad flat.
+    public static func splits(phone: Bool, width: Double, height: Double) -> Bool {
+        phone && min(width, height) >= 600
+    }
+
+    /// A row cut in two for the split keyboard (the open iPhone Duo, as Apple's keyboard does there):
     /// the first half of its tiles on the left, the rest on the right, each half on a five-tile grid. A run of marks
     /// becomes its own keys, so it can be cut; shift (or its bare tray) stays on the left and delete on the right,
     /// one tile wide. The bottom row, with no tiles, cuts space in two: 123 and the globe with a space on the left,

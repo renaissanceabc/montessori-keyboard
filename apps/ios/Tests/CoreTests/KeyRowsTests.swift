@@ -179,6 +179,18 @@ struct KeyRowsTests {
         }
     }
 
+    @Test func `the open Duo splits in both orientations, the folded Duo, iPhones and iPads don't`() {
+        // The open iPhone Duo, portrait and landscape.
+        #expect(KeyboardRows.splits(phone: true, width: 626, height: 890))
+        #expect(KeyboardRows.splits(phone: true, width: 890, height: 626))
+        // The folded Duo, the largest iPhone either way up, and iPads.
+        #expect(!KeyboardRows.splits(phone: true, width: 466, height: 678))
+        #expect(!KeyboardRows.splits(phone: true, width: 440, height: 956))
+        #expect(!KeyboardRows.splits(phone: true, width: 956, height: 440))
+        #expect(!KeyboardRows.splits(phone: false, width: 744, height: 1133))
+        #expect(!KeyboardRows.splits(phone: false, width: 1376, height: 1032))
+    }
+
     @Test func `the split keeps every tile, in order, the first half on the left`() {
         for row in Self.everyRow {
             let (left, right) = KeyboardRows.split(row)

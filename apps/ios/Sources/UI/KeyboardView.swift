@@ -18,8 +18,8 @@ public struct KeyboardView: View {
     /// Digits on a row of their own above the letters, as Apple's keyboard has on a 13-inch iPad. Only where the
     /// keyboard runs the width of a big screen: the extension and the Pad, not the Settings preview.
     public var numberRow: Bool
-    /// The keys in two halves at the bottom corners, for thumbs, as Apple's keyboard on the open iPhone Duo in
-    /// landscape. Never on iPad, where children type with one finger and the iPad flat.
+    /// The keys in two halves at the bottom corners, for thumbs, as Apple's keyboard on the open iPhone Duo. Never on
+    /// iPad, where children type with one finger and the iPad flat.
     public var split: Bool
     /// Room the strip keeps clear at its sides: on the folded iPhone Duo, the status column down the screen's right
     /// edge ends above the keyboard, so the tray runs under it, edge to edge, but the strip stays beside it.
@@ -48,11 +48,12 @@ public struct KeyboardView: View {
         UIDevice.current.userInterfaceIdiom == .pad && min(screen.width, screen.height) >= 1000
     }
 
-    /// Whether this screen gets the split keyboard: a phone at least 600pt across its shorter side, on its side. That's
-    /// the open iPhone Duo in landscape; no iPhone is that wide, and iPads never split.
+    /// Whether this screen gets the split keyboard: the open iPhone Duo, in portrait and landscape
+    /// (`KeyboardRows.splits`).
     public static func split(screen: CGSize) -> Bool {
-        UIDevice.current.userInterfaceIdiom == .phone && screen.width > screen.height
-            && min(screen.width, screen.height) >= 600
+        KeyboardRows.splits(
+            phone: UIDevice.current.userInterfaceIdiom == .phone, width: Double(screen.width),
+            height: Double(screen.height))
     }
 
     /// Whether to run the tray under the screen's side insets: in portrait, where the folded iPhone Duo's status
@@ -208,8 +209,9 @@ public struct KeyboardView: View {
         return layer + [KeyboardRows.bottom(globe: showsGlobe && model.host.nextKeyboard != nil)]
     }
 
-    /// Each half is a third of the screen at most, 340pt, like Apple's: big tiles under each thumb, and the middle
-    /// left to the system's panel.
+    /// Each half is a little over a third of the screen, 340pt at most, like Apple's: about 225pt on the open Duo in
+    /// portrait (tiles about 39pt wide, wider than an iPhone's 33pt) and 320pt on its side, with the middle left to
+    /// the system's panel.
     private var halfWidth: CGFloat { min(width * 0.36, 340) }
 
     /// One half of the split keyboard on its own tray, on a five-tile grid.
