@@ -129,10 +129,7 @@ struct MiniTiles: View {
     var body: some View {
         HStack(spacing: 4) {
             ForEach(Array(letters.enumerated()), id: \.offset) { _, ch in
-                Text(String(ch))
-                    .font(TileFont.tile(size: cursive ? 14 : 18, cursive: cursive))
-                    .foregroundStyle(palette.color(for: LetterKind(ch)))
-                    .padding(.bottom, 2)
+                letter(ch)
                     .frame(width: 22, height: 28)
                     .background(
                         LinearGradient(
@@ -144,6 +141,18 @@ struct MiniTiles: View {
             }
         }
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func letter(_ ch: Character) -> some View {
+        let color = palette.color(for: LetterKind(ch))
+        if cursive {
+            CursiveLetters(text: String(ch), size: 14, styled: Text(String(ch)).foregroundStyle(color))
+        } else {
+            Text(String(ch))
+                .font(TileFont.tile(size: 18, cursive: false))
+                .foregroundStyle(color)
+                .padding(.bottom, 2)
+        }
     }
 }
 

@@ -231,13 +231,17 @@ struct LetterKey: View {
         }
     }
 
-    private func letter(size: CGFloat) -> some View {
-        Text(label)
-            .font(TileFont.tile(size: size, cursive: cursive))
-            .foregroundStyle(color)
-            .padding(.bottom, cursive ? 2 : 3)
-            .minimumScaleFactor(0.6)
-            .lineLimit(1)
+    @ViewBuilder private func letter(size: CGFloat) -> some View {
+        if cursive {
+            CursiveLetters(text: label, size: size, styled: Text(label).foregroundStyle(color))
+        } else {
+            Text(label)
+                .font(TileFont.tile(size: size, cursive: false))
+                .foregroundStyle(color)
+                .padding(.bottom, 3)
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+        }
     }
 }
 
