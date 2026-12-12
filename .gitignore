@@ -55,3 +55,6 @@ mise.local.toml
 
 # Python bytecode from the scripts
 __pycache__/
+
+# App Store screenshot captures, remade from the simulator (apps/ios/fastlane/stageshow/README.md)
+apps/ios/fastlane/stageshow/assets
