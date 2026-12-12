@@ -53,7 +53,13 @@ const layers = JSON.parse(readFileSync(join(here, "layers.json"), "utf8")) as {
 };
 
 function sh(command: string, argv: string[], cwd: string, timeout = 20 * 60 * 1000) {
-  const result = spawnSync(command, argv, { cwd, encoding: "utf8", timeout, env: childEnv() });
+  const result = spawnSync(command, argv, {
+    cwd,
+    encoding: "utf8",
+    timeout,
+    env: childEnv(),
+    maxBuffer: 512 * 1024 * 1024,
+  });
   return { ok: result.status === 0, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
 }
 

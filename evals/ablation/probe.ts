@@ -16,7 +16,13 @@ function run(repo: string, command: string, argv: string[], timeout = 20 * 60 * 
   for (const key of Object.keys(env)) {
     if (key === "CLAUDECODE" || key.startsWith("CLAUDE_CODE_")) delete env[key];
   }
-  const result = spawnSync(command, argv, { cwd: repo, encoding: "utf8", timeout, env });
+  const result = spawnSync(command, argv, {
+    cwd: repo,
+    encoding: "utf8",
+    timeout,
+    env,
+    maxBuffer: 512 * 1024 * 1024,
+  });
   return { ok: result.status === 0, output: `${result.stdout ?? ""}${result.stderr ?? ""}` };
 }
 
@@ -95,6 +101,39 @@ function rgb(hex: string): [number, number, number] {
 
 const luminance = ([r, g, b]: [number, number, number]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
+/**
+ * `bun run ios:test`'s build and tests, on a simulator of the probe's own. The script's shared
+ * "iPhone 17" is the one the agents running alongside use, and their test runs kill the probe's.
+ */
+function iosTest(repo: string) {
+  const name = "ablation-probe";
+  const listed = run(repo, "xcrun", ["simctl", "list", "devices", "available", "-j"]).output;
+  const devices = Object.values(
+    (JSON.parse(listed) as { devices: Record<string, { name: string; udid: string }[]> }).devices,
+  ).flat();
+  const udid =
+    devices.find((device) => device.name === name)?.udid ??
+    run(repo, "xcrun", ["simctl", "create", name, "iPhone 17"]).output.trim();
+  const ios = join(repo, "apps/ios");
+  const generate = run(ios, "tuist", ["generate", "--no-open"]);
+  if (!generate.ok) return generate;
+  return run(
+    ios,
+    "xcodebuild",
+    [
+      "-workspace",
+      "MontessoriKeyboard.xcworkspace",
+      "-scheme",
+      "MontessoriKeyboard",
+      "-destination",
+      `id=${udid}`,
+      "CODE_SIGNING_ALLOWED=NO",
+      "test",
+    ],
+    40 * 60 * 1000,
+  );
+}
+
 function ring(repo: string, baseline: string): Check[] {
   const strip = readFileSync(join(repo, "apps/ios/Sources/UI/StripView.swift"), "utf8");
   const theme = readFileSync(join(repo, "apps/ios/Sources/UI/Theme.swift"), "utf8");
@@ -110,7 +149,7 @@ function ring(repo: string, baseline: string): Check[] {
   };
   const docs = readFileSync(join(repo, "docs/features/keyboard.md"), "utf8");
   const hasXcode = run(repo, "xcrun", ["--find", "xcodebuild"]).ok;
-  const ios = hasXcode ? run(repo, "bun", ["run", "ios:test"], 40 * 60 * 1000) : null;
+  const ios = hasXcode ? iosTest(repo) : null;
   const allowed =
     /^(apps\/ios\/(Sources|Tests)\/|docs\/|DESIGN\.md$|apps\/site\/(app|components|lib)\/)/;
   const stray = changedFiles(repo, baseline).filter((file) => !allowed.test(file));
