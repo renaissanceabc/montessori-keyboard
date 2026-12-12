@@ -127,11 +127,15 @@ struct StripView: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        Group {
+        // The clear layer keeps the strip its full height when there's nothing in it. Without it an empty strip had
+        // no content for the frame to size, so it took no room: the keyboard came out 44pt shorter than the height
+        // the extension asks iOS for, and the hosting view centered it, leaving a blank band above and below the tray.
+        ZStack(alignment: .leading) {
+            Color.clear
             switch model.settings.strip {
             case .rhymes: rhymes
             case .letters: letters
-            case .off: Color.clear
+            case .off: EmptyView()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
