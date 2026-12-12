@@ -200,12 +200,18 @@ struct BeadRow: View {
     var digit: Int
 
     var body: some View {
-        HStack(spacing: 2) {
-            ForEach(0..<digit, id: \.self) { _ in
-                Circle().fill(Color(hex: BeadStair.color(for: digit) ?? 0)).frame(width: 5, height: 5)
+        // The row's height is kept for 0, which has no beads, so its numeral sits level with the rest (ENG-3306).
+        Color.clear
+            .frame(width: 1, height: 5)
+            .overlay {
+                HStack(spacing: 2) {
+                    ForEach(0..<digit, id: \.self) { _ in
+                        Circle().fill(Color(hex: BeadStair.color(for: digit) ?? 0)).frame(width: 5, height: 5)
+                    }
+                }
+                .fixedSize()
             }
-        }
-        .accessibilityHidden(true)
+            .accessibilityHidden(true)
     }
 }
 

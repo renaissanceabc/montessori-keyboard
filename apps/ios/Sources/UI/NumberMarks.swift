@@ -76,8 +76,11 @@ struct DigitKey: View {
                 .font(TileFont.tile(size: size, cursive: false))
                 .foregroundStyle(palette.ink)
             if style != .plain {
-                NumberMarks(digit: digit, style: style)
-                    .frame(height: style.roomUnderNumeral, alignment: .top)
+                // Clear space that's always there, with the marks laid over its top: 0 has none, and a frame
+                // around nothing takes no room, which dropped the 0 below the other numerals (ENG-3306).
+                Color.clear
+                    .frame(width: 1, height: style.roomUnderNumeral)
+                    .overlay(alignment: .top) { NumberMarks(digit: digit, style: style).fixedSize() }
             }
         }
         .padding(.bottom, 3)
