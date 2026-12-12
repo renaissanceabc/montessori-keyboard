@@ -1,0 +1,15 @@
+.claude/hooks/devkit-guard.mjs
+.claude/settings.json
+.devkit/doctor.mjs
+.devkit/guard.sh
+.devkit/guarded-paths.txt
+.devkit/managed.txt
+.github/dependabot.yml
+.github/pull_request_template.md
+.github/scripts/devkit/guard.sh
+.github/scripts/devkit/guarded-paths.txt
+.github/scripts/devkit/policy.sh
+.github/workflows/devkit-policy.yml
+.github/workflows/devkit-promotion-hold.yml
+.github/workflows/devkit-release.yml
+bunfig.toml

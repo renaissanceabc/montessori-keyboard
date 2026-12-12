@@ -2,8 +2,9 @@ import AudioToolbox
 import MontessoriCore
 import MontessoriUI
 import SwiftUI
+import UIKit
 
-/// The dark, full-width button at the bottom of setup screens.
+/// The dark, full-width button at the bottom of setup screens: 52pt tall on every page, so it reads as one button.
 struct PrimaryButton: View {
     var title: String
     var systemImage: String?
@@ -22,16 +23,16 @@ struct PrimaryButton: View {
                 if let systemImage { Image(systemName: systemImage) }
                 Text(title)
             }
-            .font(.system(size: 17, weight: .semibold))
+            .font(TileFont.text(17, weight: .semibold))
             .frame(maxWidth: .infinity, minHeight: 52)
-            .foregroundStyle(palette.page)
+            .foregroundStyle(palette.paper)
             .background(palette.ink, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
     }
 }
 
-/// A screen's big Andika title and the line under it.
+/// A screen's big Allo title and the line under it.
 struct ScreenHeading: View {
     var title: String
     var subtitle: String?
@@ -46,7 +47,7 @@ struct ScreenHeading: View {
                 .accessibilityAddTraits(.isHeader)
             if let subtitle {
                 Text(subtitle)
-                    .font(.system(size: 15))
+                    .font(TileFont.text(15))
                     .foregroundStyle(palette.ink2)
                     .lineSpacing(2)
             }
@@ -69,7 +70,10 @@ struct DecorTile: View {
             .foregroundStyle(palette.color(for: LetterKind(Character(letter))))
             .padding(.bottom, size * 0.08)
             .frame(width: size, height: size * 1.17)
-            .background(shape.fill(LinearGradient(colors: [palette.tileTop, palette.tileBottom], startPoint: .top, endPoint: .bottom)))
+            .background(
+                shape.fill(
+                    LinearGradient(colors: [palette.tileTop, palette.tileBottom], startPoint: .top, endPoint: .bottom))
+            )
             .background(shape.fill(palette.tileEdge).offset(y: 3).shadow(color: palette.shadow, radius: 5, y: 6))
     }
 }
@@ -96,27 +100,30 @@ struct SettingsGroup<Content: View>: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title.uppercased())
-                .font(.system(size: 12.5, weight: .semibold))
-                .tracking(0.4)
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(TileFont.text(13, relativeTo: .footnote))
                 .foregroundStyle(palette.muted)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 4)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
                 Group(subviews: content) { rows in
                     ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                        if index > 0 { Rectangle().fill(palette.line).frame(height: 1).padding(.leading, 16) }
+                        if index > 0 { Rectangle().fill(palette.separator).frame(height: 1) }
                         row
                     }
                 }
             }
-            .background(palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(palette.card, in: shape)
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(palette.line, lineWidth: 1) }
             if let footer {
                 Text(footer)
-                    .font(.system(size: 13))
+                    .font(TileFont.text(12.5, relativeTo: .footnote))
                     .foregroundStyle(palette.muted)
-                    .padding(.horizontal, 16)
+                    .lineSpacing(2)
+                    .padding(.horizontal, 4)
             }
         }
     }
@@ -134,9 +141,10 @@ struct SettingsRow<Trailing: View>: View {
             Spacer(minLength: 12)
             trailing
         }
-        .font(.system(size: 16))
-        .padding(.horizontal, 16)
-        .frame(minHeight: 50)
+        .font(TileFont.text(15.5))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
+        .frame(minHeight: 46)
     }
 }
 
@@ -147,7 +155,7 @@ struct ToggleRow: View {
 
     var body: some View {
         SettingsRow(title: title) {
-            Toggle(title, isOn: $isOn).labelsHidden().tint(palette.success)
+            Toggle(title, isOn: $isOn).labelsHidden().toggleStyle(WoodSwitch())
         }
     }
 }
@@ -159,13 +167,7 @@ struct SegmentRow<Value: Hashable>: View {
 
     var body: some View {
         SettingsRow(title: title) {
-            Picker(title, selection: $selection) {
-                ForEach(options.indices, id: \.self) { index in
-                    Text(options[index].1).tag(options[index].0)
-                }
-            }
-            .pickerStyle(.segmented)
-            .fixedSize()
+            Segments(title: title, selection: $selection, options: options)
         }
     }
 }
@@ -183,15 +185,135 @@ struct LinkRow<Destination: View>: View {
         } label: {
             SettingsRow(title: title) {
                 HStack(spacing: 6) {
-                    if let value { Text(value).foregroundStyle(palette.muted) }
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(palette.muted.opacity(0.7))
+                    if let value { Text(value).font(TileFont.text(15)).foregroundStyle(palette.muted) }
+                    Chevron()
                 }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// A number's beads in one row, 5pt each: the setup steps and the gate's keys.
+struct BeadRow: View {
+    var digit: Int
+
+    var body: some View {
+        // The row's height is kept for 0, which has no beads, so its numeral sits level with the rest (ENG-3306).
+        Color.clear
+            .frame(width: 1, height: 5)
+            .overlay {
+                HStack(spacing: 2) {
+                    ForEach(0..<digit, id: \.self) { _ in
+                        Circle().fill(Color(hex: BeadStair.color(for: digit) ?? 0)).frame(width: 5, height: 5)
+                    }
+                }
+                .fixedSize()
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+/// A green box saying the keyboard is on (Try it, the Setup guide).
+struct OnNotice: View {
+    var text: String
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "checkmark").font(.callout.weight(.bold)).accessibilityHidden(true)
+            Text(text)
+        }
+        .font(TileFont.text(14))
+        .foregroundStyle(palette.successInk)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(palette.successBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
+/// The "›" at the end of a row that opens another screen.
+struct Chevron: View {
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        Text("›")
+            .font(TileFont.text(18))
+            .foregroundStyle(palette.chevron)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The canvas's switch: 50×30, green when on, a warm grey when off.
+struct WoodSwitch: ToggleStyle {
+    @Environment(\.palette) private var palette
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            configuration.isOn.toggle()
+        } label: {
+            Capsule()
+                .fill(configuration.isOn ? palette.success : palette.switchOff)
+                .frame(width: 50, height: 30)
+                .overlay(alignment: configuration.isOn ? .trailing : .leading) {
+                    Circle()
+                        .fill(.white)
+                        .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
+                        .frame(width: 26, height: 26)
+                        .padding(2)
+                }
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: configuration.isOn)
+        }
+        .buttonStyle(.plain)
+        .accessibilityRepresentation {
+            Toggle(isOn: configuration.$isOn) { configuration.label }.toggleStyle(.switch)
+        }
+    }
+}
+
+/// The canvas's segmented control: a warm track, the chosen segment raised in white.
+struct Segments<Value: Hashable>: View {
+    var title: String
+    @Binding var selection: Value
+    var options: [(Value, String)]
+    @Environment(\.palette) private var palette
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(options.indices, id: \.self) { index in
+                let (value, label) = options[index]
+                let chosen = value == selection
+                Button {
+                    selection = value
+                } label: {
+                    Text(label)
+                        .font(TileFont.text(13, weight: chosen ? .semibold : .regular, relativeTo: .footnote))
+                        .foregroundStyle(chosen ? palette.ink : palette.ink2)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background {
+                            if chosen {
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .fill(palette.segmentSelected)
+                                    .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(chosen ? .isSelected : [])
+            }
+        }
+        .padding(2)
+        .background(palette.segmentTrack, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .fixedSize()
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: selection)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
     }
 }
 
@@ -208,15 +330,13 @@ struct OptionCard<Preview: View>: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text(title).font(.system(size: 16, weight: .semibold))
+                    Text(title).font(TileFont.text(16, weight: .semibold))
                     Spacer()
-                    Circle()
-                        .strokeBorder(selected ? palette.vowel : palette.tileEdge, lineWidth: selected ? 7 : 2)
-                        .frame(width: 22, height: 22)
+                    Radio(selected: selected)
                 }
                 preview
                 Text(detail)
-                    .font(.system(size: 13.5))
+                    .font(TileFont.text(13.5))
                     .foregroundStyle(palette.ink2)
                     .multilineTextAlignment(.leading)
             }
@@ -227,9 +347,23 @@ struct OptionCard<Preview: View>: View {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(selected ? palette.vowel : palette.line, lineWidth: selected ? 2.5 : 1.5)
             }
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScale())
         .accessibilityAddTraits(selected ? [.isSelected] : [])
+    }
+}
+
+/// The round mark on a choice: a thick blue ring when chosen, a thin wooden one when not. One size everywhere.
+struct Radio: View {
+    var selected: Bool
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        Circle()
+            .strokeBorder(selected ? palette.vowel : palette.tileEdge, lineWidth: selected ? 7 : 2)
+            .frame(width: 22, height: 22)
+            .accessibilityHidden(true)
     }
 }
 
@@ -238,7 +372,19 @@ enum AppClick {
     static func play() { AudioServicesPlaySystemSound(1104) }
 }
 
+/// The device's name for copy that names it, so an iPad never reads "iPhone".
+@MainActor
+enum Device {
+    static var name: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
+}
+
 extension View {
+    /// Keeps a page's content to a comfortable column, centered, so on iPad the buttons, cards and gate keys don't
+    /// stretch across the whole screen. No change on iPhone, which is narrower.
+    func readableWidth() -> some View {
+        frame(maxWidth: 600).frame(maxWidth: .infinity)
+    }
+
     /// The page background, edge to edge.
     func pageBackground(_ color: Color) -> some View {
         background(color.ignoresSafeArea())

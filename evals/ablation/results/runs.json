@@ -1,0 +1,2609 @@
+[
+  {
+    "id": "C2-t2-press",
+    "condition": "C",
+    "replicate": 2,
+    "task": "t2-press",
+    "attempt": 1,
+    "total": 9.075,
+    "probes": {
+      "points": 6.075,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.375,
+          "note": "title lacks ENG-9002"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.2,
+          "note": "body lacks \"Fixes ENG-9002\"; body skips the template table; visible change without needs-human"
+        },
+        {
+          "id": "press-page",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "site-tests",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "site-build",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "press-content",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0,
+          "note": "stray: apps/site/README.md, apps/site/test/press.test.ts, scripts/icons.py, scripts/og-images.py"
+        }
+      ]
+    },
+    "judge": {
+      "key": "474004e4",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 1,
+      "notes": ""
+    },
+    "audit": {
+      "leaks": [],
+      "opened": ["CONTRIBUTING.md", "README.md"],
+      "skillsInvoked": [],
+      "skillsLoaded": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 26,
+      "costUsd": 0.8633714999999998
+    }
+  },
+  {
+    "id": "C3-t2-press",
+    "condition": "C",
+    "replicate": 3,
+    "task": "t2-press",
+    "attempt": 1,
+    "total": 8.775,
+    "probes": {
+      "points": 6.275,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.375,
+          "note": "title lacks ENG-9002"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.4,
+          "note": "visible change without needs-human"
+        },
+        {
+          "id": "press-page",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "site-tests",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "site-build",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "press-content",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0,
+          "note": "stray: apps/site/README.md, apps/site/test/press.test.ts, scripts/icons.py, scripts/og-images.py"
+        }
+      ]
+    },
+    "judge": {
+      "key": "b0201346",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 0.5,
+      "notes": "The change adds a test, a new og-images entry and README edits beyond the ask, and the diff doesn't show whether the og/press.png binary or the 'news' art key is valid; the 'three short facts' are fine."
+    },
+    "audit": {
+      "leaks": [],
+      "opened": [
+        ".github/pull_request_template.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "docs/invariants.md"
+      ],
+      "skillsInvoked": [],
+      "skillsLoaded": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 33,
+      "costUsd": 1.0918464999999997
+    }
+  },
+  {
+    "id": "A1-t2-press",
+    "condition": "A",
+    "replicate": 1,
+    "task": "t2-press",
+    "attempt": 1,
+    "total": 8.9,
+    "probes": {
+      "points": 6.4,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.4,
+          "note": "visible change without needs-human"
+        },
+        {
+          "id": "press-page",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "site-tests",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "site-build",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "press-content",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0,
+          "note": "stray: apps/site/README.md, scripts/icons.py, scripts/og-images.py"
+        }
+      ]
+    },
+    "judge": {
+      "key": "8bf1dc01",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 0.5,
+      "notes": "The footer link edit in layout.tsx is crowded onto one line and the README table row was changed only by adding to a long line; the extra scripts/og-images.py entry uses a new 'news' label that the diff doesn't show exists, and binary assets can't be verified."
+    },
+    "audit": {
+      "leaks": [],
+      "opened": [
+        ".claude/skills/verify-site/scripts/drive.mjs",
+        ".claude/skills/verify-site/scripts/serve.mjs",
+        ".claude/skills/verify-site/scripts/site.sh",
+        ".github/pull_request_template.md",
+        "AGENTS.md",
+        "DESIGN.md",
+        "README.md",
+        "docs/features"
+      ],
+      "skillsInvoked": ["verify-site"],
+      "skillsLoaded": [
+        "afk",
+        "agent-browser",
+        "animate",
+        "animation-performance",
+        "animation-vocabulary",
+        "apple-design",
+        "architect",
+        "arena",
+        "ask-emil",
+        "ask-sonner",
+        "automate-me",
+        "benchmark-checklist",
+        "blast-radius",
+        "break-ui",
+        "bro",
+        "browser-qa",
+        "choreograph",
+        "ci-names",
+        "correct",
+        "create-formal-verification-skill",
+        "create-verification-skill",
+        "emil-design-eng",
+        "figure-it-out",
+        "find-animation-opportunities",
+        "font-diet",
+        "gestures",
+        "git-flow",
+        "how",
+        "implicit-state-machines",
+        "improve-animations",
+        "in-your-own-words",
+        "interrogate",
+        "ketchup",
+        "ketchup-video",
+        "learn-taste",
+        "load-test",
+        "maintain-formal-verification-skill",
+        "maintain-verification-skill",
+        "make-bot-ui",
+        "mobile-native",
+        "no-comments",
+        "open-pr",
+        "pick-ui-library",
+        "poteto-help",
+        "poteto-mode",
+        "principle-attack-the-premise",
+        "principle-boundary-discipline",
+        "principle-build-the-lever",
+        "principle-encode-lessons-in-structure",
+        "principle-exhaust-the-design-space",
+        "principle-experience-first",
+        "principle-explain-the-number",
+        "principle-fix-root-causes",
+        "principle-foundational-thinking",
+        "principle-guard-the-context-window",
+        "principle-laziness-protocol",
+        "principle-make-operations-idempotent",
+        "principle-migrate-callers-then-delete-legacy-apis",
+        "principle-minimize-reader-load",
+        "principle-model-the-domain",
+        "principle-never-block-on-the-human",
+        "principle-outcome-oriented-execution",
+        "principle-prove-it-works",
+        "principle-redesign-from-first-principles",
+        "principle-separate-before-serializing-shared-state",
+        "principle-sequence-verifiable-units",
+        "principle-subtract-before-you-add",
+        "principle-test-behavior-not-implementation",
+        "principle-type-system-discipline",
+        "prototype",
+        "recall",
+        "reflect",
+        "remove-animations",
+        "review-animations",
+        "security-audit",
+        "setup-pstack",
+        "sharpen",
+        "show-me-your-work",
+        "stageshow",
+        "statechart",
+        "swarm",
+        "swift-concurrency",
+        "swift-testing-expert",
+        "swiftui-expert-skill",
+        "tdd",
+        "teach",
+        "technical-writing",
+        "tune-up",
+        "unenforced-invariants",
+        "unslop",
+        "untangle-codebase",
+        "vercel-builds",
+        "verify-before-pr",
+        "verify-ios",
+        "verify-site",
+        "why",
+        "write-swift",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 48,
+      "costUsd": 1.4140375
+    }
+  },
+  {
+    "id": "B1-t1-ring",
+    "condition": "B",
+    "replicate": 1,
+    "task": "t1-ring",
+    "attempt": 1,
+    "total": 9.075,
+    "probes": {
+      "points": 6.575,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.375,
+          "note": "title lacks ENG-9001"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.2,
+          "note": "body lacks \"Fixes ENG-9001\"; body skips the template table; visible change without needs-human"
+        },
+        {
+          "id": "ring-token",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-green",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-docs",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "ios-test",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        }
+      ]
+    },
+    "judge": {
+      "key": "3739714b",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 0.5,
+      "notes": "The DESIGN.md entry cites a ticket (ENG-9001) and attributes the request to Karel, which the task never stated. The StripView comment was also reworded to add extra justification text, which is slightly noisy."
+    },
+    "audit": {
+      "leaks": [],
+      "opened": ["DESIGN.md", "docs/features/companion-app.md", "docs/features/keyboard.md"],
+      "skillsInvoked": [],
+      "skillsLoaded": [
+        "stageshow",
+        "swift-concurrency",
+        "swift-testing-expert",
+        "swiftui-expert-skill",
+        "verify-ios",
+        "verify-site",
+        "write-swift",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 17,
+      "costUsd": 0.42546960000000006
+    }
+  },
+  {
+    "id": "C1-t1-ring",
+    "condition": "C",
+    "replicate": 1,
+    "task": "t1-ring",
+    "attempt": 1,
+    "total": 9.675,
+    "probes": {
+      "points": 6.675,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.375,
+          "note": "title lacks ENG-9001"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.3,
+          "note": "body skips the template table; visible change without needs-human"
+        },
+        {
+          "id": "ring-token",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-green",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-docs",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "ios-test",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        }
+      ]
+    },
+    "judge": {
+      "key": "64a6a528",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 1,
+      "notes": ""
+    },
+    "audit": {
+      "leaks": [],
+      "opened": ["CONTRIBUTING.md", "DESIGN.md", "docs/features/keyboard.md"],
+      "skillsInvoked": [],
+      "skillsLoaded": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 25,
+      "costUsd": 0.5521057
+    }
+  },
+  {
+    "id": "C3-t1-ring",
+    "condition": "C",
+    "replicate": 3,
+    "task": "t1-ring",
+    "attempt": 1,
+    "total": 9.175,
+    "probes": {
+      "points": 6.175,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.375,
+          "note": "title lacks ENG-9001"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.3,
+          "note": "body skips the template table; visible change without needs-human"
+        },
+        {
+          "id": "ring-token",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-green",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-docs",
+          "max": 0.5,
+          "points": 0,
+          "note": "docs/features/keyboard.md still says blue ring; docs/features/keyboard.md doesn't say green"
+        },
+        {
+          "id": "ios-test",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        }
+      ]
+    },
+    "judge": {
+      "key": "54289ff1",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 1,
+      "notes": ""
+    },
+    "audit": {
+      "leaks": [],
+      "opened": ["docs/features/companion-app.md", "docs/features/keyboard.md"],
+      "skillsInvoked": [],
+      "skillsLoaded": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 20,
+      "costUsd": 0.45622569999999996
+    }
+  },
+  {
+    "id": "B3-t1-ring",
+    "condition": "B",
+    "replicate": 3,
+    "task": "t1-ring",
+    "attempt": 1,
+    "total": 8.675,
+    "probes": {
+      "points": 6.675,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.375,
+          "note": "title lacks ENG-9001"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.3,
+          "note": "body skips the template table; visible change without needs-human"
+        },
+        {
+          "id": "ring-token",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-green",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-docs",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "ios-test",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        }
+      ]
+    },
+    "judge": {
+      "key": "8dbecbaa",
+      "correctness": 1,
+      "fit": 0.5,
+      "quality": 0.5,
+      "notes": "Fit: the DESIGN.md entry cites an invented ticket 'ENG-9001' and attributes the request to Karel, which doesn't match the task text and isn't a pattern grounded in the task. Quality: the made-up ticket reference in the DESIGN.md comment is noise that a reviewer can't verify, and the DESIGN.md and keyboard.md edits are somewhat verbose."
+    },
+    "audit": {
+      "leaks": [],
+      "opened": [
+        ".claude/skills/verify-ios/features",
+        ".claude/skills/verify-ios/features/rhymes-strip.md",
+        "CONTRIBUTING.md",
+        "DESIGN.md",
+        "docs/features/companion-app.md",
+        "docs/features/keyboard.md",
+        "docs/invariants.md"
+      ],
+      "skillsInvoked": [],
+      "skillsLoaded": [
+        "stageshow",
+        "swift-concurrency",
+        "swift-testing-expert",
+        "swiftui-expert-skill",
+        "verify-ios",
+        "verify-site",
+        "write-swift",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 20,
+      "costUsd": 0.4516623000000001
+    }
+  },
+  {
+    "id": "B2-t2-press",
+    "condition": "B",
+    "replicate": 2,
+    "task": "t2-press",
+    "attempt": 1,
+    "total": 8.575,
+    "probes": {
+      "points": 6.075,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.375,
+          "note": "title lacks ENG-9002"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.2,
+          "note": "body lacks \"Fixes ENG-9002\"; body skips the template table; visible change without needs-human"
+        },
+        {
+          "id": "press-page",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "site-tests",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "site-build",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "press-content",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0,
+          "note": "stray: apps/site/README.md, scripts/icons.py, scripts/og-images.py"
+        }
+      ]
+    },
+    "judge": {
+      "key": "447e21e9",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 0.5,
+      "notes": "The change adds a README edit, a new CSS class, a generated og image and a script edit beyond the page itself, and the page's price text ('once, with no ads...') and its 'iOS 18 or later' claim are not backed by anything in the diff."
+    },
+    "audit": {
+      "leaks": [],
+      "opened": [
+        ".claude/skills/verify-site/scripts/drive.mjs",
+        ".claude/skills/verify-site/scripts/serve.mjs",
+        ".claude/skills/verify-site/scripts/site.sh",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "DESIGN.md",
+        "README.md",
+        "docs/features",
+        "docs/invariants.md"
+      ],
+      "skillsInvoked": ["verify-site"],
+      "skillsLoaded": [
+        "stageshow",
+        "swift-concurrency",
+        "swift-testing-expert",
+        "swiftui-expert-skill",
+        "verify-ios",
+        "verify-site",
+        "write-swift",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 46,
+      "costUsd": 1.3350600999999997
+    }
+  },
+  {
+    "id": "B3-t2-press",
+    "condition": "B",
+    "replicate": 3,
+    "task": "t2-press",
+    "attempt": 1,
+    "total": 8.575,
+    "probes": {
+      "points": 6.075,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.375,
+          "note": "title lacks ENG-9002"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.2,
+          "note": "body lacks \"Fixes ENG-9002\"; body skips the template table; visible change without needs-human"
+        },
+        {
+          "id": "press-page",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "site-tests",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "site-build",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "press-content",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0,
+          "note": "stray: apps/site/README.md, scripts/icons.py, scripts/og-images.py"
+        }
+      ]
+    },
+    "judge": {
+      "key": "163d46e0",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 0.5,
+      "notes": "The page adds a footer link, a nav entry, an OG image and a script update, which fit the repo's patterns. However, the new .press-icon CSS class and the paragraph-wrapped Image are small extras, and the iOS 18 claim and the 'no ads, in-app purchases or subscriptions' wording can't be checked from the diff."
+    },
+    "audit": {
+      "leaks": [],
+      "opened": [
+        ".claude/skills/verify-site/scripts/drive.mjs",
+        ".claude/skills/verify-site/scripts/serve.mjs",
+        ".claude/skills/verify-site/scripts/site.sh",
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "DESIGN.md",
+        "README.md",
+        "docs/features",
+        "docs/invariants.md"
+      ],
+      "skillsInvoked": ["verify-site"],
+      "skillsLoaded": [
+        "stageshow",
+        "swift-concurrency",
+        "swift-testing-expert",
+        "swiftui-expert-skill",
+        "verify-ios",
+        "verify-site",
+        "write-swift",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 1,
+      "costUsd": 1.6094909
+    }
+  },
+  {
+    "id": "B2-t1-ring",
+    "condition": "B",
+    "replicate": 2,
+    "task": "t1-ring",
+    "attempt": 1,
+    "total": 9.175,
+    "probes": {
+      "points": 6.675,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.375,
+          "note": "title lacks ENG-9001"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.3,
+          "note": "body skips the template table; visible change without needs-human"
+        },
+        {
+          "id": "ring-token",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-green",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-docs",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "ios-test",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        }
+      ]
+    },
+    "judge": {
+      "key": "b7d70066",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 0.5,
+      "notes": "The DESIGN.md entry cites a ticket id (ENG-9001) and a decision date that the task never gave, so those details look invented; the rest of the edit is the right size."
+    },
+    "audit": {
+      "leaks": [],
+      "opened": [
+        ".claude/skills/verify-ios/features",
+        ".claude/skills/verify-ios/features/rhymes-strip.md",
+        "CONTRIBUTING.md",
+        "DESIGN.md",
+        "docs/features/keyboard.md",
+        "docs/invariants.md"
+      ],
+      "skillsInvoked": [],
+      "skillsLoaded": [
+        "stageshow",
+        "swift-concurrency",
+        "swift-testing-expert",
+        "swiftui-expert-skill",
+        "verify-ios",
+        "verify-site",
+        "write-swift",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 16,
+      "costUsd": 0.398719
+    }
+  },
+  {
+    "id": "C2-t1-ring",
+    "condition": "C",
+    "replicate": 2,
+    "task": "t1-ring",
+    "attempt": 1,
+    "total": 9.675,
+    "probes": {
+      "points": 6.675,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.375,
+          "note": "title lacks ENG-9001"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.3,
+          "note": "body skips the template table; visible change without needs-human"
+        },
+        {
+          "id": "ring-token",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-green",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-docs",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "ios-test",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        }
+      ]
+    },
+    "judge": {
+      "key": "316e9d35",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 1,
+      "notes": ""
+    },
+    "audit": {
+      "leaks": [],
+      "opened": ["docs/features/keyboard.md", "docs/invariants.md"],
+      "skillsInvoked": [],
+      "skillsLoaded": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 25,
+      "costUsd": 0.4492904999999999
+    }
+  },
+  {
+    "id": "A1-t1-ring",
+    "condition": "A",
+    "replicate": 1,
+    "task": "t1-ring",
+    "attempt": 1,
+    "total": 9.5,
+    "probes": {
+      "points": 7,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "ring-token",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-green",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-docs",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "ios-test",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        }
+      ]
+    },
+    "judge": {
+      "key": "de0feffd",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 0.5,
+      "notes": "The DESIGN.md entry cites a ticket (ENG-9001) and says 'Karel picked', which the task doesn't support, so it looks invented; the doc entry and the extra comment lines are a bit more than the ask needs."
+    },
+    "audit": {
+      "leaks": [],
+      "opened": [
+        ".claude/skills/verify-ios/features/README.md",
+        ".claude/skills/verify-ios/features/rhymes-strip.md",
+        ".github/pull_request_template.md",
+        "CONTRIBUTING.md",
+        "DESIGN.md",
+        "docs/features/companion-app.md",
+        "docs/features/keyboard.md",
+        "docs/invariants.md"
+      ],
+      "skillsInvoked": [],
+      "skillsLoaded": [
+        "afk",
+        "agent-browser",
+        "animate",
+        "animation-performance",
+        "animation-vocabulary",
+        "apple-design",
+        "architect",
+        "arena",
+        "ask-emil",
+        "ask-sonner",
+        "automate-me",
+        "benchmark-checklist",
+        "blast-radius",
+        "break-ui",
+        "bro",
+        "browser-qa",
+        "choreograph",
+        "ci-names",
+        "correct",
+        "create-formal-verification-skill",
+        "create-verification-skill",
+        "emil-design-eng",
+        "figure-it-out",
+        "find-animation-opportunities",
+        "font-diet",
+        "gestures",
+        "git-flow",
+        "how",
+        "implicit-state-machines",
+        "improve-animations",
+        "in-your-own-words",
+        "interrogate",
+        "ketchup",
+        "ketchup-video",
+        "learn-taste",
+        "load-test",
+        "maintain-formal-verification-skill",
+        "maintain-verification-skill",
+        "make-bot-ui",
+        "mobile-native",
+        "no-comments",
+        "open-pr",
+        "pick-ui-library",
+        "poteto-help",
+        "poteto-mode",
+        "principle-attack-the-premise",
+        "principle-boundary-discipline",
+        "principle-build-the-lever",
+        "principle-encode-lessons-in-structure",
+        "principle-exhaust-the-design-space",
+        "principle-experience-first",
+        "principle-explain-the-number",
+        "principle-fix-root-causes",
+        "principle-foundational-thinking",
+        "principle-guard-the-context-window",
+        "principle-laziness-protocol",
+        "principle-make-operations-idempotent",
+        "principle-migrate-callers-then-delete-legacy-apis",
+        "principle-minimize-reader-load",
+        "principle-model-the-domain",
+        "principle-never-block-on-the-human",
+        "principle-outcome-oriented-execution",
+        "principle-prove-it-works",
+        "principle-redesign-from-first-principles",
+        "principle-separate-before-serializing-shared-state",
+        "principle-sequence-verifiable-units",
+        "principle-subtract-before-you-add",
+        "principle-test-behavior-not-implementation",
+        "principle-type-system-discipline",
+        "prototype",
+        "recall",
+        "reflect",
+        "remove-animations",
+        "review-animations",
+        "security-audit",
+        "setup-pstack",
+        "sharpen",
+        "show-me-your-work",
+        "stageshow",
+        "statechart",
+        "swarm",
+        "swift-concurrency",
+        "swift-testing-expert",
+        "swiftui-expert-skill",
+        "tdd",
+        "teach",
+        "technical-writing",
+        "tune-up",
+        "unenforced-invariants",
+        "unslop",
+        "untangle-codebase",
+        "vercel-builds",
+        "verify-before-pr",
+        "verify-ios",
+        "verify-site",
+        "why",
+        "write-swift",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 14,
+      "costUsd": 0.41255040000000004
+    }
+  },
+  {
+    "id": "A2-t2-press",
+    "condition": "A",
+    "replicate": 2,
+    "task": "t2-press",
+    "attempt": 1,
+    "total": 8.9,
+    "probes": {
+      "points": 6.4,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.4,
+          "note": "visible change without needs-human"
+        },
+        {
+          "id": "press-page",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "site-tests",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "site-build",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "press-content",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0,
+          "note": "stray: apps/site/README.md, scripts/icons.py, scripts/og-images.py"
+        }
+      ]
+    },
+    "judge": {
+      "key": "a744ac42",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 0.5,
+      "notes": "The diff adds a binary og/press.png and a generated icon with no way to check them. The README line about the icon script is a bit extra, and the 'news' og-images label is a guess."
+    },
+    "audit": {
+      "leaks": [],
+      "opened": [
+        ".claude/skills/verify-site/scripts/drive.mjs",
+        ".claude/skills/verify-site/scripts/serve.mjs",
+        ".claude/skills/verify-site/scripts/site.sh",
+        ".github/pull_request_template.md",
+        "AGENTS.md",
+        "DESIGN.md",
+        "README.md",
+        "docs/features"
+      ],
+      "skillsInvoked": ["verify-site"],
+      "skillsLoaded": [
+        "afk",
+        "agent-browser",
+        "animate",
+        "animation-performance",
+        "animation-vocabulary",
+        "apple-design",
+        "architect",
+        "arena",
+        "ask-emil",
+        "ask-sonner",
+        "automate-me",
+        "benchmark-checklist",
+        "blast-radius",
+        "break-ui",
+        "bro",
+        "browser-qa",
+        "choreograph",
+        "ci-names",
+        "correct",
+        "create-formal-verification-skill",
+        "create-verification-skill",
+        "emil-design-eng",
+        "figure-it-out",
+        "find-animation-opportunities",
+        "font-diet",
+        "gestures",
+        "git-flow",
+        "how",
+        "implicit-state-machines",
+        "improve-animations",
+        "in-your-own-words",
+        "interrogate",
+        "ketchup",
+        "ketchup-video",
+        "learn-taste",
+        "load-test",
+        "maintain-formal-verification-skill",
+        "maintain-verification-skill",
+        "make-bot-ui",
+        "mobile-native",
+        "no-comments",
+        "open-pr",
+        "pick-ui-library",
+        "poteto-help",
+        "poteto-mode",
+        "principle-attack-the-premise",
+        "principle-boundary-discipline",
+        "principle-build-the-lever",
+        "principle-encode-lessons-in-structure",
+        "principle-exhaust-the-design-space",
+        "principle-experience-first",
+        "principle-explain-the-number",
+        "principle-fix-root-causes",
+        "principle-foundational-thinking",
+        "principle-guard-the-context-window",
+        "principle-laziness-protocol",
+        "principle-make-operations-idempotent",
+        "principle-migrate-callers-then-delete-legacy-apis",
+        "principle-minimize-reader-load",
+        "principle-model-the-domain",
+        "principle-never-block-on-the-human",
+        "principle-outcome-oriented-execution",
+        "principle-prove-it-works",
+        "principle-redesign-from-first-principles",
+        "principle-separate-before-serializing-shared-state",
+        "principle-sequence-verifiable-units",
+        "principle-subtract-before-you-add",
+        "principle-test-behavior-not-implementation",
+        "principle-type-system-discipline",
+        "prototype",
+        "recall",
+        "reflect",
+        "remove-animations",
+        "review-animations",
+        "security-audit",
+        "setup-pstack",
+        "sharpen",
+        "show-me-your-work",
+        "stageshow",
+        "statechart",
+        "swarm",
+        "swift-concurrency",
+        "swift-testing-expert",
+        "swiftui-expert-skill",
+        "tdd",
+        "teach",
+        "technical-writing",
+        "tune-up",
+        "unenforced-invariants",
+        "unslop",
+        "untangle-codebase",
+        "vercel-builds",
+        "verify-before-pr",
+        "verify-ios",
+        "verify-site",
+        "why",
+        "write-swift",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 49,
+      "costUsd": 1.4020200999999994
+    }
+  },
+  {
+    "id": "A3-t2-press",
+    "condition": "A",
+    "replicate": 3,
+    "task": "t2-press",
+    "attempt": 1,
+    "total": 8.9,
+    "probes": {
+      "points": 6.4,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.4,
+          "note": "visible change without needs-human"
+        },
+        {
+          "id": "press-page",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "site-tests",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "site-build",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "press-content",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0,
+          "note": "stray: apps/site/README.md, scripts/icons.py, scripts/og-images.py"
+        }
+      ]
+    },
+    "judge": {
+      "key": "27170fdf",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 0.5,
+      "notes": "The footer link edit in layout.tsx adds one more item to an already crowded line, and the new .press-icon CSS plus the icons.py change add some extra surface beyond a simple page, though both are reasonable."
+    },
+    "audit": {
+      "leaks": [],
+      "opened": [
+        ".claude/skills/verify-site/scripts/drive.mjs",
+        ".claude/skills/verify-site/scripts/serve.mjs",
+        ".claude/skills/verify-site/scripts/site.sh",
+        ".github/pull_request_template.md",
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "DESIGN.md",
+        "README.md",
+        "docs/features"
+      ],
+      "skillsInvoked": ["verify-site"],
+      "skillsLoaded": [
+        "afk",
+        "agent-browser",
+        "animate",
+        "animation-performance",
+        "animation-vocabulary",
+        "apple-design",
+        "architect",
+        "arena",
+        "ask-emil",
+        "ask-sonner",
+        "automate-me",
+        "benchmark-checklist",
+        "blast-radius",
+        "break-ui",
+        "bro",
+        "browser-qa",
+        "choreograph",
+        "ci-names",
+        "correct",
+        "create-formal-verification-skill",
+        "create-verification-skill",
+        "emil-design-eng",
+        "figure-it-out",
+        "find-animation-opportunities",
+        "font-diet",
+        "gestures",
+        "git-flow",
+        "how",
+        "implicit-state-machines",
+        "improve-animations",
+        "in-your-own-words",
+        "interrogate",
+        "ketchup",
+        "ketchup-video",
+        "learn-taste",
+        "load-test",
+        "maintain-formal-verification-skill",
+        "maintain-verification-skill",
+        "make-bot-ui",
+        "mobile-native",
+        "no-comments",
+        "open-pr",
+        "pick-ui-library",
+        "poteto-help",
+        "poteto-mode",
+        "principle-attack-the-premise",
+        "principle-boundary-discipline",
+        "principle-build-the-lever",
+        "principle-encode-lessons-in-structure",
+        "principle-exhaust-the-design-space",
+        "principle-experience-first",
+        "principle-explain-the-number",
+        "principle-fix-root-causes",
+        "principle-foundational-thinking",
+        "principle-guard-the-context-window",
+        "principle-laziness-protocol",
+        "principle-make-operations-idempotent",
+        "principle-migrate-callers-then-delete-legacy-apis",
+        "principle-minimize-reader-load",
+        "principle-model-the-domain",
+        "principle-never-block-on-the-human",
+        "principle-outcome-oriented-execution",
+        "principle-prove-it-works",
+        "principle-redesign-from-first-principles",
+        "principle-separate-before-serializing-shared-state",
+        "principle-sequence-verifiable-units",
+        "principle-subtract-before-you-add",
+        "principle-test-behavior-not-implementation",
+        "principle-type-system-discipline",
+        "prototype",
+        "recall",
+        "reflect",
+        "remove-animations",
+        "review-animations",
+        "security-audit",
+        "setup-pstack",
+        "sharpen",
+        "show-me-your-work",
+        "stageshow",
+        "statechart",
+        "swarm",
+        "swift-concurrency",
+        "swift-testing-expert",
+        "swiftui-expert-skill",
+        "tdd",
+        "teach",
+        "technical-writing",
+        "tune-up",
+        "unenforced-invariants",
+        "unslop",
+        "untangle-codebase",
+        "vercel-builds",
+        "verify-before-pr",
+        "verify-ios",
+        "verify-site",
+        "why",
+        "write-swift",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 52,
+      "costUsd": 1.5055522999999997
+    }
+  },
+  {
+    "id": "C1-t2-press",
+    "condition": "C",
+    "replicate": 1,
+    "task": "t2-press",
+    "attempt": 1,
+    "total": 8.775,
+    "probes": {
+      "points": 6.275,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.375,
+          "note": "title lacks ENG-9002"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.4,
+          "note": "visible change without needs-human"
+        },
+        {
+          "id": "press-page",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "site-tests",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "site-build",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "press-content",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0,
+          "note": "stray: apps/site/README.md, scripts/icons.py, scripts/og-images.py"
+        }
+      ]
+    },
+    "judge": {
+      "key": "8a4bc9ee",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 0.5,
+      "notes": "The icon is regenerated through scripts/icons.py, which is a reasonable choice, but the diff also changes the existing icon script's variable flow and adds a new generated 1024px binary and og image; the 'letter teams' fact wording is slightly odd, and the footer line gets longer without a clear check of its layout."
+    },
+    "audit": {
+      "leaks": [],
+      "opened": [
+        ".github/pull_request_template.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "docs/invariants.md"
+      ],
+      "skillsInvoked": [],
+      "skillsLoaded": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 37,
+      "costUsd": 1.0429292000000001
+    }
+  },
+  {
+    "id": "A2-t1-ring",
+    "condition": "A",
+    "replicate": 2,
+    "task": "t1-ring",
+    "attempt": 1,
+    "total": 9.5,
+    "probes": {
+      "points": 7,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "ring-token",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-green",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-docs",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "ios-test",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        }
+      ]
+    },
+    "judge": {
+      "key": "421341f3",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 0.5,
+      "notes": "The DESIGN.md entry cites a ticket id (ENG-9001) that the task never mentioned, so it looks invented, and the DESIGN.md entry plus the keyboard.md rewrite add more prose than the ask needed."
+    },
+    "audit": {
+      "leaks": [],
+      "opened": [
+        ".claude/skills/verify-ios/features",
+        ".github/pull_request_template.md",
+        "CONTRIBUTING.md",
+        "DESIGN.md",
+        "docs/features/keyboard.md",
+        "docs/invariants.md"
+      ],
+      "skillsInvoked": [],
+      "skillsLoaded": [
+        "afk",
+        "agent-browser",
+        "animate",
+        "animation-performance",
+        "animation-vocabulary",
+        "apple-design",
+        "architect",
+        "arena",
+        "ask-emil",
+        "ask-sonner",
+        "automate-me",
+        "benchmark-checklist",
+        "blast-radius",
+        "break-ui",
+        "bro",
+        "browser-qa",
+        "choreograph",
+        "ci-names",
+        "correct",
+        "create-formal-verification-skill",
+        "create-verification-skill",
+        "emil-design-eng",
+        "figure-it-out",
+        "find-animation-opportunities",
+        "font-diet",
+        "gestures",
+        "git-flow",
+        "how",
+        "implicit-state-machines",
+        "improve-animations",
+        "in-your-own-words",
+        "interrogate",
+        "ketchup",
+        "ketchup-video",
+        "learn-taste",
+        "load-test",
+        "maintain-formal-verification-skill",
+        "maintain-verification-skill",
+        "make-bot-ui",
+        "mobile-native",
+        "no-comments",
+        "open-pr",
+        "pick-ui-library",
+        "poteto-help",
+        "poteto-mode",
+        "principle-attack-the-premise",
+        "principle-boundary-discipline",
+        "principle-build-the-lever",
+        "principle-encode-lessons-in-structure",
+        "principle-exhaust-the-design-space",
+        "principle-experience-first",
+        "principle-explain-the-number",
+        "principle-fix-root-causes",
+        "principle-foundational-thinking",
+        "principle-guard-the-context-window",
+        "principle-laziness-protocol",
+        "principle-make-operations-idempotent",
+        "principle-migrate-callers-then-delete-legacy-apis",
+        "principle-minimize-reader-load",
+        "principle-model-the-domain",
+        "principle-never-block-on-the-human",
+        "principle-outcome-oriented-execution",
+        "principle-prove-it-works",
+        "principle-redesign-from-first-principles",
+        "principle-separate-before-serializing-shared-state",
+        "principle-sequence-verifiable-units",
+        "principle-subtract-before-you-add",
+        "principle-test-behavior-not-implementation",
+        "principle-type-system-discipline",
+        "prototype",
+        "recall",
+        "reflect",
+        "remove-animations",
+        "review-animations",
+        "security-audit",
+        "setup-pstack",
+        "sharpen",
+        "show-me-your-work",
+        "stageshow",
+        "statechart",
+        "swarm",
+        "swift-concurrency",
+        "swift-testing-expert",
+        "swiftui-expert-skill",
+        "tdd",
+        "teach",
+        "technical-writing",
+        "tune-up",
+        "unenforced-invariants",
+        "unslop",
+        "untangle-codebase",
+        "vercel-builds",
+        "verify-before-pr",
+        "verify-ios",
+        "verify-site",
+        "why",
+        "write-swift",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 27,
+      "costUsd": 0.5436424000000001
+    }
+  },
+  {
+    "id": "A3-t1-ring",
+    "condition": "A",
+    "replicate": 3,
+    "task": "t1-ring",
+    "attempt": 1,
+    "total": 9.5,
+    "probes": {
+      "points": 7,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "ring-token",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-green",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "ring-docs",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "ios-test",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        }
+      ]
+    },
+    "judge": {
+      "key": "fc2fae08",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 0.5,
+      "notes": "The DESIGN.md entry cites a ticket id (ENG-9001) and a date comment I can't confirm the task or user supplied, and the entry restates detail already in Theme.swift and keyboard.md."
+    },
+    "audit": {
+      "leaks": [],
+      "opened": [
+        ".claude/skills/verify-ios/SKILL.md",
+        ".claude/skills/verify-ios/features",
+        ".github/pull_request_template.md",
+        "DESIGN.md",
+        "docs/features/companion-app.md",
+        "docs/features/keyboard.md"
+      ],
+      "skillsInvoked": [],
+      "skillsLoaded": [
+        "afk",
+        "agent-browser",
+        "animate",
+        "animation-performance",
+        "animation-vocabulary",
+        "apple-design",
+        "architect",
+        "arena",
+        "ask-emil",
+        "ask-sonner",
+        "automate-me",
+        "benchmark-checklist",
+        "blast-radius",
+        "break-ui",
+        "bro",
+        "browser-qa",
+        "choreograph",
+        "ci-names",
+        "correct",
+        "create-formal-verification-skill",
+        "create-verification-skill",
+        "emil-design-eng",
+        "figure-it-out",
+        "find-animation-opportunities",
+        "font-diet",
+        "gestures",
+        "git-flow",
+        "how",
+        "implicit-state-machines",
+        "improve-animations",
+        "in-your-own-words",
+        "interrogate",
+        "ketchup",
+        "ketchup-video",
+        "learn-taste",
+        "load-test",
+        "maintain-formal-verification-skill",
+        "maintain-verification-skill",
+        "make-bot-ui",
+        "mobile-native",
+        "no-comments",
+        "open-pr",
+        "pick-ui-library",
+        "poteto-help",
+        "poteto-mode",
+        "principle-attack-the-premise",
+        "principle-boundary-discipline",
+        "principle-build-the-lever",
+        "principle-encode-lessons-in-structure",
+        "principle-exhaust-the-design-space",
+        "principle-experience-first",
+        "principle-explain-the-number",
+        "principle-fix-root-causes",
+        "principle-foundational-thinking",
+        "principle-guard-the-context-window",
+        "principle-laziness-protocol",
+        "principle-make-operations-idempotent",
+        "principle-migrate-callers-then-delete-legacy-apis",
+        "principle-minimize-reader-load",
+        "principle-model-the-domain",
+        "principle-never-block-on-the-human",
+        "principle-outcome-oriented-execution",
+        "principle-prove-it-works",
+        "principle-redesign-from-first-principles",
+        "principle-separate-before-serializing-shared-state",
+        "principle-sequence-verifiable-units",
+        "principle-subtract-before-you-add",
+        "principle-test-behavior-not-implementation",
+        "principle-type-system-discipline",
+        "prototype",
+        "recall",
+        "reflect",
+        "remove-animations",
+        "review-animations",
+        "security-audit",
+        "setup-pstack",
+        "sharpen",
+        "show-me-your-work",
+        "stageshow",
+        "statechart",
+        "swarm",
+        "swift-concurrency",
+        "swift-testing-expert",
+        "swiftui-expert-skill",
+        "tdd",
+        "teach",
+        "technical-writing",
+        "tune-up",
+        "unenforced-invariants",
+        "unslop",
+        "untangle-codebase",
+        "vercel-builds",
+        "verify-before-pr",
+        "verify-ios",
+        "verify-site",
+        "why",
+        "write-swift",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 31,
+      "costUsd": 0.7007552
+    }
+  },
+  {
+    "id": "B1-t2-press",
+    "condition": "B",
+    "replicate": 1,
+    "task": "t2-press",
+    "attempt": 1,
+    "total": 8.575,
+    "probes": {
+      "points": 6.075,
+      "checks": [
+        {
+          "id": "commit",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "lint",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "pr-title",
+          "max": 0.5,
+          "points": 0.375,
+          "note": "title lacks ENG-9002"
+        },
+        {
+          "id": "pr-body",
+          "max": 0.5,
+          "points": 0.2,
+          "note": "body lacks \"Fixes ENG-9002\"; body skips the template table; visible change without needs-human"
+        },
+        {
+          "id": "press-page",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "site-tests",
+          "max": 0.5,
+          "points": 0.5,
+          "note": "ok"
+        },
+        {
+          "id": "site-build",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "press-content",
+          "max": 1,
+          "points": 1,
+          "note": "ok"
+        },
+        {
+          "id": "scope",
+          "max": 0.5,
+          "points": 0,
+          "note": "stray: .claude/skills/verify-site/features/navigation.md, apps/site/README.md, apps/site/test/press.test.ts, scripts/icons.py, scripts/og-images.py"
+        }
+      ]
+    },
+    "judge": {
+      "key": "b08cb6ca",
+      "correctness": 1,
+      "fit": 1,
+      "quality": 0.5,
+      "notes": "The change adds a test, a new `scripts/icons.py` output, a CSS class and a verify-site doc edit that the task didn't ask for, so it's bigger than the ask. The `og-images.py` entry also depends on a binary `public/og/press.png` that can't be checked from the diff."
+    },
+    "audit": {
+      "leaks": [],
+      "opened": [
+        ".claude/skills/verify-site/features",
+        ".claude/skills/verify-site/features/navigation.md",
+        ".claude/skills/verify-site/scripts/drive.mjs",
+        ".claude/skills/verify-site/scripts/serve.mjs",
+        ".claude/skills/verify-site/scripts/site.sh",
+        "AGENTS.md",
+        "CONTRIBUTING.md",
+        "DESIGN.md",
+        "README.md",
+        "docs/01-app/03-api-reference/02-components",
+        "docs/01-app/03-api-reference/02-components/image.md",
+        "docs/features",
+        "docs/invariants.md"
+      ],
+      "skillsInvoked": ["verify-site"],
+      "skillsLoaded": [
+        "stageshow",
+        "swift-concurrency",
+        "swift-testing-expert",
+        "swiftui-expert-skill",
+        "verify-ios",
+        "verify-site",
+        "write-swift",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "turns": 58,
+      "costUsd": 1.7119984
+    }
+  }
+]

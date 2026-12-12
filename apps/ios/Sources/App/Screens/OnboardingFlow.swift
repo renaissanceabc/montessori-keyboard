@@ -1,9 +1,9 @@
 import MontessoriUI
 import SwiftUI
 
-/// First launch: Welcome, Turn it on, Try it. Done lands in Settings without the gate, since a grown-up is holding the phone.
+/// First launch: Welcome, Turn it on, Make it yours, Try it. Done lands in Settings without the gate, since a grown-up is holding the phone.
 struct OnboardingFlow: View {
-    enum Step: Hashable { case setup, tryIt }
+    enum Step: Hashable { case setup, choose, tryIt }
 
     @Environment(AppModel.self) private var model
     @State private var path: [Step] = []
@@ -13,11 +13,13 @@ struct OnboardingFlow: View {
             WelcomeView { path.append(.setup) }
                 .navigationDestination(for: Step.self) { step in
                     switch step {
-                    case .setup: SetupView { path.append(.tryIt) }
-                    case .tryIt: TryItView {
-                        model.unlocked = true
-                        model.onboarded = true
-                    }
+                    case .setup: SetupView { path.append(.choose) }
+                    case .choose: ChooseView { path.append(.tryIt) }
+                    case .tryIt:
+                        TryItView {
+                            model.unlocked = true
+                            model.onboarded = true
+                        }
                     }
                 }
         }
@@ -31,22 +33,33 @@ struct WelcomeView: View {
     var body: some View {
         VStack(spacing: 30) {
             TileTrio().padding(.top, 40)
-            ScreenHeading(title: "A keyboard for young learners", subtitle: "A moveable alphabet in the palm of your hands", centered: true)
+            ScreenHeading(
+                title: "A keyboard for\nyoung learners", subtitle: "The moveable alphabet, as a keyboard for every app",
+                centered: true)
             VStack(alignment: .leading, spacing: 18) {
-                point(icon: AnyView(abIcon), title: "Blue vowels, red consonants", detail: "The same colors as the classroom box.")
-                point(icon: AnyView(DecorTile(letter: "m", size: 18)), title: "Big, clear tiles", detail: "Lowercase print, like the moveable alphabet.")
-                point(icon: AnyView(Image(systemName: "lock")), title: "Private by design", detail: "No ads, no accounts. Nothing leaves this iPhone.")
-                point(icon: AnyView(Image(systemName: "heart")), title: "Free and open source", detail: "Made by Renaissance. The code is public.")
+                point(
+                    icon: AnyView(abIcon), title: "Blue vowels, red consonants",
+                    detail: "The same colors as the classroom box.")
+                point(
+                    icon: AnyView(DecorTile(letter: "m", size: 18)), title: "Big, clear tiles",
+                    detail: "Lowercase print, like the moveable alphabet.")
+                point(
+                    icon: AnyView(Image(systemName: "lock")), title: "Nothing collected",
+                    detail: "No ads, no accounts. Nothing leaves this \(Device.name).")
+                point(
+                    icon: AnyView(Image(systemName: "heart")), title: "Open source",
+                    detail: "Made by Renaissance. The code is public.")
             }
             Spacer(minLength: 0)
             VStack(spacing: 10) {
-                Text("Takes about 1 min").font(.system(size: 13.5)).foregroundStyle(palette.muted)
+                Text("Takes about a minute").font(TileFont.text(13.5)).foregroundStyle(palette.muted)
                 PrimaryButton("Set up keyboard", action: next)
             }
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 12)
-        .pageBackground(palette.page)
+        .readableWidth()
+        .pageBackground(palette.paper)
         .toolbar(.hidden, for: .navigationBar)
     }
 
@@ -61,14 +74,14 @@ struct WelcomeView: View {
     private func point(icon: AnyView, title: String, detail: String) -> some View {
         HStack(alignment: .top, spacing: 14) {
             icon
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(palette.hint)
+                .font(TileFont.text(16, weight: .semibold))
+                .foregroundStyle(palette.icon)
                 .frame(width: 32, height: 32)
-                .background(palette.tray.opacity(0.6), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(palette.iconBackground, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(palette.ink)
-                Text(detail).font(.system(size: 14)).foregroundStyle(palette.muted)
+                Text(title).font(TileFont.text(15, weight: .semibold)).foregroundStyle(palette.ink)
+                Text(detail).font(TileFont.text(14)).foregroundStyle(palette.muted)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

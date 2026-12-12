@@ -1,0 +1,24 @@
+Montessori Keyboard turns your iPhone or iPad keyboard into a Montessori moveable alphabet: wooden tiles, lowercase print, blue vowels and red consonants. It works in every app, so a child can write a note, a message or a story with the same letters they know from the classroom.
+
+THE MOVEABLE ALPHABET, ON SCREEN
+• Wooden tiles in maple, or walnut in dark mode
+• Lowercase print by default, with the learner forms children are taught: a single-storey a and a tailed l
+• Blue vowels and red consonants, as on the classroom alphabet
+• Cursive letters for children who learn cursive first
+• ABC order, or QWERTY when your child is ready
+
+QUIET HELP WHEN YOU WANT IT
+• Hold a tile to see its letter teams, like sh, ch, th, ai and igh, then slide to type one
+• A rhyme strip offers three words from the same family: type cat, tap hat
+• Montessori bead colors on the 123 keys tie each numeral to its quantity
+• Letter sounds say what a letter says, not its name (needs Allow Full Access)
+
+MADE FOR GROWN-UPS TO SET UP
+• Settings sit behind a grown-ups gate
+• A Pad in the app to try every setting before you switch
+• A short guide to turning the keyboard on
+
+PRIVATE BY DESIGN
+No ads, accounts, analytics or tracking. The keyboard and the app have no network code and never go online, so what your child types stays on the device.
+
+Montessori Keyboard is open source under the MIT license. The code is at github.com/renaissanceabc/montessori-keyboard.

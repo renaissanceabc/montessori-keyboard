@@ -22,8 +22,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>UIAppFonts</key>
 	<array>
-		<string>Andika-Regular.ttf</string>
-		<string>Andika-Bold.ttf</string>
+		<string>AlloLearner-Regular.otf</string>
+		<string>AlloLearner-Medium.otf</string>
+		<string>AlloLearner-SemiBold.otf</string>
+		<string>AlloLearner-Bold.otf</string>
 		<string>PlaywriteUSTrad.ttf</string>
 	</array>
 	<key>NSExtension</key>

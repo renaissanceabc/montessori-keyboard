@@ -1,0 +1,159 @@
+default_platform(:ios)
+
+# Must match `bundleIdPrefix` in apps/ios/Project.swift.
+APP_ID = "com.renaissance.montessorikeyboard"
+KEYBOARD_ID = "#{APP_ID}.keyboard"
+APP_GROUP = "group.#{APP_ID}"
+TEAM_ID = "6P8L9SND3U"
+WORKSPACE = "MontessoriKeyboard.xcworkspace"
+XCODEPROJ = "MontessoriKeyboard.xcodeproj"
+IPA = "build/MontessoriKeyboard.ipa"
+
+# Each signed target and the bundle id its App Store profile is for.
+SIGNED_TARGETS = {
+  "MontessoriKeyboard" => APP_ID,
+  "Keyboard" => KEYBOARD_ID,
+}.freeze
+
+platform :ios do
+  before_all do
+    # gym's error handler trips on non-UTF-8 bytes in xcodebuild output under a US-ASCII locale.
+    ENV["LANG"] ||= "en_US.UTF-8"
+    ENV["LC_ALL"] ||= "en_US.UTF-8"
+    setup_ci if is_ci
+  end
+
+  desc "Once, after the app ids, App Group and App Store Connect app exist (apps/ios/README.md,"
+  desc "TestFlight): make the App Store profiles in the match repo. The TestFlight workflow runs it"
+  desc "with lane setup. Signs in with the App Store Connect API key, never an Apple ID, so 2FA and"
+  desc "federated accounts don't matter. Usage: bundle exec fastlane setup"
+  lane :setup do
+    match(type: "appstore", app_identifier: SIGNED_TARGETS.values, readonly: false, api_key: asc_api_key)
+  end
+
+  desc "Generate the Xcode project with Tuist."
+  lane :generate do
+    sh("cd .. && tuist generate --no-open")
+  end
+
+  desc "Archive and sign an App Store build. Writes #{IPA}. No upload."
+  lane :archive do
+    generate
+
+    # Only downloads what `setup` made, so it needs no login.
+    match(type: "appstore", app_identifier: SIGNED_TARGETS.values, readonly: true)
+
+    # Project.swift signs automatically for local runs. An App Store build uses match's profiles.
+    SIGNED_TARGETS.each do |target, id|
+      update_code_signing_settings(
+        path: XCODEPROJ,
+        targets: [target],
+        use_automatic_signing: false,
+        team_id: TEAM_ID,
+        code_sign_identity: "Apple Distribution",
+        profile_name: "match AppStore #{id}",
+      )
+    end
+
+    # MARKETING_VERSION comes from Project.swift. The build number is a timestamp, so every
+    # upload is unique without a commit; both Info.plists read CURRENT_PROJECT_VERSION.
+    build_number = Time.now.utc.strftime("%Y%m%d%H%M")
+
+    build_app(
+      workspace: WORKSPACE,
+      scheme: "MontessoriKeyboard",
+      configuration: "Release",
+      output_directory: "build",
+      output_name: File.basename(IPA),
+      xcargs: "CURRENT_PROJECT_VERSION=#{build_number}",
+      export_options: {
+        method: "app-store",
+        signingStyle: "manual",
+        teamID: TEAM_ID,
+        provisioningProfiles: SIGNED_TARGETS.values.to_h { |id| [id, "match AppStore #{id}"] },
+      },
+    )
+
+    UI.success("Archived build #{build_number}.")
+  end
+
+  desc "Upload an IPA to TestFlight. Usage: bundle exec fastlane upload ipa:#{IPA}"
+  lane :upload do |options|
+    ipa = File.expand_path(options[:ipa] || IPA, File.expand_path("..", __dir__))
+
+    upload_to_testflight(
+      ipa: ipa,
+      api_key: asc_api_key,
+      # Internal testers get it once Apple finishes processing. Waiting here would bill macOS
+      # minutes for 5 to 15 idle ones, so the run ends at upload (and sets no "What to Test" note,
+      # which needs the processed build).
+      skip_waiting_for_build_processing: true,
+    )
+  end
+
+  desc "Archive, then upload. What the TestFlight workflow runs."
+  lane :release do
+    archive
+    upload
+  end
+
+  desc "Upload the App Store listing: the copy in fastlane/metadata, the screenshots in"
+  desc "fastlane/screenshots and the age rating in fastlane/age_rating.json. Submits nothing."
+  lane :metadata do
+    store_listing(submit: false)
+  end
+
+  desc "Upload the listing again, attach the newest processed build and submit it for App Review."
+  desc "Run it only once the build has been tested on a device."
+  lane :submit do
+    store_listing(submit: true)
+  end
+
+  # The listing lives in the repo, so App Store Connect matches it after every run. App Privacy
+  # ("Data Not Collected"), price, the review phone and EU trader status are set by hand: Apple's
+  # API key can't reach them (apps/ios/README.md, App Store).
+  private_lane :store_listing do |options|
+    deliver(
+      api_key: asc_api_key,
+      app_identifier: APP_ID,
+      app_version: marketing_version,
+      skip_binary_upload: true,
+      overwrite_screenshots: true,
+      app_rating_config_path: "fastlane/age_rating.json",
+      submit_for_review: options[:submit],
+      build_number: "latest",
+      automatic_release: false,
+      # The listing is reviewed in the pull request; this is CI, so there's no one to ask.
+      force: true,
+      # precheck can't read in-app purchases with an API key, and the app has none.
+      precheck_include_in_app_purchases: false,
+      submission_information: {
+        export_compliance_uses_encryption: false,
+        # The bundled typefaces (Allo, Playwrite US Trad) are third-party, under the SIL OFL.
+        content_rights_contains_third_party_content: true,
+      },
+    )
+  end
+
+  # The version App Store Connect lists must match the build's, which Project.swift sets.
+  private_lane :marketing_version do
+    File.read(File.expand_path("../Project.swift", __dir__))[/let marketingVersion = "([^"]+)"/, 1] ||
+      UI.user_error!("No marketingVersion in Project.swift.")
+  end
+
+  # CI passes the key as base64 (a secret). On a Mac, APP_STORE_CONNECT_API_KEY_PATH can point
+  # at the .p8 file instead.
+  private_lane :asc_api_key do
+    needed = %w[APP_STORE_CONNECT_API_KEY_ID APP_STORE_CONNECT_API_ISSUER_ID]
+    needed << "APP_STORE_CONNECT_API_KEY_BASE64" unless ENV["APP_STORE_CONNECT_API_KEY_PATH"]
+    missing = needed.reject { |name| ENV[name] }
+    UI.user_error!("Set #{missing.join(', ')} first (apps/ios/README.md, TestFlight).") unless missing.empty?
+
+    key = { key_id: ENV["APP_STORE_CONNECT_API_KEY_ID"], issuer_id: ENV["APP_STORE_CONNECT_API_ISSUER_ID"] }
+    if ENV["APP_STORE_CONNECT_API_KEY_PATH"]
+      app_store_connect_api_key(**key, key_filepath: File.expand_path(ENV["APP_STORE_CONNECT_API_KEY_PATH"]))
+    else
+      app_store_connect_api_key(**key, key_content: ENV.fetch("APP_STORE_CONNECT_API_KEY_BASE64"), is_key_content_base64: true)
+    end
+  end
+end
