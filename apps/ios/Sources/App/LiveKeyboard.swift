@@ -39,14 +39,16 @@ struct LiveKeyboard: View {
     var text: TypedText
     /// See `KeyboardView.compact`.
     var compact: CGFloat = 0
+    /// See `KeyboardView.numberRow`.
+    var numberRow = false
     @State private var model: KeyboardModel?
 
     var body: some View {
         Group {
             if let model {
-                KeyboardView(model: model, compact: compact)
+                KeyboardView(model: model, compact: compact, numberRow: numberRow)
             } else {
-                Color.clear.frame(height: KeyboardView.height(for: settings, compact: compact))
+                Color.clear.frame(height: KeyboardView.height(for: settings, compact: compact, numberRow: numberRow))
             }
         }
         .onAppear {
