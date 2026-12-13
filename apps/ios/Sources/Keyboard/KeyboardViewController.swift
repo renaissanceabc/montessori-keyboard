@@ -40,10 +40,16 @@ final class KeyboardViewController: UIInputViewController {
         host.didMove(toParent: self)
         self.host = host
 
-        let height = view.heightAnchor.constraint(equalToConstant: KeyboardView.height(for: model.settings))
+        let height = view.heightAnchor.constraint(equalToConstant: keyboardHeight(for: model.settings))
         height.priority = .required - 1
         height.isActive = true
         heightConstraint = height
+
+        // Redraw in walnut or maple as soon as the host switches between dark and light.
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: KeyboardViewController, _) in
+            guard let model = controller.model else { return }
+            controller.host?.rootView = AnyView(controller.root(model))
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -53,7 +59,7 @@ final class KeyboardViewController: UIInputViewController {
         let settings = store.load()
         if settings != model.settings { model.settings = settings }
         model.host = makeHost()
-        heightConstraint?.constant = KeyboardView.height(for: settings)
+        heightConstraint?.constant = keyboardHeight(for: settings)
         if hasFullAccess { store.fullAccessSeen = true }
         model.refresh()
     }
@@ -66,23 +72,62 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         // The globe key comes and goes with the device (Face ID iPhones put it below the keyboard).
+        // So do the compact tiles, when the phone turns on its side and back, and the split, when the Duo unfolds.
         guard let model, let host else { return }
+        let height = keyboardHeight(for: model.settings)
+        if heightConstraint?.constant != height { heightConstraint?.constant = height }
         host.rootView = AnyView(root(model))
     }
 
-    private func root(_ model: KeyboardModel) -> some View {
-        KeyboardView(model: model, showsGlobe: needsInputModeSwitchKey)
-            .environment(\.palette, Palette.for(appearanceScheme))
-            .environment(\.colorScheme, appearanceScheme)
+    /// The screen the keyboard is on: its window, which follows the iPhone Duo folding and unfolding and the phone
+    /// turning. Before the view is in a window, the main screen stands in.
+    private var screenSize: CGSize { (view.window?.bounds ?? UIScreen.main.bounds).size }
+
+    /// The open iPhone Duo splits the keys for thumbs.
+    private var split: Bool { KeyboardView.split(screen: screenSize) }
+
+    /// A 13-inch iPad gets the number row.
+    private var numberRow: Bool { KeyboardView.numberRow(screen: screenSize) }
+
+    /// In portrait the tray runs under the side insets (the folded iPhone Duo's status column), and the strip keeps
+    /// clear of them.
+    private var underSideInsets: Bool { KeyboardView.runsUnderSideInsets(screen: screenSize) }
+
+    private var stripInsets: EdgeInsets {
+        guard underSideInsets else { return EdgeInsets() }
+        let insets = view.safeAreaInsets
+        return EdgeInsets(top: 0, leading: insets.left, bottom: 0, trailing: insets.right)
     }
 
-    /// Dark apps ask for a dark keyboard through the proxy; otherwise follow the system.
+    /// A short screen gets compact tiles.
+    private var compact: CGFloat { KeyboardView.compact(screen: screenSize) }
+
+    private func keyboardHeight(for settings: KeyboardSettings) -> CGFloat {
+        KeyboardView.height(for: settings, compact: compact, numberRow: numberRow)
+    }
+
+    private func root(_ model: KeyboardModel) -> some View {
+        KeyboardView(
+            model: model, showsGlobe: needsInputModeSwitchKey, systemBackdrop: true, compact: compact,
+            numberRow: numberRow, split: split, stripInsets: stripInsets
+        )
+        .ignoresSafeArea(.container, edges: underSideInsets ? .horizontal : [])
+        .environment(\.palette, Palette.for(appearanceScheme))
+        .environment(\.colorScheme, appearanceScheme)
+    }
+
+    /// Match the panel iOS draws behind us: it follows the host's style, which reaches us as our view's trait. A field
+    /// that asks for a dark keyboard gets walnut too. (`keyboardAppearance` can say light for a field in a dark app,
+    /// which put maple on the dark panel, so it no longer decides light.)
     private var appearanceScheme: ColorScheme {
-        switch textDocumentProxy.keyboardAppearance {
-        case .dark: .dark
-        case .light: .light
-        default: traitCollection.userInterfaceStyle == .dark ? .dark : .light
-        }
+        let field: TrayLook.FieldAsks =
+            switch textDocumentProxy.keyboardAppearance ?? .default {
+            case .dark: .dark
+            case .light: .light
+            default: .standard
+            }
+        let look = TrayLook.keyboard(field: field, hostIsDark: view.traitCollection.userInterfaceStyle == .dark)
+        return look == .walnut ? .dark : .light
     }
 
     private func makeHost() -> KeyboardHost {

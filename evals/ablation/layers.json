@@ -1,0 +1,22 @@
+{
+  "$comment": "Which agent-facing text each condition keeps (PREREGISTRATION.md). C keeps only the root layer of AGENTS.md. B adds the domain layer. A adds the process layer and every other skill.",
+  "domainSkills": [
+    "stageshow",
+    "swift-concurrency",
+    "swift-testing-expert",
+    "swiftui-expert-skill",
+    "verify-ios",
+    "verify-site",
+    "write-swift"
+  ],
+  "processSkills": [
+    "ci-names",
+    "git-flow",
+    "open-pr",
+    "tune-up",
+    "vercel-builds",
+    "verify-before-pr"
+  ],
+  "domainFiles": ["DESIGN.md", "apps/site/AGENTS.md", "apps/site/CLAUDE.md"],
+  "processFiles": ["REVIEW.md"]
+}

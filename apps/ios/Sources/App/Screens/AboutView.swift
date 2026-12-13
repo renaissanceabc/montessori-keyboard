@@ -18,7 +18,7 @@ struct AboutView: View {
                 VStack(spacing: 12) {
                     TileTrio(size: 52)
                     Text("Montessori Keyboard").font(TileFont.heading(26)).foregroundStyle(palette.ink)
-                    Text("Version \(version) · Free and open source").font(.system(size: 14)).foregroundStyle(palette.muted)
+                    Text("Version \(version) · Open source").font(TileFont.text(14)).foregroundStyle(palette.muted)
                 }
                 .padding(.top, 12)
 
@@ -32,21 +32,25 @@ struct AboutView: View {
                     }
                 }
                 SettingsGroup(title: "Fonts", footer: "Both under the SIL Open Font License.") {
-                    link("Andika", value: "SIL", url: URL(string: "https://software.sil.org/andika/")!)
-                    link("Playwrite US Trad", value: "TypeTogether", url: URL(string: "https://github.com/TypeTogether/Playwrite")!)
+                    link("Allo", value: "Josh Puckett", url: URL(string: "https://allo.joshpuckett.me")!)
+                    link(
+                        "Playwrite US Trad", value: "TypeTogether",
+                        url: URL(string: "https://github.com/TypeTogether/Playwrite")!)
                 }
                 SettingsGroup(title: "Feedback") {
                     link("Report a problem", value: "GitHub", url: Self.repo.appending(path: "issues"))
                 }
                 Text("Made by Renaissance, after Maria Montessori's moveable alphabet. Links open in Safari.")
-                    .font(.system(size: 13))
+                    .font(TileFont.text(13))
                     .foregroundStyle(palette.muted)
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 28)
+            .readableWidth()
         }
         .pageBackground(palette.page)
+        .navigationTitle("About")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -55,7 +59,7 @@ struct AboutView: View {
             SettingsRow(title: title) {
                 HStack(spacing: 6) {
                     Text(value).foregroundStyle(palette.muted)
-                    Image(systemName: "arrow.up.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(palette.muted)
+                    Image(systemName: "arrow.up.right").font(.caption.weight(.semibold)).foregroundStyle(palette.muted)
                 }
             }
             .contentShape(Rectangle())

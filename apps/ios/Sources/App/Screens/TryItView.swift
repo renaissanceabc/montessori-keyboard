@@ -11,9 +11,12 @@ struct TryItView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            ScreenHeading(title: "Try it", subtitle: "Tap the box. If you see Apple's keyboard, tap the globe under it until the wooden tiles appear.")
+            ScreenHeading(
+                title: "Try it",
+                subtitle:
+                    "Tap the box. If you see Apple's keyboard, tap the globe under it until the wooden tiles appear.")
             VStack(alignment: .leading, spacing: 6) {
-                Text("Type your child's name").font(.system(size: 13)).foregroundStyle(palette.muted)
+                Text("Type your child's name").font(TileFont.text(13)).foregroundStyle(palette.muted)
                 TextField("", text: $name)
                     .font(TileFont.writing(28))
                     .foregroundStyle(palette.ink)
@@ -22,7 +25,7 @@ struct TryItView: View {
                     .focused($focused)
                     .padding(.horizontal, 14)
                     .frame(height: 54)
-                    .background(palette.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(palette.field, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .strokeBorder(focused ? palette.vowel : palette.line, lineWidth: 2)
@@ -30,16 +33,7 @@ struct TryItView: View {
                     .accessibilityLabel("Your child's name")
             }
             if model.keyboardEnabled {
-                HStack(spacing: 10) {
-                    Image(systemName: "checkmark").font(.system(size: 16, weight: .bold))
-                    Text("It's on. Hand it over whenever you like.")
-                }
-                .font(.system(size: 14))
-                .foregroundStyle(palette.successInk)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(palette.successBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                OnNotice(text: "It's on. Hand it over whenever you like.")
             }
             Spacer(minLength: 0)
             PrimaryButton("Done", action: done)
@@ -47,10 +41,11 @@ struct TryItView: View {
         .padding(.horizontal, 24)
         .padding(.top, 8)
         .padding(.bottom, 12)
-        .pageBackground(palette.page)
+        .readableWidth()
+        .pageBackground(palette.paper)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .principal) { StepDots(step: 1, of: 2) }
+            ToolbarItem(placement: .principal) { StepDots(step: 2, of: 3) }
         }
         .onAppear {
             model.refreshStatus()

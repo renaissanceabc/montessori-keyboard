@@ -37,14 +37,25 @@ final class TypedText {
 struct LiveKeyboard: View {
     var settings: KeyboardSettings
     var text: TypedText
+    /// See `KeyboardView.compact`.
+    var compact: CGFloat = 0
+    /// See `KeyboardView.numberRow`.
+    var numberRow = false
+    /// See `KeyboardView.split` and `KeyboardView.stripInsets`.
+    var split = false
+    var stripInsets = EdgeInsets()
+    /// The gray system panel around the tray, as at the bottom of the screen. Off where the keyboard sits on the page.
+    var panel = true
     @State private var model: KeyboardModel?
 
     var body: some View {
         Group {
             if let model {
-                KeyboardView(model: model)
+                KeyboardView(
+                    model: model, systemBackdrop: !panel, compact: compact, numberRow: numberRow, split: split,
+                    stripInsets: stripInsets)
             } else {
-                Color.clear.frame(height: KeyboardView.height(for: settings))
+                Color.clear.frame(height: KeyboardView.height(for: settings, compact: compact, numberRow: numberRow))
             }
         }
         .onAppear {

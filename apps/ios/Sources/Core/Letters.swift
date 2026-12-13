@@ -8,7 +8,7 @@ public enum KeyOrder: String, Codable, CaseIterable, Sendable {
     /// The three rows of letter tiles, top to bottom.
     public var rows: [[Character]] {
         switch self {
-        case .abc: ["abcdefghi", "jklmnopqr", "stuvwxyz"].map(Array.init)
+        case .abc: ["abcdefghij", "klmnopqrs", "tuvwxyz"].map(Array.init)
         case .qwerty: ["qwertyuiop", "asdfghjkl", "zxcvbnm"].map(Array.init)
         }
     }

@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "ignorePatterns": [
+    ".claude/**",
+    ".devkit/**",
+    "**/.next/**",
+    "**/out/**",
+    "apps/site/public/**",
+    "apps/site/components/stageshow/**",
+    "**/*.xcassets/**",
+    "apps/ios/vendor/**",
+    "apps/ios/fastlane/report.xml",
+    "bun.lock",
+    "CHANGELOG.md",
+    ".cursor/skills/",
+    ".claude/skills/",
+    ".agents/skills/",
+    ".claude/hooks/devkit-guard.mjs",
+    ".devkit/doctor.mjs",
+    ".devkit/vercel-ignore.mjs"
+  ]
+}

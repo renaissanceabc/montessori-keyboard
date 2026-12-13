@@ -1,0 +1,88 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "permissions": {
+    "allow": [
+      "mcp__Linear__save_issue",
+      "mcp__Linear__save_comment",
+      "mcp__Linear__get_issue",
+      "mcp__Linear__list_issues",
+      "mcp__Linear__list_comments",
+      "mcp__Linear__list_issue_statuses",
+      "mcp__Linear__list_issue_labels",
+      "mcp__Linear__list_teams",
+      "mcp__Linear__list_projects",
+      "mcp__Linear__get_project",
+      "mcp__Linear__list_users",
+      "mcp__Linear__get_user",
+      "mcp__linear__save_issue",
+      "mcp__linear__save_comment",
+      "mcp__linear__get_issue",
+      "mcp__linear__list_issues",
+      "mcp__linear__list_comments",
+      "mcp__linear__list_issue_statuses",
+      "mcp__linear__list_issue_labels",
+      "mcp__linear__list_teams",
+      "mcp__linear__list_projects",
+      "mcp__linear__get_project",
+      "mcp__linear__list_users",
+      "mcp__linear__get_user",
+      "mcp__claude_ai_Linear__save_issue",
+      "mcp__claude_ai_Linear__save_comment",
+      "mcp__claude_ai_Linear__get_issue",
+      "mcp__claude_ai_Linear__list_issues",
+      "mcp__claude_ai_Linear__list_comments",
+      "mcp__claude_ai_Linear__list_issue_statuses",
+      "mcp__claude_ai_Linear__list_issue_labels",
+      "mcp__claude_ai_Linear__list_teams",
+      "mcp__claude_ai_Linear__list_projects",
+      "mcp__claude_ai_Linear__get_project",
+      "mcp__claude_ai_Linear__list_users",
+      "mcp__claude_ai_Linear__get_user"
+    ],
+    "ask": [
+      "Bash(gh pr merge *)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Read(!.env.schema)",
+      "Read(!.env.test)",
+      "Read(.varlock-frozen-env)",
+      "Bash(vercel env pull)",
+      "Bash(vercel env pull *)",
+      "Bash(infisical secrets)",
+      "Bash(infisical secrets *)",
+      "Bash(infisical export)",
+      "Bash(infisical export *)",
+      "Bash(op read *)",
+      "Bash(git push --force)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(gh release create *)",
+      "Bash(npx *@expo/agent-cli*)",
+      "Bash(bunx *@expo/agent-cli*)",
+      "Bash(pnpx *@expo/agent-cli*)",
+      "Bash(pnpm dlx *@expo/agent-cli*)",
+      "Bash(yarn dlx *@expo/agent-cli*)",
+      "Bash(npm exec *@expo/agent-cli*)",
+      "Bash(bun x *@expo/agent-cli*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/devkit-guard.mjs\" --protected develop"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -2,78 +2,210 @@ import MontessoriCore
 import MontessoriUI
 import SwiftUI
 
-/// Settings, with the keyboard pinned at the top so every change shows (and sounds) right away.
+/// Settings, with the keyboard pinned at the top so every change shows (and sounds) right away. As the settings
+/// scroll up, the tray settles into a compact keyboard to give them room: it keeps its full width, lined up with
+/// the groups below, while its tiles get shorter and its rows and padding tighter. It follows the finger.
 struct SettingsView: View {
+    /// Points of scrolling over which the tray settles.
+    static let settleDistance: CGFloat = 120
+    /// The gap above the tray.
+    static let topGap: CGFloat = 8
+    /// A solid band of page color under the tray, so a row passing under it never shows as ghosted half letters.
+    static let bottomGap: CGFloat = 6
+    /// How far below that band the rows fade out.
+    static let fade: CGFloat = 28
+
     @Environment(AppModel.self) private var model
     @Environment(\.palette) private var palette
-    @State private var previewText = TypedText(limit: 40)
+    @State private var previewText = TypedText(limit: 200)
+    @State private var scrolled: CGFloat = 0
+    /// Two panes, the keyboard beside the settings, when the page is at least `twoPaneWidth` wide.
+    @State private var wide = false
+
+    /// An iPad in landscape (1133pt and up), or a 13-inch iPad in portrait (1032pt).
+    static let twoPaneWidth: CGFloat = 1000
+    static let settingsPaneWidth: CGFloat = 400
+
+    /// 0 at rest, 1 once the settings have scrolled `settleDistance`, eased at both ends so the tray starts and
+    /// finishes settling gently rather than at a constant rate.
+    private var settle: CGFloat {
+        let t = min(max(scrolled / Self.settleDistance, 0), 1)
+        return t * t * (3 - 2 * t)
+    }
+
+    /// The pinned area's height at rest. The settings start under it, and it never changes while scrolling, so the
+    /// scroll content never relayouts.
+    private var restHeight: CGFloat {
+        KeyboardView.height(for: previewSettings) + Self.topGap + Self.bottomGap
+    }
 
     var body: some View {
-        @Bindable var model = model
-        VStack(spacing: 0) {
-            HStack {
-                Text("Settings")
-                    .font(TileFont.heading(30))
-                    .foregroundStyle(palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
+        Group {
+            if wide { twoPanes } else { pinned }
+        }
+        .onGeometryChange(for: Bool.self) {
+            $0.size.width >= Self.twoPaneWidth
+        } action: {
+            wide = $0
+        }
+        .pageBackground(palette.page)
+        // The native bar stays up on every page in this stack, so push and pop (and swipe back) are Apple's own.
+        // The title stays inline: the pinned tray is the page's header, and a large title above it showed as an
+        // empty band (the settings scroll under the tray, not under the bar).
+        .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink {
                     PadView()
                 } label: {
                     Image(systemName: "pencil.line")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(palette.ink)
-                        .frame(width: 44, height: 44)
-                        .background(palette.card.opacity(0.8), in: Circle())
-                        .shadow(color: palette.shadow.opacity(0.5), radius: 6, y: 3)
                 }
                 .accessibilityLabel("Open a blank pad")
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 12)
+        }
+        .onAppear { model.refreshStatus() }
+    }
 
-            // The preview never shows the strip: it's there to try the tiles.
-            LiveKeyboard(settings: previewSettings, text: previewText)
-                .padding(14)
-                .background(palette.tray, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .padding(.horizontal, 12)
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    SettingsGroup(title: "Keyboard") {
-                        SegmentRow(title: "Order", selection: $model.settings.order, options: [(.abc, "ABC"), (.qwerty, "QWERTY")])
-                        SegmentRow(title: "Letter shapes", selection: $model.settings.cursive, options: [(false, "Print"), (true, "Cursive")])
-                        ToggleRow(title: "Capitals with shift", isOn: $model.settings.capitalsWithShift)
-                    }
-                    SettingsGroup(title: "Learning") {
-                        ToggleRow(title: "Phonograms on long press", isOn: $model.settings.phonograms)
-                        LinkRow(title: "Strip", value: model.settings.strip.title) { StripOptionsView() }
-                        LinkRow(title: "Numbers", value: model.settings.numbers.title) { NumbersOptionsView() }
-                    }
-                    SettingsGroup(title: "Sound", footer: "Tap the tiles above to hear them. On other apps, sounds need Allow Full Access in iPhone Settings.") {
-                        ToggleRow(title: "Say letter sounds", isOn: $model.settings.letterSounds)
-                        ToggleRow(title: "Key clicks", isOn: $model.settings.keyClicks)
-                    }
-                    SettingsGroup(title: "More") {
-                        LinkRow(title: "Setup guide") { GuideView() }
-                        LinkRow(title: "About and source code") { AboutView() }
-                    }
-                    HStack(spacing: 8) {
-                        Circle().fill(model.keyboardEnabled ? palette.success : Color(hex: BeadStair.ten)).frame(width: 8, height: 8)
-                        Text(model.statusLine)
-                    }
-                    .font(.system(size: 13))
-                    .foregroundStyle(palette.muted)
-                    .frame(maxWidth: .infinity)
+    /// iPhone, the folded and open Duo, and an iPad in portrait up to 11 inches: the keyboard pinned above the
+    /// settings, settling into a compact tray as they scroll under it.
+    private var pinned: some View {
+        VStack(spacing: 0) {
+            // The settings scroll under the pinned preview. Their top margin is the preview's rest height, fixed, so
+            // only the small tray relayouts as it settles.
+            ZStack(alignment: .top) {
+                ScrollView {
+                    groups
+                        .padding(.horizontal, 16)
+                        .padding(.top, 10)
+                        .padding(.bottom, 28)
+                        .readableWidth()
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 20)
+                .contentMargins(.top, restHeight, for: .scrollContent)
+                .onScrollGeometryChange(for: CGFloat.self) {
+                    $0.contentOffset.y + $0.contentInsets.top
+                } action: { _, offset in
+                    scrolled = offset
+                }
+
+                preview
             }
         }
-        .pageBackground(palette.page)
-        .toolbar(.hidden, for: .navigationBar)
-        .onAppear { model.refreshStatus() }
+    }
+
+    /// An iPad in landscape, or a 13-inch in portrait: the settings in a column on the left, like the iPad's own
+    /// Settings, and on the right a page to write on with the keyboard docked under it, as in any app. Every change,
+    /// the strip included, shows on the real keyboard at once, and the keyboard stays put while the settings scroll.
+    private var twoPanes: some View {
+        HStack(spacing: 0) {
+            ScrollView {
+                groups
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+                    .padding(.bottom, 28)
+            }
+            .frame(width: Self.settingsPaneWidth)
+            Rectangle().fill(palette.separator).frame(width: 1).ignoresSafeArea(edges: .bottom)
+            VStack(spacing: 0) {
+                ScrollView {
+                    Text("\(previewText.text)\(Text("|").foregroundStyle(palette.vowel))")
+                        .font(TileFont.writing(48))
+                        .foregroundStyle(palette.ink)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 22)
+                        .accessibilityLabel(previewText.text.isEmpty ? "Empty page" : previewText.text)
+                }
+                .background {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(palette.card)
+                        .shadow(color: palette.separator, radius: 1.5, y: 1)
+                }
+                .overlay(alignment: .topTrailing) {
+                    if previewText.text.isEmpty {
+                        Text("Try the tiles below")
+                            .font(TileFont.text(15))
+                            .foregroundStyle(palette.muted)
+                            .padding(24)
+                    }
+                }
+                .padding(20)
+                LiveKeyboard(settings: model.settings, text: previewText)
+            }
+        }
+    }
+
+    /// The settings themselves, the same in both layouts.
+    private var groups: some View {
+        @Bindable var model = model
+        return VStack(alignment: .leading, spacing: 18) {
+            SettingsGroup(title: "Keyboard") {
+                SegmentRow(
+                    title: "Order", selection: $model.settings.order,
+                    options: [(.abc, "ABC"), (.qwerty, "QWERTY")])
+                SegmentRow(
+                    title: "Letter shapes", selection: $model.settings.cursive,
+                    options: [(false, "Print"), (true, "Cursive")])
+                ToggleRow(title: "Capitals with shift", isOn: $model.settings.capitalsWithShift)
+            }
+            SettingsGroup(title: "Learning") {
+                ToggleRow(title: "Phonograms on long press", isOn: $model.settings.phonograms)
+                LinkRow(title: "Strip", value: model.settings.strip.title) { StripOptionsView() }
+                LinkRow(title: "Numbers", value: model.settings.numbers.title) { NumbersOptionsView() }
+            }
+            SettingsGroup(
+                title: "Sound",
+                footer:
+                    "Tap the tiles to hear them. On other apps, sounds need Allow Full Access in \(Device.name) Settings."
+            ) {
+                ToggleRow(title: "Say letter sounds", isOn: $model.settings.letterSounds)
+                ToggleRow(title: "Key clicks", isOn: $model.settings.keyClicks)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                SettingsGroup(title: "More") {
+                    LinkRow(title: "Setup guide") { GuideView() }
+                    LinkRow(title: "About and source code") { AboutView() }
+                }
+                HStack(spacing: 8) {
+                    Circle().fill(model.keyboardEnabled ? palette.success : Color(hex: BeadStair.ten))
+                        .frame(width: 8, height: 8)
+                    Text(model.statusLine)
+                }
+                .font(TileFont.text(13, relativeTo: .footnote))
+                .foregroundStyle(model.keyboardEnabled ? palette.successInk : palette.muted)
+                .padding(.horizontal, 4)
+            }
+        }
+
+    }
+
+    /// The pinned tray. The preview never shows the strip: it's there to try the tiles. It's the keyboard's own
+    /// wooden tray set straight on the page, with no gray system panel around it, which only belongs at the bottom of
+    /// the screen. The page color behind it hides the rows passing under, and they fade out just below its edge.
+    private var preview: some View {
+        LiveKeyboard(settings: previewSettings, text: previewText, compact: settle, panel: false)
+            .padding(.horizontal, 12)
+            .readableWidth()
+            .padding(.top, Self.topGap)
+            .padding(.bottom, Self.bottomGap)
+            .background(palette.page)
+            // Rows fade out as they slide under the tray rather than being cut flat, and the tray's own edge is the
+            // divider, so there's no separate line or empty band below it.
+            .overlay(alignment: .bottom) {
+                LinearGradient(
+                    stops: [
+                        .init(color: palette.page, location: 0),
+                        .init(color: palette.page.opacity(0.85), location: 0.35),
+                        .init(color: palette.page.opacity(0), location: 1),
+                    ], startPoint: .top, endPoint: .bottom
+                )
+                .frame(height: Self.fade)
+                // Hangs entirely below the band, so it never covers the tray's own rounded edge and border.
+                .offset(y: Self.fade)
+                .opacity(min(max(scrolled / 16, 0), 1))
+                .allowsHitTesting(false)
+            }
+            .accessibilitySortPriority(1)
     }
 
     private var previewSettings: KeyboardSettings {
@@ -86,23 +218,27 @@ struct SettingsView: View {
 /// What the strip above the tiles shows.
 struct StripOptionsView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.palette) private var palette
 
     var body: some View {
         OptionsPage(title: "Strip", subtitle: "What the row above the tiles shows. It never autocorrects.") {
-            OptionCard(title: StripMode.rhymes.title, detail: "Rhyming words to swap in.", selected: model.settings.strip == .rhymes, action: { pick(.rhymes) }) {
+            OptionCard(
+                title: StripMode.rhymes.title, detail: "Rhyming words to swap in.",
+                selected: model.settings.strip == .rhymes, action: { pick(.rhymes) }
+            ) {
+                MiniRhymes(words: ["dig", "wig", "fig"])
+            }
+            OptionCard(
+                title: StripMode.letters.title, detail: "Tap a letter to change it.",
+                selected: model.settings.strip == .letters, action: { pick(.letters) }
+            ) {
                 MiniStrip {
-                    Text("-ig").font(TileFont.tile(size: 14, cursive: false)).foregroundStyle(palette.muted)
-                    ForEach(["big", "dig", "fig", "wig"], id: \.self) { MiniChip(text: $0) }
+                    ForEach(["p", "i", "g"], id: \.self) { MiniChip(text: $0, letter: true) }
                 }
             }
-            OptionCard(title: StripMode.letters.title, detail: "Tap a letter to change it.", selected: model.settings.strip == .letters, action: { pick(.letters) }) {
-                MiniStrip {
-                    ForEach(["p", "i", "g"], id: \.self) { MiniChip(text: $0) }
-                    Text("tap a tile to change it").font(.system(size: 12.5)).foregroundStyle(palette.muted).padding(.leading, 6)
-                }
-            }
-            OptionCard(title: StripMode.off.title, detail: "Nothing. Just the tiles.", selected: model.settings.strip == .off, action: { pick(.off) }) {
+            OptionCard(
+                title: StripMode.off.title, detail: "Nothing. Just the tiles.", selected: model.settings.strip == .off,
+                action: { pick(.off) }
+            ) {
                 MiniStrip { EmptyView() }
             }
         }
@@ -121,12 +257,15 @@ struct NumbersOptionsView: View {
         OptionsPage(title: "Numbers", subtitle: "How the 123 keys show quantity.") {
             card(.beads, "Each key shows its number as bead-stair beads, so 3 is always three pink beads.")
             card(.rods, "Red and blue stripes, like the number rods. One stripe per unit.")
-            card(.plain, "Just the numerals.")
+            card(.plain, "Numerals only.")
         }
     }
 
     private func card(_ style: NumberStyle, _ detail: String) -> some View {
-        OptionCard(title: style.title, detail: detail, selected: model.settings.numbers == style, action: { model.settings.numbers = style }) {
+        OptionCard(
+            title: style.title, detail: detail, selected: model.settings.numbers == style,
+            action: { model.settings.numbers = style }
+        ) {
             MiniNumbers(style: style)
         }
     }
@@ -141,14 +280,18 @@ struct OptionsPage<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                ScreenHeading(title: title, subtitle: subtitle)
+                Text(subtitle)
+                    .font(TileFont.text(15))
+                    .foregroundStyle(palette.ink2)
                 content
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 28)
+            .readableWidth()
         }
         .pageBackground(palette.page)
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.large)
     }
 }
 
@@ -165,8 +308,27 @@ struct MiniStrip<Content: View>: View {
     }
 }
 
-struct MiniChip: View {
+/// The rhymes as the strip shows them: three words in equal slots with a thin line between, no chips and no label.
+struct MiniRhymes: View {
+    var words: [String]
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        MiniStrip {
+            ForEach(Array(words.enumerated()), id: \.offset) { index, word in
+                if index > 0 { Rectangle().fill(palette.stripLine).frame(width: 1, height: 22) }
+                MiniWord(text: word, size: 19)
+                    .padding(.bottom, 3)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+    }
+}
+
+/// A word in tile colors, blue vowels and red consonants.
+struct MiniWord: View {
     var text: String
+    var size: CGFloat
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -175,12 +337,23 @@ struct MiniChip: View {
                 Text(String(ch)).foregroundStyle(palette.color(for: LetterKind(ch)))
             }
         }
-        .font(TileFont.tile(size: 19, cursive: false))
-        .padding(.horizontal, 9)
-        .padding(.bottom, 3)
-        .frame(height: 32)
-        .background(palette.tileTop, in: RoundedRectangle(cornerRadius: 7))
-        .background(RoundedRectangle(cornerRadius: 7).fill(palette.tileEdge).offset(y: 1))
+        .font(TileFont.tile(size: size, cursive: false))
+    }
+}
+
+struct MiniChip: View {
+    var text: String
+    var letter = false
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: letter ? 5 : 7, style: .continuous)
+        MiniWord(text: text, size: 19)
+            .padding(.horizontal, letter ? 0 : 9)
+            .padding(.bottom, letter ? 2 : 3)
+            .frame(width: letter ? 26 : nil, height: 32)
+            .background(palette.chipTop, in: shape)
+            .background(shape.fill(palette.tileEdge).offset(y: 1))
     }
 }
 
@@ -196,8 +369,12 @@ struct MiniNumbers: View {
                     NumberMarks(digit: digit, style: style)
                 }
                 .frame(maxWidth: .infinity, minHeight: 42)
-                .background(LinearGradient(colors: [palette.tileTop, palette.tileBottom], startPoint: .top, endPoint: .bottom), in: RoundedRectangle(cornerRadius: 6))
-                .background(RoundedRectangle(cornerRadius: 6).fill(palette.tileEdge).offset(y: 1.5))
+                .background(
+                    LinearGradient(colors: [palette.tileTop, palette.tileBottom], startPoint: .top, endPoint: .bottom),
+                    in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                )
+                .background(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(palette.tileEdge).offset(y: 1.5))
             }
         }
         .padding(.horizontal, 8)

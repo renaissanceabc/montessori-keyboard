@@ -1,0 +1,73 @@
+# devkit@v1 managed. Edit in renaissanceabc/devkit.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    versioning-strategy: increase
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
+    commit-message:
+      prefix: build(deps)
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      next:
+        patterns: ["next", "@next/*", "eslint-config-next"]
+        update-types: ["minor", "patch"]
+      react:
+        patterns: ["react", "react-dom", "react-is", "@types/react", "@types/react-dom"]
+        update-types: ["minor", "patch"]
+      expo:
+        patterns: ["expo", "expo-*", "@expo/*", "react-native", "react-native-*", "@react-native/*"]
+        update-types: ["minor", "patch"]
+      sentry:
+        patterns: ["@sentry/*"]
+        update-types: ["minor", "patch"]
+      drizzle:
+        patterns: ["drizzle-orm", "drizzle-kit", "drizzle-zod", "drizzle-seed"]
+        update-types: ["minor", "patch"]
+      tanstack:
+        patterns: ["@tanstack/*"]
+        update-types: ["minor", "patch"]
+      trpc:
+        patterns: ["@trpc/*"]
+        update-types: ["minor", "patch"]
+      ai-sdk:
+        patterns: ["ai", "@ai-sdk/*"]
+        update-types: ["minor", "patch"]
+      supabase:
+        patterns: ["supabase", "@supabase/*"]
+        update-types: ["minor", "patch"]
+      tailwind:
+        patterns: ["tailwindcss", "@tailwindcss/*"]
+        update-types: ["minor", "patch"]
+      types:
+        patterns: ["@types/*"]
+        update-types: ["minor", "patch"]
+      runtime:
+        dependency-type: production
+        update-types: ["minor", "patch"]
+      tooling:
+        dependency-type: development
+        update-types: ["minor", "patch"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: ci
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      actions:
+        patterns: ["*"]

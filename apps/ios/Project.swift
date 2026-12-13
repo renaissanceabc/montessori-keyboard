@@ -20,8 +20,11 @@ let baseSettings: SettingsDictionary = [
     "TARGETED_DEVICE_FAMILY": "1,2",
 ]
 
-let fonts: [ResourceFileElement] = ["Sources/Shared/Fonts/*.ttf"]
-let fontList: Plist.Value = .array(["Andika-Regular.ttf", "Andika-Bold.ttf", "PlaywriteUSTrad.ttf"])
+let fonts: [ResourceFileElement] = ["Sources/Shared/Fonts/*.otf", "Sources/Shared/Fonts/*.ttf"]
+let fontList: Plist.Value = .array([
+    "AlloLearner-Regular.otf", "AlloLearner-Medium.otf", "AlloLearner-SemiBold.otf", "AlloLearner-Bold.otf",
+    "PlaywriteUSTrad.ttf",
+])
 
 let appInfoPlist: InfoPlist = .extendingDefault(with: [
     "CFBundleDisplayName": "Montessori Keyboard",
@@ -32,7 +35,7 @@ let appInfoPlist: InfoPlist = .extendingDefault(with: [
     "NSFaceIDUsageDescription": "Face ID lets a grown-up open the keyboard's settings.",
     "UIAppFonts": fontList,
     "UILaunchScreen": .dictionary([
-        "UIColorName": "LaunchBackground",
+        "UIColorName": "LaunchBackground"
     ]),
     "UISupportedInterfaceOrientations": .array(["UIInterfaceOrientationPortrait"]),
     "UISupportedInterfaceOrientations~ipad": .array([
@@ -87,7 +90,7 @@ let project = Project(
                 .target(name: "MontessoriUI"),
             ],
             settings: .settings(base: [
-                "APPLICATION_EXTENSION_API_ONLY": "YES",
+                "APPLICATION_EXTENSION_API_ONLY": "YES"
             ])
         ),
         .target(
@@ -117,8 +120,18 @@ let project = Project(
             product: .unitTests,
             bundleId: "\(bundleIdPrefix).coretests",
             deploymentTargets: deploymentTarget,
-            sources: ["Tests/CoreTests/**"],
+            sources: ["Tests/CoreTests/**", "Tests/Support/**"],
             dependencies: [.target(name: "MontessoriCore")]
+        ),
+        // The keyboard's state and key presses, from MontessoriUI. No host app: nothing here draws.
+        .target(
+            name: "KeyboardTests",
+            destinations: .iOS,
+            product: .unitTests,
+            bundleId: "\(bundleIdPrefix).keyboardtests",
+            deploymentTargets: deploymentTarget,
+            sources: ["Tests/KeyboardTests/**", "Tests/Support/**"],
+            dependencies: [.target(name: "MontessoriCore"), .target(name: "MontessoriUI")]
         ),
     ],
     schemes: [
@@ -126,7 +139,7 @@ let project = Project(
             name: "MontessoriKeyboard",
             shared: true,
             buildAction: .buildAction(targets: ["MontessoriKeyboard"]),
-            testAction: .targets(["CoreTests"]),
+            testAction: .targets(["CoreTests", "KeyboardTests"]),
             runAction: .runAction(executable: "MontessoriKeyboard")
         ),
         .scheme(
