@@ -168,7 +168,16 @@ struct KeyRowsTests {
                         + KeyboardRows.numbers(order: order, numberRow: numberRow)
                 }
             }
-        } + [KeyboardRows.bottom(globe: false), KeyboardRows.bottom(globe: true)]
+        } + everyBottom
+    }
+
+    /// Every bottom row: with and without the globe, in every kind of field, with and without the hide-keyboard key.
+    static var everyBottom: [[RowKey]] {
+        [false, true].flatMap { globe in
+            [FieldKind.text, .number, .email, .web].flatMap { field in
+                [false, true].map { KeyboardRows.bottom(globe: globe, field: field, dismiss: $0) }
+            }
+        }
     }
 
     /// The tiles of a row in order, a run of marks counted one by one.
@@ -192,7 +201,7 @@ struct KeyRowsTests {
     }
 
     @Test func `the split keeps every tile, in order, the first half on the left`() {
-        for row in Self.everyRow {
+        for row in Self.everyRow where !row.contains(where: { $0.slot == .space }) {
             let (left, right) = KeyboardRows.split(row)
             let all = Self.tiles(row)
             #expect(Self.tiles(left) + Self.tiles(right) == all, "\(row.map(\.slot))")
@@ -203,10 +212,13 @@ struct KeyRowsTests {
     }
 
     @Test func `both halves of the bottom row have a space, with 123 on the left and return on the right`() {
-        for globe in [false, true] {
-            let (left, right) = KeyboardRows.split(KeyboardRows.bottom(globe: globe))
+        // The split is phones only, so never with the iPad's hide-keyboard key.
+        for row in Self.everyBottom where !row.contains(where: { $0.slot == .dismiss }) {
+            let (left, right) = KeyboardRows.split(row)
             #expect(left.first?.slot == .layer && left.contains { $0.slot == .space })
             #expect(right.last?.slot == .returnKey && right.contains { $0.slot == .space })
+            // An email or web field's marks stay together beside return.
+            #expect(Self.tiles(right) == Self.tiles(row) && Self.tiles(left).isEmpty, "\(row.map(\.slot))")
         }
     }
 
@@ -214,7 +226,7 @@ struct KeyRowsTests {
         forAll { random, seed in
             let width = Double.random(in: 150...360, using: &random)
             var widths: [Double] = []
-            for row in Self.everyRow {
+            for row in Self.everyRow where !row.contains(where: { $0.slot == .dismiss }) {
                 let (left, right) = KeyboardRows.split(row)
                 for half in [left, right] {
                     let spans = RowLayout.spans(for: half, width: width, columns: 5)
@@ -233,6 +245,53 @@ struct KeyRowsTests {
             #expect(row.first?.slot == .layer && row.last?.slot == .returnKey)
             #expect(near(Self.span(of: .layer, in: row, width: width)!.x, 0), "seed \(seed)")
             #expect(near(Self.span(of: .returnKey, in: row, width: width)!.maxX, width), "seed \(seed)")
+        }
+    }
+
+    // MARK: Fitting the field, and the iPad's hide-keyboard key (ENG-3418)
+
+    @Test func `email and web fields put their marks between space and return`() {
+        for globe in [false, true] {
+            for dismiss in [false, true] {
+                let email = KeyboardRows.bottom(globe: globe, field: .email, dismiss: dismiss).map(\.slot)
+                let web = KeyboardRows.bottom(globe: globe, field: .web, dismiss: dismiss).map(\.slot)
+                let beforeReturn = { (row: [KeySlot]) in
+                    let at = row.firstIndex(of: .returnKey)!
+                    return Array(row[(at - 3)...at])
+                }
+                #expect(beforeReturn(email) == [.space, .mark("@"), .mark("."), .returnKey])
+                #expect(beforeReturn(web) == [.space, .mark("/"), .mark("."), .returnKey])
+                for field in [FieldKind.text, .number] {
+                    let row = KeyboardRows.bottom(globe: globe, field: field, dismiss: dismiss)
+                    #expect(!row.contains { $0.slot.isTile })
+                }
+            }
+        }
+    }
+
+    @Test func `the hide-keyboard key ends the row, right after return`() {
+        for row in Self.everyBottom where row.contains(where: { $0.slot == .dismiss }) {
+            #expect(row.last?.slot == .dismiss && row[row.count - 2].slot == .returnKey, "\(row.map(\.slot))")
+        }
+    }
+
+    @Test func `every bottom row meets both edges, and its marks are as wide as a letter tile`() {
+        forAll { random, seed in
+            let width = Self.width(&random)
+            let order = Self.order(&random)
+            let letterRow = KeyboardRows.letters(order: order, capitals: false).first!
+            let tile = RowLayout.spans(for: letterRow, width: width).first!.width
+            for row in Self.everyBottom {
+                #expect(row.map(\.weight).reduce(0, +) <= 10, "\(row.map(\.slot)) is wider than the grid")
+                let spans = RowLayout.spans(for: row, width: width)
+                #expect(near(spans.first!.x, 0) && near(spans.last!.maxX, width), "seed \(seed), \(row.map(\.slot))")
+                for (key, span) in zip(row, spans) where key.slot.isTile {
+                    #expect(near(span.width, tile), "seed \(seed), \(key.slot) in \(row.map(\.slot))")
+                }
+                // Space stays the widest key, so it's still easy to hit.
+                let space = Self.span(of: .space, in: row, width: width)!.width
+                #expect(zip(row, spans).allSatisfy { $0.slot == .space || $1.width <= space + 0.001 }, "seed \(seed)")
+            }
         }
     }
 

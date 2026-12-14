@@ -153,6 +153,7 @@ struct ModelTests {
     private func check(_ model: KeyboardModel, page: Page, pickedIn: String?, at context: String) {
         #expect(model.trailing == TrailingWord(before: page.text), "trailing word is stale: \(context)")
         if model.shifted { #expect(model.settings.capitalsWithShift, "shifted without capitals: \(context)") }
+        if model.capsLock { #expect(model.shifted, "caps lock on with shift off: \(context)") }
         if let letter = model.trayLetter {
             #expect(model.settings.phonograms, "popup open with phonograms off: \(context)")
             #expect(model.layer == .letters, "popup open on 123: \(context)")

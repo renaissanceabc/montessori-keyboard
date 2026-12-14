@@ -212,7 +212,7 @@ public struct KeyboardView: View {
             model.layer == .letters
             ? KeyboardRows.letters(order: settings.order, capitals: settings.capitalsWithShift, numberRow: numberRow)
             : KeyboardRows.numbers(order: settings.order, numberRow: numberRow)
-        return layer + [KeyboardRows.bottom(globe: showsGlobe && model.host.nextKeyboard != nil)]
+        return layer + [bottomKeys]
     }
 
     /// Each half is a little over a third of the screen, 340pt at most, like Apple's: about 240pt on the open Duo in
@@ -268,9 +268,10 @@ public struct KeyboardView: View {
             ) {
                 Text(model.layer == .letters ? "123" : "abc")
             }
-        case .globe:
-            FunctionKey(accessibilityLabel: "Next keyboard", onTap: { model.host.nextKeyboard?() }) {
-                Image(systemName: "globe")
+        case .globe: GlobeKey(host: model.host)
+        case .dismiss:
+            FunctionKey(accessibilityLabel: "Hide keyboard", onTap: { model.host.dismiss?() }) {
+                KeyIcon.dismiss.image
             }
         case .space:
             // Blank, like the canvas's space bar.
@@ -278,8 +279,8 @@ public struct KeyboardView: View {
                 Color.clear
             }
         case .returnKey:
-            FunctionKey(accessibilityLabel: "Return", onTap: { model.tapReturn() }) {
-                KeyIcon.returnKey.image
+            FunctionKey(accessibilityLabel: model.field.returnLook.accessibilityLabel, onTap: { model.tapReturn() }) {
+                KeyIcon(model.field.returnLook).image
             }
         }
     }
@@ -307,11 +308,11 @@ public struct KeyboardView: View {
 
     private var shiftKey: some View {
         FunctionKey(
-            accessibilityLabel: "Shift",
+            accessibilityLabel: model.capsLock ? "Caps lock" : "Shift",
             highlighted: model.shifted,
             onTap: { model.tapShift() }
         ) {
-            KeyIcon.shift.image
+            (model.capsLock ? KeyIcon.capsLock : KeyIcon.shift).image
         }
     }
 
@@ -359,6 +360,14 @@ public struct KeyboardView: View {
 
     /// Runs edge to edge, so 123 lines up under shift and return under delete.
     private var bottomRow: some View {
-        keyRow(KeyboardRows.bottom(globe: showsGlobe && model.host.nextKeyboard != nil))
+        keyRow(bottomKeys)
+    }
+
+    /// The bottom row for this field: its marks beside space, the globe when the system wants it, and on iPad the
+    /// hide-keyboard key.
+    private var bottomKeys: [RowKey] {
+        KeyboardRows.bottom(
+            globe: showsGlobe && model.host.nextKeyboard != nil, field: model.field.kind,
+            dismiss: model.host.dismiss != nil && !split)
     }
 }

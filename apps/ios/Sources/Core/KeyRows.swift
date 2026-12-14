@@ -17,6 +17,8 @@ public enum KeySlot: Hashable, Sendable {
     case globe
     case space
     case returnKey
+    /// Hides the keyboard, at the right end of the bottom row on iPad, as Apple's keyboard has there.
+    case dismiss
 }
 
 extension KeySlot {
@@ -117,13 +119,18 @@ public enum KeyboardRows {
             if key.slot.isTile { return [key] }
             return [RowKey(key.slot, weight: halfWeight(key.slot), fills: true)]
         }
+        // The bottom row cuts at space, which both halves get. An email or web field's marks stay beside return,
+        // and the right half's space gives up their room so the half fits its five tiles.
+        if let space = keys.firstIndex(where: { $0.slot == .space }) {
+            var right = Array(keys[space...])
+            let marks = right.count { $0.slot.isTile }
+            right[0].weight = max(right[0].weight - Double(marks), 1)
+            return (Array(keys[...space]), right)
+        }
         let tiles = keys.indices.filter { keys[$0].slot.isTile }
         guard !tiles.isEmpty else {
-            guard let space = keys.firstIndex(where: { $0.slot == .space }) else {
-                let cut = (keys.count + 1) / 2
-                return (Array(keys[..<cut]), Array(keys[cut...]))
-            }
-            return (Array(keys[...space]), Array(keys[space...]))
+            let cut = (keys.count + 1) / 2
+            return (Array(keys[..<cut]), Array(keys[cut...]))
         }
         let cut = tiles[(tiles.count + 1) / 2 - 1] + 1
         return (Array(keys[..<cut]), Array(keys[cut...]))
@@ -138,12 +145,24 @@ public enum KeyboardRows {
         }
     }
 
-    /// 123, the globe when the system wants one, space and return. Every key fills, so the row runs edge to edge.
-    public static func bottom(globe: Bool) -> [RowKey] {
-        var keys = [RowKey(.layer, weight: globe ? 1.5 : 2.3, fills: true)]
+    /// 123, the globe when the system wants one, space and return. Every function key fills, so the row runs edge to
+    /// edge. An email or web field puts its marks (@ and ., or / and .) between space and return, one tile each, and
+    /// on iPad the hide-keyboard key ends the row. With either, 123 and return narrow a little and space takes what's
+    /// left of the ten-tile grid, so the marks keep a letter tile's width and space stays the widest key.
+    public static func bottom(globe: Bool, field: FieldKind = .text, dismiss: Bool = false) -> [RowKey] {
+        let marks = field.bottomMarks
+        let extras = !marks.isEmpty || dismiss
+        let layer = extras ? min(globe ? 1.5 : 2.3, 1.6) : globe ? 1.5 : 2.3
+        let back = extras ? 1.6 : globe ? 2 : 2.3
+        let others = layer + (globe ? 1.2 : 0) + Double(marks.count) + back + (dismiss ? 1.2 : 0)
+        // Just under the grid's ten tiles, so rounding never tips the row over it.
+        let space = extras ? 9.9 - others : globe ? 4.6 : 5
+        var keys = [RowKey(.layer, weight: layer, fills: true)]
         if globe { keys.append(RowKey(.globe, weight: 1.2, fills: true)) }
-        keys.append(RowKey(.space, weight: globe ? 4.6 : 5, fills: true))
-        keys.append(RowKey(.returnKey, weight: globe ? 2 : 2.3, fills: true))
+        keys.append(RowKey(.space, weight: space, fills: true))
+        keys += marks.map { RowKey(.mark($0)) }
+        keys.append(RowKey(.returnKey, weight: back, fills: true))
+        if dismiss { keys.append(RowKey(.dismiss, weight: 1.2, fills: true)) }
         return keys
     }
 }
