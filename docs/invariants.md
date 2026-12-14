@@ -24,9 +24,9 @@ The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact ar
 | 1        | A press that ends types something                                       | **Broken, fixed**                 |
 | 2        | The held letter's chip is the one under the finger                      | **Broken, fixed**                 |
 | 3        | A picked Word mat letter belongs to the word before the cursor          | **Broken, fixed**                 |
-| 4        | A rhyme offered rhymes with the word typed                              | **Broken, fixed** (one known gap) |
+| 4        | A rhyme offered rhymes with the word typed                              | **Broken, fixed**                 |
 | 5        | The popup is open only while phonograms are on, over the current layout | **Broken, fixed**                 |
-| 6        | The app knows whether Full Access is on                                 | Open, can't be held               |
+| 6        | The app knows whether Full Access is on                                 | **Broken, fixed** (claim dropped) |
 | 7        | The site draws the same rows as the app                                 | Open, already with Karel          |
 | 8        | The site finds rhymes the way the app does                              | Open, low                         |
 | 9        | The strip is as tall as `KeyboardView.height` assumes                   | Was convention, now one constant  |
@@ -66,7 +66,7 @@ The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact ar
 
 **Broke:** "boat", "eat", "great", "seat" and "coat" were offered bat, cat and hat; "robin" and "cabin" were offered bin and fin.
 
-**Fix:** the ending must follow only consonants, as a family word does: c-at, ch-at, fl-at. "at" itself still finds its family. Known gap: "what" is spelled like a family word and still gets bat, cat and hat. Spelling can't catch it; a short exception list could.
+**Fix:** the ending must follow only consonants, as a family word does: c-at, ch-at, fl-at. "at" itself still finds its family. "what", "put", "shall" and a few more are spelled like family words but don't rhyme, so a short `unlike` list gives them none. Endings that say different sounds in different words (cow and snow, eat and great, cash and wash) are in a second table, `listed`, where only the words written there belong. Boat, eat and seat now rhyme in their own families.
 
 ### 5. The popup is open only while phonograms are on, over the current layout (Low)
 
@@ -76,7 +76,7 @@ The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact ar
 
 ## Open, for Karel
 
-6. **The app knows whether Full Access is on.** The keyboard writes `fullAccessSeen = true` when it runs with Full Access, and never writes false, because without Full Access it can't write the shared container. Turn Full Access off and the app keeps saying "Full Access on". It can't be held from the keyboard. Options: word the status as "Full Access was on when the keyboard last ran", or drop that half of the line.
+6. **The app knows whether Full Access is on.** The keyboard wrote `fullAccessSeen = true` when it ran with Full Access and never wrote false, because without Full Access it can't write the shared container. Karel turned Full Access off on a device and the app kept saying "Full Access on", relaunch included. It can't be held: iOS tells only the keyboard. The status line now says only whether the keyboard is on, and the Sound footer says sounds and clicks need Allow Full Access. The keyboard writes nothing.
 7. **The site draws the same rows as the app.** The site's ABC rows are 10/9/7 and the app's are 9/9/8. This is already one of the design audit's open questions, so `parity.test.ts` leaves rows out until it's decided.
 8. **The site finds rhymes the way the app does.** `rhymesFor` in `apps/site/lib/keyboard.ts` gives none for "at" and has no consonant rule. Only the demos call it, with family words, so nothing visible differs today.
 9. **The keyboard is as tall as the extension's height constraint assumes.** `StripView` hard-coded 44 while `KeyboardView.height` used `stripHeight`; now it uses the constant. An empty strip (nothing to rhyme, or Word mat before typing) also took no room, so the keyboard came out 44pt short and the hosting view centered it, leaving blank panel above and below the tray (ENG-3297). The strip now keeps its height when empty, and KeyboardHeightTests checks the height for every strip mode, empty and filled.
@@ -99,4 +99,4 @@ The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact ar
 23. All 576 combinations of settings survive the trip to the keyboard, and any mix of missing or garbled keys keeps the rest; a new setting with no line in the lenient decoder fails the test. (InvariantTests)
 24. Through every short run of keys, holds, strip taps, settings changes and cursor moves: shift is on only with capitals; the popup is open only with phonograms on, on letters, for a letter with teams; its choice is in range; the strip's word is the word before the cursor; a tap types its label; a swap leaves exactly the rhyme, its capital and its spaces. (ModelTests)
 25. The site's phonograms, word families and bead colors match the app's. (parity.test.ts)
-26. Only the app writes the settings; the keyboard writes only `fullAccessSeen`, and only with Full Access. (Read from the code: `SettingsStore.save` has one caller, `AppModel`.)
+26. Only the app writes the shared container; the keyboard only reads it. (Read from the code: `SettingsStore.save` has one caller, `AppModel`.)

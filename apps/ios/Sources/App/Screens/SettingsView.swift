@@ -6,6 +6,9 @@ import SwiftUI
 /// scroll up, the tray settles into a compact keyboard to give them room: it keeps its full width, lined up with
 /// the groups below, while its tiles get shorter and its rows and padding tighter. It follows the finger.
 struct SettingsView: View {
+    /// Opens scrolled to the bottom, where the keyboard's status line is. For screenshots.
+    var startAtEnd = false
+
     /// Points of scrolling over which the tray settles.
     static let settleDistance: CGFloat = 120
     /// The gap above the tray.
@@ -82,6 +85,7 @@ struct SettingsView: View {
                         .readableWidth()
                 }
                 .contentMargins(.top, restHeight, for: .scrollContent)
+                .defaultScrollAnchor(startAtEnd ? .bottom : .top)
                 .onScrollGeometryChange(for: CGFloat.self) {
                     $0.contentOffset.y + $0.contentInsets.top
                 } action: { _, offset in
@@ -156,7 +160,8 @@ struct SettingsView: View {
             SettingsGroup(
                 title: "Sound",
                 footer:
-                    "Tap the tiles to hear them. On other apps, sounds need Allow Full Access in \(Device.name) Settings."
+                    "Tap the tiles to hear them. In other apps, sounds and clicks need Allow Full Access in "
+                    + "\(Device.name) Settings."
             ) {
                 ToggleRow(title: "Say letter sounds", isOn: $model.settings.letterSounds)
                 ToggleRow(title: "Key clicks", isOn: $model.settings.keyClicks)

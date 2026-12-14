@@ -60,7 +60,6 @@ final class KeyboardViewController: UIInputViewController {
         if settings != model.settings { model.settings = settings }
         model.host = makeHost()
         heightConstraint?.constant = keyboardHeight(for: settings)
-        if hasFullAccess { store.fullAccessSeen = true }
         model.refresh()
     }
 

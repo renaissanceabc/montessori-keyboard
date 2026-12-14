@@ -8,4 +8,4 @@
 
 The setup pages and the gate sit on the lighter paper color; Settings and the pages above it on the page color. Settings rows, switches and segmented controls are drawn to match the keyboard's wood look (not the system ones), with sentence-case section headers; the back buttons and titles stay the system's. On iPad every page keeps its content to a centered 600-point column (the pinned keyboard included), so buttons, cards and the gate's keys don't stretch across the screen, and copy names the device it's on ("iPad Settings", "Nothing leaves this iPad"). The Strip page's previews draw the strip as the keyboard does: Rhymes as three words in equal slots, Word mat as letter tiles, with no helper text. Choice cards share one radio and sink a little when pressed.
 
-Whether the keyboard is on comes from the system's list of keyboards; whether Full Access is on comes from the flag the keyboard writes when it runs with it.
+Whether the keyboard is on comes from the system's list of keyboards. The app doesn't show whether Full Access is on: only the keyboard can see that, and without Full Access it can't tell the app. The Sound footer says sounds and clicks need it.

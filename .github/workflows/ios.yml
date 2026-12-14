@@ -105,16 +105,22 @@ jobs:
           xcrun simctl status_bar "$SIM" override --time 9:41 --batteryState charged --batteryLevel 100 || true
           xcrun simctl install "$SIM" "$app"
           mkdir -p shots
+          # shoot <look> <screen> [pad text] [on|off]: the last forces the keyboard's on/off status (AppModel).
+          # The simulator never has the keyboard turned on, so plain shots show it off.
           shoot() {
             xcrun simctl terminate "$SIM" com.renaissance.montessorikeyboard 2>/dev/null || true
-            xcrun simctl launch "$SIM" com.renaissance.montessorikeyboard -screen "$2" -padText "${3:-}" > /dev/null
+            xcrun simctl launch "$SIM" com.renaissance.montessorikeyboard -screen "$2" -padText "${3:-}" \
+              ${4:+-keyboard "$4"} > /dev/null
             sleep 4
-            xcrun simctl io "$SIM" screenshot "shots/$1-$2.png"
+            xcrun simctl io "$SIM" screenshot "shots/$1-$2${4:+-keyboard-$4}.png"
           }
           for look in light dark; do
             xcrun simctl ui "$SIM" appearance "$look"
             for screen in welcome setup choose tryit gate settings strip numbers guide about; do shoot "$look" "$screen"; done
             shoot "$look" pad "The cat sat"
+            # The status line at the foot of Settings, with the keyboard off and on.
+            shoot "$look" settingsEnd "" off
+            shoot "$look" settingsEnd "" on
           done
           ls shots
 
