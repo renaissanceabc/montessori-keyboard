@@ -1,6 +1,7 @@
 import MontessoriCore
 import Observation
 import SwiftUI
+import UIKit
 
 /// What the keyboard does to the text it types into. The extension wires these to its text document proxy;
 /// the app's preview and Pad wire them to a string.
@@ -12,6 +13,11 @@ public struct KeyboardHost {
     public var textBeforeCursor: () -> String
     /// Set only when the system wants the keyboard to show its own globe key.
     public var nextKeyboard: (() -> Void)?
+    /// Hands the globe key's touch area to the system, so a tap moves to the next keyboard and a hold lists them all
+    /// (`UIInputViewController.handleInputModeList(from:with:)`). Without it, a tap calls `nextKeyboard`.
+    public var attachGlobe: ((UIControl) -> Void)?
+    /// Hides the keyboard: set only on iPad, where Apple's keyboard has a key for it.
+    public var dismiss: (() -> Void)?
     /// A key click, through whatever the host is allowed to play.
     public var click: () -> Void
     /// Whether speech may play (a keyboard needs Full Access for it).
@@ -22,6 +28,8 @@ public struct KeyboardHost {
         deleteBackward: @escaping () -> Void,
         textBeforeCursor: @escaping () -> String,
         nextKeyboard: (() -> Void)? = nil,
+        attachGlobe: ((UIControl) -> Void)? = nil,
+        dismiss: (() -> Void)? = nil,
         click: @escaping () -> Void = {},
         canSpeak: Bool = true
     ) {
@@ -29,6 +37,8 @@ public struct KeyboardHost {
         self.deleteBackward = deleteBackward
         self.textBeforeCursor = textBeforeCursor
         self.nextKeyboard = nextKeyboard
+        self.attachGlobe = attachGlobe
+        self.dismiss = dismiss
         self.click = click
         self.canSpeak = canSpeak
     }
@@ -57,7 +67,10 @@ public final class KeyboardModel {
         didSet {
             // A setting can change under the keyboard (the Settings preview, or the app between two showings), so
             // drop any state the new settings no longer allow.
-            if !settings.capitalsWithShift { shifted = false }
+            if !settings.capitalsWithShift {
+                shifted = false
+                capsLock = false
+            }
             if !settings.phonograms || settings.order != oldValue.order { closeTray() }
             if settings.strip != .letters { letGoOfLetter() }
         }
@@ -65,6 +78,15 @@ public final class KeyboardModel {
     @ObservationIgnored public var host: KeyboardHost
     public private(set) var layer: KeyLayer = .letters
     public private(set) var shifted = false
+    /// Shift tapped twice quickly: capitals until shift is tapped again, as on Apple's keyboard.
+    public private(set) var capsLock = false
+    /// When shift last turned on, so a second tap soon after locks it.
+    @ObservationIgnored private var shiftedAt: TimeInterval?
+    /// How soon the second tap must come to lock capitals.
+    public static let capsLockWindow: TimeInterval = 0.35
+    /// The field being typed into: its kind picks the layer the keyboard opens on and the marks beside space, and
+    /// its return key type picks return's icon.
+    public private(set) var field = FieldTraits()
     /// The letter whose phonograms are showing, if the popup is open.
     public private(set) var trayLetter: Character?
     /// The held tile's frame in the keyboard's coordinate space, so the popup sits over it.
@@ -84,6 +106,20 @@ public final class KeyboardModel {
         self.settings = settings
         self.host = host
         refresh()
+    }
+
+    /// Fits the keyboard to the field it's typing into. When the field changes, a number field opens on 123 and any
+    /// other on the letters, and shift lets go, as Apple's keyboard does.
+    public func fit(to field: FieldTraits) {
+        guard field != self.field else { return }
+        let kindChanged = field.kind != self.field.kind
+        self.field = field
+        guard kindChanged else { return }
+        layer = field.kind == .number ? .numbers : .letters
+        closeTray()
+        shifted = false
+        capsLock = false
+        shiftedAt = nil
     }
 
     // MARK: What the strip shows
@@ -132,7 +168,7 @@ public final class KeyboardModel {
             host.insert(typed)
         }
         say(typed)
-        shifted = false
+        if !capsLock { shifted = false }
         closeTray()
         refresh()
     }
@@ -187,7 +223,7 @@ public final class KeyboardModel {
         }
         say(team)
         closeTray()
-        shifted = false
+        if !capsLock { shifted = false }
         refresh()
     }
 
@@ -196,11 +232,23 @@ public final class KeyboardModel {
         trayChoice = nil
     }
 
-    public func tapShift() {
+    /// One tap turns shift on for the next letter; a second within `capsLockWindow` locks it; a tap while on (or
+    /// locked) turns it off. `time` is seconds on any steady clock, passed in so tests can tap at chosen moments.
+    public func tapShift(at time: TimeInterval = ProcessInfo.processInfo.systemUptime) {
         host.click()
         closeTray()
         guard settings.capitalsWithShift else { return }
-        shifted.toggle()
+        if capsLock {
+            capsLock = false
+            shifted = false
+            shiftedAt = nil
+        } else if shifted, let shiftedAt, time - shiftedAt >= 0, time - shiftedAt < Self.capsLockWindow {
+            capsLock = true
+            self.shiftedAt = nil
+        } else {
+            shifted.toggle()
+            shiftedAt = shifted ? time : nil
+        }
     }
 
     public func tapDelete() {
@@ -230,7 +278,8 @@ public final class KeyboardModel {
         host.click()
         layer = layer == .letters ? .numbers : .letters
         closeTray()
-        shifted = false
+        // Caps lock holds across 123 and back, as on Apple's keyboard; a single shift lets go.
+        if !capsLock { shifted = false }
     }
 
     /// Digits and punctuation on the 123 layer.
