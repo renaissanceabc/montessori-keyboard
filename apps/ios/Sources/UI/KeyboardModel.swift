@@ -18,6 +18,9 @@ public struct KeyboardHost {
     public var attachGlobe: ((UIControl) -> Void)?
     /// Hides the keyboard: set only on iPad, where Apple's keyboard has a key for it.
     public var dismiss: (() -> Void)?
+    /// Moves the cursor this many characters, back when negative. Set only where the cursor can move (the keyboard
+    /// extension); without it, holding space does nothing more than a tap.
+    public var moveCursor: ((Int) -> Void)?
     /// A key click, through whatever the host is allowed to play.
     public var click: () -> Void
     /// Whether speech may play (a keyboard needs Full Access for it).
@@ -30,6 +33,7 @@ public struct KeyboardHost {
         nextKeyboard: (() -> Void)? = nil,
         attachGlobe: ((UIControl) -> Void)? = nil,
         dismiss: (() -> Void)? = nil,
+        moveCursor: ((Int) -> Void)? = nil,
         click: @escaping () -> Void = {},
         canSpeak: Bool = true
     ) {
@@ -39,6 +43,7 @@ public struct KeyboardHost {
         self.nextKeyboard = nextKeyboard
         self.attachGlobe = attachGlobe
         self.dismiss = dismiss
+        self.moveCursor = moveCursor
         self.click = click
         self.canSpeak = canSpeak
     }
@@ -87,6 +92,8 @@ public final class KeyboardModel {
     /// The field being typed into: its kind picks the layer the keyboard opens on and the marks beside space, and
     /// its return key type picks return's icon.
     public private(set) var field = FieldTraits()
+    /// Space is held down and the finger moves the cursor, as on Apple's keyboard.
+    public private(set) var trackpad = false
     /// The letter whose phonograms are showing, if the popup is open.
     public private(set) var trayLetter: Character?
     /// The held tile's frame in the keyboard's coordinate space, so the popup sits over it.
@@ -276,6 +283,32 @@ public final class KeyboardModel {
         refresh()
     }
 
+    // MARK: Space as a trackpad
+
+    /// Space was held: from here the finger moves the cursor instead of typing a space. Only where the host can move
+    /// the cursor.
+    public func beginTrackpad() {
+        guard host.moveCursor != nil, !trackpad else { return }
+        closeTray()
+        letGoOfLetter()
+        trackpad = true
+        host.click()
+    }
+
+    /// The finger slid this many characters' worth along space.
+    public func moveCursor(by offset: Int) {
+        guard trackpad, offset != 0 else { return }
+        host.moveCursor?(offset)
+        refresh()
+    }
+
+    /// The finger lifted: back to typing.
+    public func endTrackpad() {
+        guard trackpad else { return }
+        trackpad = false
+        refresh()
+    }
+
     public func tapReturn() {
         host.click()
         closeTray()
@@ -296,7 +329,7 @@ public final class KeyboardModel {
     public func tap(symbol: String) {
         host.click()
         closeTray()
-        host.insert(symbol)
+        host.insert(field.smartQuotes ? SmartQuotes.curl(symbol, after: host.textBeforeCursor()) : symbol)
         if let digit = Int(symbol) { say(NumberWords.spell(digit), ipa: false) }
         refresh()
     }
