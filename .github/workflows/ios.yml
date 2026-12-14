@@ -94,6 +94,9 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || status=$?
           grep -E "error:|Test (Suite|Case|run)|✔|✘|\*\* (TEST|BUILD)" "$RUNNER_TEMP/xcodebuild.log" | tail -200 || true
+          # The tail can drop the failures of an early suite, so list them on their own too.
+          echo "--- failures ---"
+          grep -E "✘|error:|crash|Restarting after unexpected exit" "$RUNNER_TEMP/xcodebuild.log" | head -100 || true
           exit $status
 
       # Debug builds open one screen from `-screen <name>` (DebugScreens.swift), so each shot is one launch.
