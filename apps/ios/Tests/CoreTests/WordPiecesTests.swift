@@ -5,7 +5,8 @@ import Testing
 struct WordPiecesTests {
     @Test func `a typed team becomes one tile where it was typed`() {
         #expect(WordPieces.split("sh", keeping: [], typed: .init(team: "sh", offset: 0)) == ["sh"])
-        #expect(WordPieces.split("cash", keeping: ["c", "a"], typed: .init(team: "sh", offset: 2)) == ["c", "a", "sh"])
+        let cash = WordPieces.split("cash", keeping: ["c", "a"], typed: .init(team: "sh", offset: 2))
+        #expect(cash == ["c", "a", "sh"])
         let ship = WordPieces.split("ship", keeping: ["s", "i", "p"], typed: .init(team: "sh", offset: 0))
         #expect(ship == ["sh", "i", "p"])
     }
