@@ -93,12 +93,16 @@ public final class KeyboardModel {
     public private(set) var trayAnchor: CGRect = .zero
     /// The popup choice under the finger: 0 is the letter itself, then its teams.
     public private(set) var trayChoice: Int?
-    /// In the letters strip, the tile picked to be changed by the next letter typed.
+    /// In the letters strip, the tile picked to be changed by the next letter typed: an index into `pieces`.
     public private(set) var selectedLetter: Int?
     /// The word `selectedLetter` was picked in. If the word before the cursor becomes another, the pick lets go.
     @ObservationIgnored private var selectedWord: String?
     /// The word before the cursor, refreshed after every key and whenever the host's text changes.
     public private(set) var trailing: TrailingWord?
+    /// The word mat's tiles for `trailing`: a letter each, with a team picked from the popup kept as one tile.
+    public private(set) var pieces: [String] = []
+    /// The team just typed, so the next refresh makes it one tile.
+    @ObservationIgnored private var typedTeam: WordPieces.Typed?
 
     @ObservationIgnored private let speech = LetterSpeech()
 
@@ -149,6 +153,8 @@ public final class KeyboardModel {
     /// Re-reads the text before the cursor. Call when the host's text changes from outside the keyboard.
     public func refresh() {
         trailing = TrailingWord(before: host.textBeforeCursor())
+        pieces = WordPieces.split(trailing?.word ?? "", keeping: pieces, typed: typedTeam)
+        typedTeam = nil
         if selectedLetter != nil, trailing?.word != selectedWord { letGoOfLetter() }
     }
 
@@ -217,8 +223,12 @@ public final class KeyboardModel {
     public func tap(team: String) {
         host.click()
         if let index = selectedLetter, let trailing {
+            typedTeam = WordPieces.Typed(team: team, offset: pieces.prefix(index).joined().count)
             replaceLetter(at: index, in: trailing, with: team)
         } else {
+            // It joins the word before the cursor, or starts a new one after a space or a mark.
+            let offset = trailing.map { $0.trailingSpaces == 0 ? $0.word.count : 0 } ?? 0
+            typedTeam = WordPieces.Typed(team: team, offset: offset)
             host.insert(team)
         }
         say(team)
@@ -307,8 +317,7 @@ public final class KeyboardModel {
     /// Picks a letter in the strip's word; the next letter tile replaces it. Tapping it again lets go.
     public func select(letterAt index: Int) {
         host.click()
-        guard settings.strip == .letters, selectedLetter != index, let trailing,
-            (0..<trailing.word.count).contains(index)
+        guard settings.strip == .letters, selectedLetter != index, let trailing, pieces.indices.contains(index)
         else {
             letGoOfLetter()
             return
@@ -322,11 +331,13 @@ public final class KeyboardModel {
         selectedWord = nil
     }
 
+    /// Replaces the picked tile (a letter, or a whole team) with what was typed.
     private func replaceLetter(at index: Int, in trailing: TrailingWord, with typed: String) {
+        guard pieces.indices.contains(index) else { return }
+        let start = pieces.prefix(index).joined().count
         let letters = Array(trailing.word)
-        guard letters.indices.contains(index) else { return }
-        let after = String(letters[(index + 1)...])
-        for _ in 0..<(letters.count - index + trailing.trailingSpaces) { host.deleteBackward() }
+        let after = String(letters[(start + pieces[index].count)...])
+        for _ in 0..<(letters.count - start + trailing.trailingSpaces) { host.deleteBackward() }
         host.insert(typed + after + String(repeating: " ", count: trailing.trailingSpaces))
         letGoOfLetter()
     }
