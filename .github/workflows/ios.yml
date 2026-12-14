@@ -74,9 +74,11 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted((k for k in devices if "iOS" in k), reverse=True)
+          # Newest runtime, one-screen iPhone. iPhone Duo has two displays, and `simctl io screenshot`
+          # refuses to choose between them.
           for runtime in ios:
               for d in devices[runtime]:
-                  if d["name"].startswith("iPhone"):
+                  if d["name"].startswith("iPhone") and "Duo" not in d["name"]:
                       print(d["udid"]); sys.exit()
           ')"
           echo "Using simulator $id"
