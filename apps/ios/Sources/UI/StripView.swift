@@ -162,7 +162,7 @@ struct StripView: View {
             }
             .padding(.horizontal, 8)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(model.family.map { "Rhymes with \($0)" } ?? "Rhymes")
+            .accessibilityLabel(model.family.map { "Rhymes with \(WordFamilies.ending(of: $0))" } ?? "Rhymes")
         }
     }
 
