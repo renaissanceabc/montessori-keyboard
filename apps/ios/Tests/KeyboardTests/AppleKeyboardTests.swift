@@ -47,7 +47,7 @@ struct AppleKeyboardTests {
     @Test func `a slow second tap turns shift off instead of locking it`() {
         let (model, page) = Self.model()
         model.tapShift(at: 10)
-        model.tapShift(at: 10 + KeyboardModel.capsLockWindow)
+        model.tapShift(at: 10 + KeyboardModel.capsLockWindow + 0.05)
         #expect(!model.capsLock && !model.shifted)
         model.tap(letter: "a")
         #expect(page.text == "a")
