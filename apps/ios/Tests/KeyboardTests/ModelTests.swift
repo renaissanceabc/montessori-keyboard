@@ -78,6 +78,41 @@ struct ModelTests {
         #expect(page.text == "catb")
     }
 
+    @Test func `a team picked from the popup stays one tile on the word mat`() {
+        let page = Page("")
+        let model = KeyboardModel(settings: Self.settings(), host: .page(page))
+        model.hold(letter: "s")
+        model.pick(1)
+        model.tap(letter: "i")
+        model.tap(letter: "p")
+        #expect(page.text == "ship")
+        #expect(model.pieces == ["sh", "i", "p"])
+
+        // Picking the team and typing a letter replaces the whole team.
+        model.select(letterAt: 0)
+        model.tap(letter: "d")
+        #expect(page.text == "dip")
+        #expect(model.pieces == ["d", "i", "p"])
+
+        // A team typed over a picked letter becomes one tile there.
+        model.select(letterAt: 2)
+        model.hold(letter: "s")
+        model.pick(1)
+        #expect(page.text == "dish")
+        #expect(model.pieces == ["d", "i", "sh"])
+
+        // Deleting into a team breaks it back into letters.
+        model.tapDelete()
+        #expect(model.pieces == ["d", "i", "s"])
+    }
+
+    @Test func `typed letters that spell a team stay single tiles`() {
+        let page = Page("")
+        let model = KeyboardModel(settings: Self.settings(), host: .page(page))
+        for letter in "ship" { model.tap(letter: letter) }
+        #expect(model.pieces == ["s", "h", "i", "p"])
+    }
+
     // MARK: The checker
 
     private func run(_ steps: [Step], from start: String) {
@@ -88,6 +123,7 @@ struct ModelTests {
             let before = page.text
             let trailing = model.trailing
             let selected = model.selectedLetter
+            let pieces = model.pieces
             let shifted = model.shifted
             let trayBefore = model.trayLetter
             let context = "\(start.debugDescription) then \(steps.prefix(index + 1))"
@@ -97,7 +133,7 @@ struct ModelTests {
                 let typed = shifted ? letter.uppercased() : String(letter)
                 model.tap(letter: letter)
                 if let selected, let trailing {
-                    var word = Array(trailing.word).map(String.init)
+                    var word = pieces
                     word[selected] = typed
                     let spaces = String(repeating: " ", count: trailing.trailingSpaces)
                     let expected = String(before.dropLast(trailing.deleteCount)) + word.joined() + spaces
@@ -166,9 +202,11 @@ struct ModelTests {
         }
         if let index = model.selectedLetter {
             #expect(model.settings.strip == .letters, "a letter is picked with the word mat hidden: \(context)")
-            #expect(index < (model.trailing?.word.count ?? 0), "picked letter out of range: \(context)")
+            #expect(index < model.pieces.count, "picked tile out of range: \(context)")
             #expect(model.trailing?.word == pickedIn, "picked letter moved to another word: \(context)")
         }
+        #expect(model.pieces.joined() == (model.trailing?.word ?? ""), "tiles don't spell the word: \(context)")
+        #expect(model.pieces.allSatisfy { !$0.isEmpty }, "an empty tile: \(context)")
         let rhymes = model.rhymes
         #expect(rhymes.count <= KeyboardModel.rhymeSlots, "\(context)")
         if let word = model.trailing?.word { #expect(!rhymes.contains(word.lowercased()), "\(context)") }

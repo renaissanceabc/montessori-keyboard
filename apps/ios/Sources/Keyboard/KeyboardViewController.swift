@@ -64,10 +64,7 @@ final class KeyboardViewController: UIInputViewController {
         model.host = makeHost()
         model.fit(to: field)
         heightConstraint?.constant = keyboardHeight(for: settings)
-        if hasFullAccess {
-            store.fullAccessSeen = true
-            haptics.prepare()
-        }
+        if hasFullAccess { haptics.prepare() }
         model.refresh()
     }
 

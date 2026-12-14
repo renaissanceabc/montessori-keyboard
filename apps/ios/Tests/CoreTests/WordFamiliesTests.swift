@@ -15,14 +15,37 @@ struct WordFamiliesTests {
     }
 
     @Test func `a word outside every family gets nothing`() {
-        #expect(WordFamilies.rhymes(for: "fish").isEmpty)
+        #expect(WordFamilies.rhymes(for: "zebra").isEmpty)
         #expect(WordFamilies.rhymes(for: "a").isEmpty)
     }
 
-    @Test func `every family word ends in its family`() {
-        for (family, words) in WordFamilies.families {
-            for word in words { #expect(word.hasSuffix(family)) }
+    @Test func `every family word ends in its family's ending`() {
+        for (family, words) in WordFamilies.all {
+            for word in words { #expect(word.hasSuffix(WordFamilies.ending(of: family)), "\(word) in \(family)") }
         }
+    }
+
+    @Test(arguments: [
+        "cow", "bow", "how", "now", "toe", "snow", "grow", "ball", "call", "day", "play", "see", "tree", "boy",
+        "fly", "my", "ice", "nice", "cake", "night", "king", "jump", "duck", "book", "moon", "boat", "eat", "car",
+        "down", "go",
+    ])
+    func `common words a child types have rhymes`(word: String) {
+        #expect(WordFamilies.rhymes(for: word, limit: 3).count >= 2, "\(word)")
+    }
+
+    @Test func `cow and snow end alike but rhyme apart`() {
+        #expect(WordFamilies.rhymes(for: "cow", limit: 3) == ["how", "now", "wow"])
+        #expect(WordFamilies.rhymes(for: "snow", limit: 3) == ["grow", "show", "low"])
+        #expect(WordFamilies.family(of: "brow") != WordFamilies.family(of: "blow"))
+    }
+
+    @Test func `an unlisted word with a mixed ending gets nothing rather than a wrong rhyme`() {
+        // "-ow" says /aʊ/ in cow and /oʊ/ in snow, so a word missing from both lists gets no guess.
+        #expect(WordFamilies.family(of: "scow") == nil)
+        // "-ea" in great and sweat isn't the "-eat" in seat.
+        #expect(WordFamilies.family(of: "great") == nil)
+        #expect(WordFamilies.family(of: "sweat") == nil)
     }
 
     @Test(arguments: [

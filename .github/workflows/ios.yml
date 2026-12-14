@@ -94,6 +94,9 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || status=$?
           grep -E "error:|Test (Suite|Case|run)|✔|✘|\*\* (TEST|BUILD)" "$RUNNER_TEMP/xcodebuild.log" | tail -200 || true
+          # The tail can drop the failures of an early suite, so list them on their own too.
+          echo "--- failures ---"
+          grep -E "✘|error:|crash|Restarting after unexpected exit" "$RUNNER_TEMP/xcodebuild.log" | head -100 || true
           exit $status
 
       # Debug builds open one screen from `-screen <name>` (DebugScreens.swift), so each shot is one launch.
@@ -109,16 +112,21 @@ jobs:
           xcrun simctl status_bar "$SIM" override --time 9:41 --batteryState charged --batteryLevel 100 || true
           xcrun simctl install "$SIM" "$app"
           mkdir -p shots
+          # shoot <look> <screen> [pad text] [on|off]: the last forces the keyboard's on/off status (AppModel).
+          # The simulator never has the keyboard turned on, so plain shots show it off.
           shoot() {
             xcrun simctl terminate "$SIM" com.renaissance.montessorikeyboard 2>/dev/null || true
-            xcrun simctl launch "$SIM" com.renaissance.montessorikeyboard -screen "$2" -padText "${3:-}" > /dev/null
+            xcrun simctl launch "$SIM" com.renaissance.montessorikeyboard -screen "$2" -padText "${3:-}" \
+              ${4:+-keyboard "$4"} > /dev/null
             sleep 4
-            xcrun simctl io "$SIM" screenshot "shots/$1-$2.png"
+            xcrun simctl io "$SIM" screenshot "shots/$1-$2${4:+-keyboard-$4}.png"
           }
           for look in light dark; do
             xcrun simctl ui "$SIM" appearance "$look"
             for screen in welcome setup choose tryit gate settings strip numbers guide about; do shoot "$look" "$screen"; done
             shoot "$look" pad "The cat sat"
+            # The status card at the top of Settings, with the keyboard on (plain shots show it off).
+            shoot "$look" settings "" on
           done
           ls shots
 

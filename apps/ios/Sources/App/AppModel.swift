@@ -23,7 +23,6 @@ final class AppModel {
     /// Past the grown-ups gate in this visit.
     var unlocked = false
     private(set) var keyboardEnabled = false
-    private(set) var fullAccessSeen = false
 
     init(store: SettingsStore = SettingsStore(), defaults: UserDefaults = .standard) {
         self.store = store
@@ -36,7 +35,6 @@ final class AppModel {
     /// Re-checks the keyboard after a trip to Settings.
     func refreshStatus() {
         keyboardEnabled = Self.isKeyboardEnabled()
-        fullAccessSeen = store.fullAccessSeen
     }
 
     func openSettings() {
@@ -46,6 +44,13 @@ final class AppModel {
 
     /// Whether Montessori Keyboard is in the person's list of keyboards.
     private static func isKeyboardEnabled() -> Bool {
+        #if DEBUG
+        // `-keyboard on` or `-keyboard off`, for screenshots of either state.
+        let args = ProcessInfo.processInfo.arguments
+        if let index = args.firstIndex(of: "-keyboard"), args.indices.contains(index + 1) {
+            return args[index + 1] == "on"
+        }
+        #endif
         if let keyboards = UserDefaults.standard.array(forKey: "AppleKeyboards") as? [String],
             keyboards.contains(keyboardBundleID)
         {
@@ -55,14 +60,6 @@ final class AppModel {
         return UITextInputMode.activeInputModes.contains { mode in
             guard mode.responds(to: selector) else { return false }
             return (mode.value(forKey: "identifier") as? String) == keyboardBundleID
-        }
-    }
-
-    var statusLine: String {
-        switch (keyboardEnabled, fullAccessSeen) {
-        case (false, _): "Keyboard off"
-        case (true, true): "Keyboard on · Full Access on"
-        case (true, false): "Keyboard on · Full Access off"
         }
     }
 }

@@ -66,8 +66,14 @@ struct InvariantTests {
     @Test func `every family word is its family's ending after consonants, in one family only`() {
         var seen: [String: String] = [:]
         for (family, words) in WordFamilies.families {
-            #expect(family.count == 2)
             for word in words {
+                #expect(WordFamilies.isOnset(word.dropLast(family.count)), "\(word) must be consonants and -\(family)")
+            }
+        }
+        for (family, words) in WordFamilies.all {
+            #expect(!family.isEmpty)
+            for word in words {
+                #expect(!WordFamilies.unlike.contains(word), "\(word) is listed and also marked as not rhyming")
                 #expect(WordFamilies.family(of: word) == family, "\(word) must stay in \(family) after a swap")
                 #expect(seen[word] == nil, "\(word) is in \(seen[word] ?? "") and \(family)")
                 seen[word] = family
@@ -76,7 +82,7 @@ struct InvariantTests {
     }
 
     @Test func `a swap stays in the family and never offers the word itself`() {
-        for (family, words) in WordFamilies.families {
+        for (family, words) in WordFamilies.all {
             for word in words + words.map(\.capitalized) {
                 let rhymes = WordFamilies.rhymes(for: word, limit: 3)
                 #expect(rhymes.count == min(3, words.count - 1))
@@ -86,13 +92,20 @@ struct InvariantTests {
         }
     }
 
-    @Test(arguments: ["boat", "eat", "great", "seat", "coat", "robin", "began", "cabin", "about", "Meat"])
+    @Test(arguments: [
+        "great", "sweat", "bear", "head", "robin", "began", "cabin", "about", "what", "Put", "shall", "wash", "shoe",
+        "scow", "happy",
+    ])
     func `a word that only ends in a family's letters gets no rhymes`(word: String) {
         #expect(WordFamilies.family(of: word) == nil)
         #expect(WordFamilies.rhymes(for: word).isEmpty)
     }
 
-    @Test(arguments: [("chat", "at"), ("flat", "at"), ("Spin", "in"), ("shop", "op"), ("at", "at"), ("yet", "et")])
+    @Test(arguments: [
+        ("chat", "at"), ("flat", "at"), ("Spin", "in"), ("shop", "op"), ("at", "at"), ("yet", "et"), ("rain", "ain"),
+        ("boat", "oat"), ("stay", "ay"), ("toy", "oy"), ("cow", "ow_cow"), ("bow", "ow_cow"), ("snow", "ow_snow"),
+        ("toe", "oe"), ("Meat", "eat"), ("fright", "ight"),
+    ])
     func `a word built on a family's ending finds it`(word: String, family: String) {
         #expect(WordFamilies.family(of: word) == family)
     }

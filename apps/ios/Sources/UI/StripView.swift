@@ -38,7 +38,7 @@ struct Chip: View {
     var text: String
     var cursive: Bool
     var selected = false
-    /// A letter of the word mat: a fixed 26×32 tile.
+    /// A tile of the word mat: 26×32 for a letter, 14pt wider for each more letter of a team.
     var letter = false
     var onTap: () -> Void
 
@@ -48,7 +48,7 @@ struct Chip: View {
             ColoredWord(word: text, size: 19, cursive: cursive)
                 .padding(.horizontal, letter ? 0 : 9)
                 .padding(.bottom, letter ? 2 : 3)
-                .frame(width: letter ? 26 : nil)
+                .frame(width: letter ? 26 + 14 * CGFloat(max(text.count - 1, 0)) : nil)
         }
         .buttonStyle(ChipStyle(selected: selected, cornerRadius: letter ? 5 : 7))
         .accessibilityLabel(text)
@@ -162,16 +162,16 @@ struct StripView: View {
             }
             .padding(.horizontal, 8)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(model.family.map { "Rhymes with \($0)" } ?? "Rhymes")
+            .accessibilityLabel(model.family.map { "Rhymes with \(WordFamilies.ending(of: $0))" } ?? "Rhymes")
         }
     }
 
     @ViewBuilder private var letters: some View {
-        if let word = model.trailing?.word {
+        if model.trailing != nil {
             HStack(spacing: 6) {
-                ForEach(Array(word.enumerated()), id: \.offset) { index, ch in
+                ForEach(Array(model.pieces.enumerated()), id: \.offset) { index, piece in
                     Chip(
-                        text: String(ch), cursive: model.settings.cursive, selected: model.selectedLetter == index,
+                        text: piece, cursive: model.settings.cursive, selected: model.selectedLetter == index,
                         letter: true
                     ) {
                         model.select(letterAt: index)
