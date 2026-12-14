@@ -42,7 +42,7 @@ public enum WordFamilies {
         "ark": ["park", "bark", "dark", "mark", "shark", "spark"],
         "ate": ["gate", "late", "date", "plate", "skate", "crate"],
         "ay": ["day", "play", "say", "way", "hay", "may", "pay", "stay", "gray"],
-        "ee": ["bee", "see", "tree", "free", "three", "knee"],
+        "ee": ["bee", "see", "tree", "three", "knee", "glee"],
         "ell": ["bell", "fell", "sell", "tell", "well", "yell", "shell", "smell", "spell"],
         "est": ["best", "nest", "rest", "test", "vest", "west", "chest"],
         "ice": ["ice", "mice", "nice", "rice", "dice", "slice", "twice"],
