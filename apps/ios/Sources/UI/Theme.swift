@@ -130,7 +130,7 @@ public struct Palette: Sendable {
         keyInk: Color(hex: 0xEADFCB),
         hint: Color(hex: 0xA8957C),
         vowel: Color(hex: 0x86BEFF),
-        consonant: Color(hex: 0xFF7A6B),
+        consonant: Color(hex: 0xFF8F80),
         shadow: .black.opacity(0.45),
         liftShadow: .black.opacity(0.5),
         popup: Color(hex: 0x1E140E),
