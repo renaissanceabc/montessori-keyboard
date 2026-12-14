@@ -5,7 +5,7 @@ import SwiftUI
 /// Opens one screen straight away, for screenshots: `-screen settings` (and `-padText "the cat"` for the Pad).
 /// Debug builds only.
 enum DebugScreen: String {
-    case welcome, setup, choose, tryit, gate, settings, settingsEnd, pad, strip, numbers, guide, about
+    case welcome, setup, choose, tryit, gate, settings, pad, strip, numbers, guide, about
 
     static var requested: DebugScreen? {
         let args = ProcessInfo.processInfo.arguments
@@ -34,7 +34,6 @@ struct DebugScreenView: View {
         case .tryit: NavigationStack { TryItView {} }
         case .gate: GateView {}
         case .settings: NavigationStack { SettingsView() }
-        case .settingsEnd: NavigationStack { SettingsView(startAtEnd: true) }
         case .pad: NavigationStack { PadView(initialText: DebugScreen.padText) }
         case .strip: NavigationStack { StripOptionsView() }
         case .numbers: NavigationStack { NumbersOptionsView() }

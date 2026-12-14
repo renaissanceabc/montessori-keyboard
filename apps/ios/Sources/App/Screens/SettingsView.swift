@@ -6,9 +6,6 @@ import SwiftUI
 /// scroll up, the tray settles into a compact keyboard to give them room: it keeps its full width, lined up with
 /// the groups below, while its tiles get shorter and its rows and padding tighter. It follows the finger.
 struct SettingsView: View {
-    /// Opens scrolled to the bottom, where the keyboard's status line is. For screenshots.
-    var startAtEnd = false
-
     /// Points of scrolling over which the tray settles.
     static let settleDistance: CGFloat = 120
     /// The gap above the tray.
@@ -85,7 +82,6 @@ struct SettingsView: View {
                         .readableWidth()
                 }
                 .contentMargins(.top, restHeight, for: .scrollContent)
-                .defaultScrollAnchor(startAtEnd ? .bottom : .top)
                 .onScrollGeometryChange(for: CGFloat.self) {
                     $0.contentOffset.y + $0.contentInsets.top
                 } action: { _, offset in
@@ -143,6 +139,7 @@ struct SettingsView: View {
     private var groups: some View {
         @Bindable var model = model
         return VStack(alignment: .leading, spacing: 18) {
+            KeyboardStatusCard()
             SettingsGroup(title: "Keyboard") {
                 SegmentRow(
                     title: "Order", selection: $model.settings.order,
@@ -159,26 +156,14 @@ struct SettingsView: View {
             }
             SettingsGroup(
                 title: "Sound",
-                footer:
-                    "Tap the tiles to hear them. In other apps, sounds and clicks need Allow Full Access in "
-                    + "\(Device.name) Settings."
+                footer: "Tap the tiles above to hear them."
             ) {
                 ToggleRow(title: "Say letter sounds", isOn: $model.settings.letterSounds)
                 ToggleRow(title: "Key clicks", isOn: $model.settings.keyClicks)
             }
-            VStack(alignment: .leading, spacing: 6) {
-                SettingsGroup(title: "More") {
-                    LinkRow(title: "Setup guide") { GuideView() }
-                    LinkRow(title: "About and source code") { AboutView() }
-                }
-                HStack(spacing: 8) {
-                    Circle().fill(model.keyboardEnabled ? palette.success : Color(hex: BeadStair.ten))
-                        .frame(width: 8, height: 8)
-                    Text(model.statusLine)
-                }
-                .font(TileFont.text(13, relativeTo: .footnote))
-                .foregroundStyle(model.keyboardEnabled ? palette.successInk : palette.muted)
-                .padding(.horizontal, 4)
+            SettingsGroup(title: "More") {
+                LinkRow(title: "Setup guide") { GuideView() }
+                LinkRow(title: "About and source code") { AboutView() }
             }
         }
 
@@ -386,5 +371,89 @@ struct MiniNumbers: View {
         .frame(height: 56)
         .background(palette.tray, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
         .accessibilityHidden(true)
+    }
+}
+
+/// The first card in Settings: whether the keyboard is on, and what Full Access adds.
+///
+/// Keyboard on or off is read from the system's list of keyboards, so it's always right. Full Access isn't shown as on
+/// or off: iOS tells only the keyboard, and a keyboard without it can't write anything the app could read. So the card
+/// says what it's for and where to turn it on, rather than guess.
+struct KeyboardStatusCard: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        VStack(alignment: .leading, spacing: 0) {
+            if model.keyboardEnabled { on } else { off }
+        }
+        .background(model.keyboardEnabled ? palette.card : palette.paper, in: shape)
+        .clipShape(shape)
+        .overlay { shape.strokeBorder(model.keyboardEnabled ? palette.line : palette.consonant.opacity(0.35)) }
+    }
+
+    /// Off: the one thing to do, with the button to do it.
+    private var off: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Circle().fill(palette.consonant).frame(width: 10, height: 10).accessibilityHidden(true)
+                Text("The keyboard is off").font(TileFont.text(16, weight: .semibold)).foregroundStyle(palette.ink)
+            }
+            Text("Turn on Montessori Keyboard in \(Device.name) Settings, under Keyboards, to use it in every app.")
+                .font(TileFont.text(14))
+                .foregroundStyle(palette.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+            Button { model.openSettings() } label: {
+                Text("Open Settings")
+                    .font(TileFont.text(15.5, weight: .semibold))
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .foregroundStyle(palette.paper)
+                    .background(palette.ink, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 2)
+        }
+        .padding(14)
+        .accessibilityElement(children: .contain)
+    }
+
+    /// On: a quiet confirmation, then Full Access as a row that opens Settings.
+    private var on: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(palette.success).accessibilityHidden(true)
+                Text("The keyboard is on").foregroundStyle(palette.ink)
+                Spacer(minLength: 0)
+            }
+            .font(TileFont.text(15.5, weight: .semibold))
+            .padding(.horizontal, 14)
+            .frame(minHeight: 48)
+            Rectangle().fill(palette.separator).frame(height: 1)
+            Button { model.openSettings() } label: {
+                HStack(alignment: .center, spacing: 10) {
+                    Image(systemName: "speaker.wave.2.fill")
+                        .font(.callout)
+                        .foregroundStyle(palette.vowel)
+                        .frame(width: 20)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Sounds and clicks").font(TileFont.text(15.5)).foregroundStyle(palette.ink)
+                        Text("Need Allow Full Access, in Settings under Keyboards")
+                            .font(TileFont.text(13, relativeTo: .footnote))
+                            .foregroundStyle(palette.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    Chevron()
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .frame(minHeight: 56)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens Settings")
+        }
     }
 }

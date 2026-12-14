@@ -118,9 +118,8 @@ jobs:
             xcrun simctl ui "$SIM" appearance "$look"
             for screen in welcome setup choose tryit gate settings strip numbers guide about; do shoot "$look" "$screen"; done
             shoot "$look" pad "The cat sat"
-            # The status line at the foot of Settings, with the keyboard off and on.
-            shoot "$look" settingsEnd "" off
-            shoot "$look" settingsEnd "" on
+            # The status card at the top of Settings, with the keyboard on (plain shots show it off).
+            shoot "$look" settings "" on
           done
           ls shots
 

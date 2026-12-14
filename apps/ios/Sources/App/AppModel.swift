@@ -62,10 +62,4 @@ final class AppModel {
             return (mode.value(forKey: "identifier") as? String) == keyboardBundleID
         }
     }
-
-    /// Only whether the keyboard is on. Full Access is left out: iOS tells only the keyboard itself, and a keyboard
-    /// without it can't write anything the app could read, so the app would be guessing.
-    var statusLine: String {
-        keyboardEnabled ? "Keyboard on" : "Keyboard off"
-    }
 }
