@@ -1,0 +1,128 @@
+import MontessoriCore
+import Testing
+import UIKit
+
+@testable import MontessoriUI
+
+/// The behaviors borrowed from Apple's keyboard (ENG-3418): caps lock on a double tap of shift, and fitting the
+/// keyboard to the field it types into.
+@MainActor
+struct AppleKeyboardTests {
+    final class Page {
+        var text = ""
+    }
+
+    static func model(capitals: Bool = true) -> (KeyboardModel, Page) {
+        let page = Page()
+        var settings = KeyboardSettings()
+        settings.capitalsWithShift = capitals
+        settings.letterSounds = false
+        let host = KeyboardHost(
+            insert: { page.text += $0 },
+            deleteBackward: { if !page.text.isEmpty { page.text.removeLast() } },
+            textBeforeCursor: { page.text },
+            canSpeak: false
+        )
+        return (KeyboardModel(settings: settings, host: host), page)
+    }
+
+    // MARK: Caps lock
+
+    @Test func `two quick taps on shift lock capitals until shift is tapped again`() {
+        let (model, page) = Self.model()
+        model.tapShift(at: 10)
+        model.tapShift(at: 10.2)
+        #expect(model.capsLock && model.shifted)
+        for letter in "mom" { model.tap(letter: letter) }
+        model.toggleLayer()
+        model.toggleLayer()
+        model.tap(letter: "s")
+        #expect(page.text == "MOMS")
+        model.tapShift(at: 12)
+        #expect(!model.capsLock && !model.shifted)
+        model.tap(letter: "a")
+        #expect(page.text == "MOMSa")
+    }
+
+    @Test func `a slow second tap turns shift off instead of locking it`() {
+        let (model, page) = Self.model()
+        model.tapShift(at: 10)
+        model.tapShift(at: 10 + KeyboardModel.capsLockWindow)
+        #expect(!model.capsLock && !model.shifted)
+        model.tap(letter: "a")
+        #expect(page.text == "a")
+    }
+
+    @Test func `one tap still capitalizes one letter`() {
+        let (model, page) = Self.model()
+        model.tapShift(at: 10)
+        model.tap(letter: "c")
+        model.tap(letter: "a")
+        #expect(page.text == "Ca")
+        // A tap after a letter starts over, rather than locking with the first tap.
+        model.tapShift(at: 10.1)
+        #expect(model.shifted && !model.capsLock)
+    }
+
+    @Test func `turning capitals off lets go of caps lock`() {
+        let (model, page) = Self.model()
+        model.tapShift(at: 10)
+        model.tapShift(at: 10.1)
+        model.settings.capitalsWithShift = false
+        #expect(!model.capsLock && !model.shifted)
+        model.tap(letter: "a")
+        #expect(page.text == "a")
+    }
+
+    @Test func `without capitals shift never locks`() {
+        let (model, _) = Self.model(capitals: false)
+        model.tapShift(at: 10)
+        model.tapShift(at: 10.1)
+        #expect(!model.capsLock && !model.shifted)
+    }
+
+    // MARK: Fitting the field
+
+    @Test func `a number field opens on 123 and a text field on the letters`() {
+        let (model, _) = Self.model()
+        model.fit(to: FieldTraits(kind: .number))
+        #expect(model.layer == .numbers)
+        model.fit(to: FieldTraits(kind: .text))
+        #expect(model.layer == .letters)
+    }
+
+    @Test func `the same kind of field leaves the layer where the child put it`() {
+        let (model, _) = Self.model()
+        model.toggleLayer()
+        model.fit(to: FieldTraits(kind: .text, returnLook: .search))
+        #expect(model.layer == .numbers)
+        #expect(model.field.returnLook == .search)
+    }
+
+    @Test func `a new kind of field lets go of shift and closes the popup`() {
+        let (model, _) = Self.model()
+        model.tapShift(at: 10)
+        model.tapShift(at: 10.1)
+        model.hold(letter: "s")
+        model.fit(to: FieldTraits(kind: .email))
+        #expect(!model.shifted && !model.capsLock && model.trayLetter == nil)
+    }
+
+    @Test func `field traits read from UIKit`() {
+        #expect(FieldTraits(keyboardType: nil, returnKeyType: nil) == FieldTraits())
+        #expect(FieldTraits(keyboardType: .numberPad, returnKeyType: .default).kind == .number)
+        #expect(FieldTraits(keyboardType: .decimalPad, returnKeyType: .default).kind == .number)
+        #expect(FieldTraits(keyboardType: .phonePad, returnKeyType: .default).kind == .number)
+        #expect(FieldTraits(keyboardType: .emailAddress, returnKeyType: .default).kind == .email)
+        #expect(FieldTraits(keyboardType: .URL, returnKeyType: .go).kind == .web)
+        #expect(FieldTraits(keyboardType: .webSearch, returnKeyType: .default).kind == .web)
+        #expect(FieldTraits(keyboardType: .twitter, returnKeyType: .default).kind == .text)
+        #expect(FieldTraits(keyboardType: .default, returnKeyType: .search).returnLook == .search)
+        #expect(FieldTraits(keyboardType: .default, returnKeyType: .google).returnLook == .search)
+        #expect(FieldTraits(keyboardType: .default, returnKeyType: .send).returnLook == .send)
+        #expect(FieldTraits(keyboardType: .default, returnKeyType: .go).returnLook == .go)
+        #expect(FieldTraits(keyboardType: .default, returnKeyType: .done).returnLook == .done)
+        #expect(FieldTraits(keyboardType: .default, returnKeyType: .next).returnLook == .done)
+        #expect(FieldTraits(keyboardType: .default, returnKeyType: .default).returnLook == .newline)
+    }
+}

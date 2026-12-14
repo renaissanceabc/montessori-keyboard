@@ -1,5 +1,6 @@
 import MontessoriCore
 import SwiftUI
+import UIKit
 
 /// A key's place on its row: its weight, and whether it fills or spans (`RowKey`).
 struct RowKeyValue: LayoutValueKey {
@@ -301,16 +302,95 @@ struct FunctionKey<Icon: View>: View {
 /// stays an outline when it's on; the key lights up instead.
 @MainActor
 public enum KeyIcon {
-    case shift, delete, returnKey
+    case shift, capsLock, delete, returnKey, search, send, go, done, dismiss
+
+    /// Return's icon for what return does in the field.
+    public init(_ look: ReturnLook) {
+        self =
+            switch look {
+            case .newline: .returnKey
+            case .search: .search
+            case .send: .send
+            case .go: .go
+            case .done: .done
+            }
+    }
 
     @ViewBuilder public var image: some View {
         switch self {
         case .shift: KeyGlyph(path: Self.shiftPath).frame(width: 22, height: 22)
+        case .capsLock: KeyGlyph(path: Self.capsLockPath).frame(width: 22, height: 22)
         case .delete: KeyGlyph(path: Self.deletePath, box: CGSize(width: 26, height: 22)).frame(width: 25, height: 21)
         case .returnKey:
             KeyGlyph(path: Self.returnPath, box: CGSize(width: 24, height: 22), lineWidth: 1.9).frame(
                 width: 22, height: 20)
+        case .search: KeyGlyph(path: Self.searchPath, lineWidth: 1.9).frame(width: 21, height: 21)
+        case .send: KeyGlyph(path: Self.sendPath, lineWidth: 1.9).frame(width: 21, height: 21)
+        case .go: KeyGlyph(path: Self.goPath, lineWidth: 1.9).frame(width: 21, height: 21)
+        case .done: KeyGlyph(path: Self.donePath, lineWidth: 1.9).frame(width: 21, height: 21)
+        case .dismiss: KeyGlyph(path: Self.dismissPath, box: CGSize(width: 26, height: 24)).frame(width: 26, height: 24)
         }
+    }
+
+    /// Shift with a bar under it, as Apple marks caps lock: M12 3 4 11h4.5v6h7v-6H20z, M8.5 21h7
+    nonisolated static func capsLockPath(_ p: inout Path) {
+        p.move(to: CGPoint(x: 12, y: 3))
+        p.addLine(to: CGPoint(x: 4, y: 11))
+        p.addLine(to: CGPoint(x: 8.5, y: 11))
+        p.addLine(to: CGPoint(x: 8.5, y: 17))
+        p.addLine(to: CGPoint(x: 15.5, y: 17))
+        p.addLine(to: CGPoint(x: 15.5, y: 11))
+        p.addLine(to: CGPoint(x: 20, y: 11))
+        p.closeSubpath()
+        p.move(to: CGPoint(x: 8.5, y: 21))
+        p.addLine(to: CGPoint(x: 15.5, y: 21))
+    }
+
+    /// A magnifier: a 6.5 circle at 10 10, its handle to 20 20.
+    nonisolated static func searchPath(_ p: inout Path) {
+        p.addEllipse(in: CGRect(x: 3.5, y: 3.5, width: 13, height: 13))
+        p.move(to: CGPoint(x: 15, y: 15))
+        p.addLine(to: CGPoint(x: 20.5, y: 20.5))
+    }
+
+    /// An arrow up: M12 20V4, m-6 6 6-6 6 6
+    nonisolated static func sendPath(_ p: inout Path) {
+        p.move(to: CGPoint(x: 12, y: 20))
+        p.addLine(to: CGPoint(x: 12, y: 4))
+        p.move(to: CGPoint(x: 6, y: 10))
+        p.addLine(to: CGPoint(x: 12, y: 4))
+        p.addLine(to: CGPoint(x: 18, y: 10))
+    }
+
+    /// An arrow right: M4 12h16, m-6-6 6 6-6 6
+    nonisolated static func goPath(_ p: inout Path) {
+        p.move(to: CGPoint(x: 4, y: 12))
+        p.addLine(to: CGPoint(x: 20, y: 12))
+        p.move(to: CGPoint(x: 14, y: 6))
+        p.addLine(to: CGPoint(x: 20, y: 12))
+        p.addLine(to: CGPoint(x: 14, y: 18))
+    }
+
+    /// A check: M4 12.5l5 5L20 6.5
+    nonisolated static func donePath(_ p: inout Path) {
+        p.move(to: CGPoint(x: 4, y: 12.5))
+        p.addLine(to: CGPoint(x: 9, y: 17.5))
+        p.addLine(to: CGPoint(x: 20, y: 6.5))
+    }
+
+    /// A keyboard over a chevron pointing down, as Apple's hide-keyboard key: the keyboard's outline, two rows of
+    /// key dots and a space bar, then the chevron.
+    nonisolated static func dismissPath(_ p: inout Path) {
+        p.addRoundedRect(in: CGRect(x: 2, y: 2, width: 22, height: 13), cornerSize: CGSize(width: 2, height: 2))
+        for x in stride(from: 6.0, through: 20, by: 3.5) {
+            p.move(to: CGPoint(x: x, y: 6))
+            p.addLine(to: CGPoint(x: x + 0.01, y: 6))
+        }
+        p.move(to: CGPoint(x: 9, y: 11))
+        p.addLine(to: CGPoint(x: 17, y: 11))
+        p.move(to: CGPoint(x: 9.5, y: 18.5))
+        p.addLine(to: CGPoint(x: 13, y: 22))
+        p.addLine(to: CGPoint(x: 16.5, y: 18.5))
     }
 
     /// M12 4 4 12h4.5v7h7v-7H20z
@@ -376,5 +456,89 @@ struct GlyphShape: Shape {
         return p.applying(
             CGAffineTransform(scaleX: scale, y: scale)
                 .concatenating(CGAffineTransform(translationX: rect.minX, y: rect.minY)))
+    }
+}
+
+/// The globe. In the keyboard extension its touches go to the system (`KeyboardHost.attachGlobe`), so a tap moves to
+/// the next keyboard and a hold lists every keyboard, as on Apple's keyboard. Elsewhere it's a plain key.
+struct GlobeKey: View {
+    var host: KeyboardHost
+    @State private var pressed = false
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        if let attach = host.attachGlobe {
+            TileFace(pressed: pressed, function: true) {
+                Image(systemName: "globe")
+                    .font(.custom(TileFont.medium, fixedSize: 15))
+                    .foregroundStyle(palette.keyInk)
+            }
+            .accessibilityHidden(true)
+            .overlay {
+                GlobeTouchArea(
+                    attach: attach, click: host.click, next: host.nextKeyboard ?? {},
+                    pressed: $pressed)
+            }
+        } else {
+            FunctionKey(accessibilityLabel: "Next keyboard", onTap: { host.nextKeyboard?() }) {
+                Image(systemName: "globe")
+            }
+        }
+    }
+}
+
+/// A UIKit control over the globe, so the system can take its touches (`handleInputModeList(from:with:)` needs a view
+/// and its touch events). It reports when it's down so the face can sink, and clicks on touch down.
+struct GlobeTouchArea: UIViewRepresentable {
+    var attach: (UIControl) -> Void
+    var click: () -> Void
+    var next: () -> Void
+    @Binding var pressed: Bool
+
+    func makeUIView(context: Context) -> GlobeControl {
+        let control = GlobeControl()
+        control.backgroundColor = .clear
+        control.isAccessibilityElement = true
+        control.accessibilityLabel = "Next keyboard"
+        control.accessibilityTraits = .keyboardKey
+        let coordinator = context.coordinator
+        control.addAction(UIAction { _ in coordinator.click() }, for: .touchDown)
+        attach(control)
+        update(control, context: context)
+        return control
+    }
+
+    func updateUIView(_ control: GlobeControl, context: Context) {
+        update(control, context: context)
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(click: click) }
+
+    private func update(_ control: GlobeControl, context: Context) {
+        context.coordinator.click = click
+        let pressed = $pressed
+        control.onHighlight = { pressed.wrappedValue = $0 }
+        control.onActivate = next
+    }
+
+    @MainActor
+    final class Coordinator {
+        var click: () -> Void
+        init(click: @escaping () -> Void) { self.click = click }
+    }
+}
+
+final class GlobeControl: UIControl {
+    var onHighlight: ((Bool) -> Void)?
+    /// VoiceOver's double tap: move to the next keyboard.
+    var onActivate: (() -> Void)?
+
+    override var isHighlighted: Bool {
+        didSet { if isHighlighted != oldValue { onHighlight?(isHighlighted) } }
+    }
+
+    override func accessibilityActivate() -> Bool {
+        onActivate?()
+        return true
     }
 }

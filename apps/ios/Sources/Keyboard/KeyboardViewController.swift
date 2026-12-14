@@ -10,6 +10,9 @@ final class KeyboardViewController: UIInputViewController {
     private var model: KeyboardModel?
     private var host: UIHostingController<AnyView>?
     private var heightConstraint: NSLayoutConstraint?
+    /// A light tap under the finger with each key, like Apple's keyboard haptics. It plays only with Full Access and
+    /// with Key clicks on.
+    private let haptics = UIImpactFeedbackGenerator(style: .light)
 
     override func loadView() {
         // A view that adopts UIInputViewAudioFeedback, so key clicks play.
@@ -59,14 +62,25 @@ final class KeyboardViewController: UIInputViewController {
         let settings = store.load()
         if settings != model.settings { model.settings = settings }
         model.host = makeHost()
+        model.fit(to: field)
         heightConstraint?.constant = keyboardHeight(for: settings)
-        if hasFullAccess { store.fullAccessSeen = true }
+        if hasFullAccess {
+            store.fullAccessSeen = true
+            haptics.prepare()
+        }
         model.refresh()
     }
 
     override func textDidChange(_ textInput: (any UITextInput)?) {
         super.textDidChange(textInput)
+        // The field can change under a keyboard that stays up (tapping from one field to the next).
+        model?.fit(to: field)
         model?.refresh()
+    }
+
+    /// The field's kind and return key, which pick the layer it opens on, the marks beside space and return's icon.
+    private var field: FieldTraits {
+        FieldTraits(keyboardType: textDocumentProxy.keyboardType, returnKeyType: textDocumentProxy.returnKeyType)
     }
 
     override func viewWillLayoutSubviews() {
@@ -133,14 +147,25 @@ final class KeyboardViewController: UIInputViewController {
     private func makeHost() -> KeyboardHost {
         let proxy = textDocumentProxy
         let fullAccess = hasFullAccess
+        let pad = UIDevice.current.userInterfaceIdiom == .pad
         return KeyboardHost(
             insert: { proxy.insertText($0) },
             deleteBackward: { proxy.deleteBackward() },
             textBeforeCursor: { proxy.documentContextBeforeInput ?? "" },
             nextKeyboard: { [weak self] in self?.advanceToNextInputMode() },
+            // The system takes the globe's touches: a tap moves on, a hold lists every keyboard.
+            attachGlobe: { [weak self] control in
+                guard let self else { return }
+                control.addTarget(self, action: #selector(self.handleInputModeList(from:with:)), for: .allTouchEvents)
+            },
+            dismiss: pad ? { [weak self] in self?.dismissKeyboard() } : nil,
             click: { [weak self] in
                 guard let self, self.model?.settings.keyClicks ?? true else { return }
                 UIDevice.current.playInputClick()
+                if fullAccess {
+                    self.haptics.impactOccurred()
+                    self.haptics.prepare()
+                }
             },
             canSpeak: fullAccess
         )
