@@ -404,7 +404,9 @@ struct KeyboardStatusCard: View {
                 .font(TileFont.text(14))
                 .foregroundStyle(palette.ink2)
                 .fixedSize(horizontal: false, vertical: true)
-            Button { model.openSettings() } label: {
+            Button {
+                model.openSettings()
+            } label: {
                 Text("Open Settings")
                     .font(TileFont.text(15.5, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -430,7 +432,9 @@ struct KeyboardStatusCard: View {
             .padding(.horizontal, 14)
             .frame(minHeight: 48)
             Rectangle().fill(palette.separator).frame(height: 1)
-            Button { model.openSettings() } label: {
+            Button {
+                model.openSettings()
+            } label: {
                 HStack(alignment: .center, spacing: 10) {
                     Image(systemName: "speaker.wave.2.fill")
                         .font(.callout)
