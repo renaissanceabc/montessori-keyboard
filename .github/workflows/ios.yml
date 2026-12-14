@@ -22,13 +22,15 @@ permissions:
   contents: read
 
 env:
-  XCODE_VERSION: "26.6"
+  XCODE_VERSION: "27.2"
 
 jobs:
   ios-build:
     name: iOS Build And Test
     if: github.event.pull_request.draft != true
-    runs-on: macos-26
+    # Xcode 27 (the iOS 27 SDK, which App Store uploads need from April 2027) is only on this
+    # image, macOS 27 arm64. The macos-26 image stays on Xcode 26.
+    runs-on: xcode-27
     timeout-minutes: 30
     defaults:
       run:

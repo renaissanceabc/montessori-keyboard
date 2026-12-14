@@ -34,7 +34,7 @@ The keyboard collects nothing and sends nothing. There are no accounts, ads or a
 
 ## Getting started
 
-You need [mise](https://mise.jdx.dev), and Xcode 26 on a Mac for the app.
+You need [mise](https://mise.jdx.dev), and Xcode 27 on a Mac for the app.
 
 ```sh
 mise install            # bun, tuist, swiftlint and ruby, pinned in mise.toml

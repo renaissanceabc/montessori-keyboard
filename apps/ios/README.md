@@ -1,6 +1,6 @@
 # Montessori Keyboard for iOS
 
-You need Xcode 26 and the tools from `mise install` at the repo root. Run `bun run ios:generate` from the repo root, then open `MontessoriKeyboard.xcworkspace`. Never commit the generated `.xcodeproj` or `.xcworkspace`.
+You need Xcode 27 and the tools from `mise install` at the repo root. Run `bun run ios:generate` from the repo root, then open `MontessoriKeyboard.xcworkspace`. Never commit the generated `.xcodeproj` or `.xcworkspace`.
 
 | Target             | Product                                                               |
 | ------------------ | --------------------------------------------------------------------- |
