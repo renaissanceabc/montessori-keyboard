@@ -48,9 +48,26 @@ public enum ReturnLook: Sendable, Equatable {
 public struct FieldTraits: Sendable, Equatable {
     public var kind: FieldKind
     public var returnLook: ReturnLook
+    /// Curly quotes and apostrophes, as Apple's keyboard types unless the field turns them off. Never in number,
+    /// email or web fields, where a curly mark would break what's typed.
+    public var smartQuotes: Bool
 
-    public init(kind: FieldKind = .text, returnLook: ReturnLook = .newline) {
+    public init(kind: FieldKind = .text, returnLook: ReturnLook = .newline, smartQuotes: Bool = true) {
         self.kind = kind
         self.returnLook = returnLook
+        self.smartQuotes = smartQuotes && kind == .text
+    }
+}
+
+/// Apple's smart quotes: a straight ' or " becomes curly, opening after a space, the start of the text or an opening
+/// bracket, and closing anywhere else. So don't, it's and the kids' all get ’, and 'hi' gets ‘hi’.
+public enum SmartQuotes {
+    public static func curl(_ mark: String, after before: String) -> String {
+        let opens = before.last.map { $0.isWhitespace || "([{“‘".contains($0) } ?? true
+        switch mark {
+        case "'": return opens ? "\u{2018}" : "\u{2019}"
+        case "\"": return opens ? "\u{201C}" : "\u{201D}"
+        default: return mark
+        }
     }
 }

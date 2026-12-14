@@ -542,3 +542,83 @@ final class GlobeControl: UIControl {
         return true
     }
 }
+
+/// The space bar. A tap types a space on lift. Held still for a moment (`holdDelay`), it lights up and turns into a
+/// trackpad, as on Apple's keyboard: sliding moves the cursor a character for every `step` points, and lifting types
+/// nothing. The system cancelling the touch ends it the same way.
+struct SpaceKey: View {
+    var onTap: () -> Void
+    /// Nil where the cursor can't move (the app's preview and Pad): then holding is just a slow tap.
+    var onHold: (() -> Void)?
+    var onMove: (Int) -> Void
+    var onEnd: () -> Void
+    var tracking: Bool
+
+    static let holdDelay: Duration = .milliseconds(400)
+    /// About a letter's width at Apple's pace, so a short slide moves a letter or two.
+    static let step: CGFloat = 9
+
+    @GestureState private var pressed = false
+    @State private var press = KeyPress()
+    @State private var timer: Task<Void, Never>?
+    /// Where the finger was when the cursor last moved.
+    @State private var anchor: CGFloat = 0
+
+    var body: some View {
+        TileFace(pressed: pressed && !tracking, function: true, lit: tracking) { Color.clear }
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .updating($pressed) { _, pressed, _ in pressed = true }
+                    .onChanged { value in
+                        if !press.active {
+                            begin(at: value.location.x)
+                        } else if press.held {
+                            let steps = Int((value.location.x - anchor) / Self.step)
+                            if steps != 0 {
+                                onMove(steps)
+                                anchor += CGFloat(steps) * Self.step
+                            }
+                        }
+                    }
+                    .onEnded { _ in end() }
+            )
+            .onChange(of: pressed) { _, isPressed in
+                if !isPressed, press.active { cancel() }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Space")
+            .accessibilityAddTraits(.isKeyboardKey)
+            .accessibilityAction { onTap() }
+    }
+
+    private func begin(at x: CGFloat) {
+        guard press.begin() else { return }
+        anchor = x
+        guard let onHold else { return }
+        timer = Task {
+            try? await Task.sleep(for: Self.holdDelay)
+            guard !Task.isCancelled, press.active else { return }
+            press.hold()
+            onHold()
+        }
+    }
+
+    private func end() {
+        timer?.cancel()
+        timer = nil
+        switch press.end(repeats: false) {
+        case .tap: onTap()
+        case .lift: onEnd()
+        case .none: break
+        }
+    }
+
+    private func cancel() {
+        timer?.cancel()
+        timer = nil
+        let held = press.held
+        press.cancel()
+        if held { onEnd() }
+    }
+}

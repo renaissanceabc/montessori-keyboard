@@ -48,6 +48,14 @@ final class KeyboardViewController: UIInputViewController {
         height.isActive = true
         heightConstraint = height
 
+        // iOS 26 and 27 can grow the panel 17pt above a third-party keyboard when the host app comes back from the
+        // background, leaving blank panel over the strip. Asking for our height again makes it lay the panel out anew.
+        NotificationCenter.default.addObserver(
+            forName: .NSExtensionHostDidBecomeActive, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.reassertHeight() }
+        }
+
         // Redraw in walnut or maple as soon as the host switches between dark and light.
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: KeyboardViewController, _) in
             guard let model = controller.model else { return }
@@ -68,6 +76,27 @@ final class KeyboardViewController: UIInputViewController {
         model.refresh()
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        reassertHeight()
+    }
+
+    /// Changes the height constraint and puts it back, so iOS lays out the panel around the keyboard again.
+    private func reassertHeight() {
+        guard let heightConstraint, let model else { return }
+        let height = keyboardHeight(for: model.settings)
+        heightConstraint.constant = height + 1
+        view.layoutIfNeeded()
+        heightConstraint.constant = height
+        view.setNeedsLayout()
+    }
+
+    override func selectionDidChange(_ textInput: (any UITextInput)?) {
+        super.selectionDidChange(textInput)
+        // The cursor moved (the space bar trackpad, or a tap in the text): the word before it may be another.
+        model?.refresh()
+    }
+
     override func textDidChange(_ textInput: (any UITextInput)?) {
         super.textDidChange(textInput)
         // The field can change under a keyboard that stays up (tapping from one field to the next).
@@ -75,9 +104,12 @@ final class KeyboardViewController: UIInputViewController {
         model?.refresh()
     }
 
-    /// The field's kind and return key, which pick the layer it opens on, the marks beside space and return's icon.
+    /// The field's kind, return key and smart quotes: they pick the layer it opens on, the marks beside space,
+    /// return's icon and whether ' curls.
     private var field: FieldTraits {
-        FieldTraits(keyboardType: textDocumentProxy.keyboardType, returnKeyType: textDocumentProxy.returnKeyType)
+        FieldTraits(
+            keyboardType: textDocumentProxy.keyboardType, returnKeyType: textDocumentProxy.returnKeyType,
+            smartQuotesType: textDocumentProxy.smartQuotesType)
     }
 
     override func viewWillLayoutSubviews() {
@@ -90,9 +122,14 @@ final class KeyboardViewController: UIInputViewController {
         host.rootView = AnyView(root(model))
     }
 
-    /// The screen the keyboard is on: its window, which follows the iPhone Duo folding and unfolding and the phone
-    /// turning. Before the view is in a window, the main screen stands in.
-    private var screenSize: CGSize { (view.window?.bounds ?? UIScreen.main.bounds).size }
+    /// The screen the keyboard is on, which follows the iPhone Duo folding and unfolding and the phone turning: its
+    /// window's screen. Not the window itself: on recent iOS a keyboard's window can be only as tall as the keyboard,
+    /// which read as a short screen and gave every iPhone the compact tiles. Before the view is in a window, the main
+    /// screen stands in.
+    private var screenSize: CGSize {
+        if let screen = view.window?.windowScene?.screen { return screen.bounds.size }
+        return UIScreen.main.bounds.size
+    }
 
     /// The open iPhone Duo splits the keys for thumbs.
     private var split: Bool { KeyboardView.split(screen: screenSize) }
@@ -122,7 +159,9 @@ final class KeyboardViewController: UIInputViewController {
             model: model, showsGlobe: needsInputModeSwitchKey, systemBackdrop: true, compact: compact,
             numberRow: numberRow, split: split, stripInsets: stripInsets
         )
-        .ignoresSafeArea(.container, edges: underSideInsets ? .horizontal : [])
+        // Never vertically: a top inset iOS hands the keyboard (seen after the host app comes back from the
+        // background) would push the tray down and leave blank panel above it.
+        .ignoresSafeArea(.container, edges: underSideInsets ? .all : .vertical)
         .environment(\.palette, Palette.for(appearanceScheme))
         .environment(\.colorScheme, appearanceScheme)
     }
@@ -156,6 +195,7 @@ final class KeyboardViewController: UIInputViewController {
                 control.addTarget(self, action: #selector(self.handleInputModeList(from:with:)), for: .allTouchEvents)
             },
             dismiss: pad ? { [weak self] in self?.dismissKeyboard() } : nil,
+            moveCursor: { proxy.adjustTextPosition(byCharacterOffset: $0) },
             click: { [weak self] in
                 guard let self, self.model?.settings.keyClicks ?? true else { return }
                 UIDevice.current.playInputClick()

@@ -12,7 +12,7 @@ struct AppleKeyboardTests {
         var text = ""
     }
 
-    static func model(capitals: Bool = true) -> (KeyboardModel, Page) {
+    static func model(capitals: Bool = true, cursor: ((Int) -> Void)? = nil) -> (KeyboardModel, Page) {
         let page = Page()
         var settings = KeyboardSettings()
         settings.capitalsWithShift = capitals
@@ -21,6 +21,7 @@ struct AppleKeyboardTests {
             insert: { page.text += $0 },
             deleteBackward: { if !page.text.isEmpty { page.text.removeLast() } },
             textBeforeCursor: { page.text },
+            moveCursor: cursor,
             canSpeak: false
         )
         return (KeyboardModel(settings: settings, host: host), page)
@@ -124,5 +125,67 @@ struct AppleKeyboardTests {
         #expect(FieldTraits(keyboardType: .default, returnKeyType: .done).returnLook == .done)
         #expect(FieldTraits(keyboardType: .default, returnKeyType: .next).returnLook == .done)
         #expect(FieldTraits(keyboardType: .default, returnKeyType: .default).returnLook == .newline)
+    }
+
+    // MARK: Smart quotes (ENG-3426)
+
+    @Test func `apostrophes and quotes curl like Apple's`() {
+        #expect(SmartQuotes.curl("'", after: "don") == "\u{2019}")
+        #expect(SmartQuotes.curl("'", after: "") == "\u{2018}")
+        #expect(SmartQuotes.curl("'", after: "say ") == "\u{2018}")
+        #expect(SmartQuotes.curl("'", after: "(") == "\u{2018}")
+        #expect(SmartQuotes.curl("\"", after: "") == "\u{201C}")
+        #expect(SmartQuotes.curl("\"", after: "hi") == "\u{201D}")
+        #expect(SmartQuotes.curl(".", after: "hi") == ".")
+    }
+
+    @Test func `the apostrophe key types a curly one unless the field says no`() {
+        let (model, page) = Self.model()
+        page.text = "don"
+        model.tap(symbol: "'")
+        #expect(page.text == "don\u{2019}")
+        model.fit(to: FieldTraits(kind: .text, smartQuotes: false))
+        model.tap(symbol: "'")
+        #expect(page.text == "don\u{2019}'")
+        model.fit(to: FieldTraits(kind: .email))
+        model.tap(symbol: "'")
+        #expect(page.text.hasSuffix("''"))
+    }
+
+    @Test func `smart quotes read from UIKit, and never in email, web or number fields`() {
+        #expect(FieldTraits(keyboardType: .default, returnKeyType: nil, smartQuotesType: .no).smartQuotes == false)
+        #expect(FieldTraits(keyboardType: .default, returnKeyType: nil, smartQuotesType: .default).smartQuotes)
+        #expect(FieldTraits(keyboardType: .default, returnKeyType: nil).smartQuotes)
+        #expect(!FieldTraits(kind: .email).smartQuotes && !FieldTraits(kind: .web).smartQuotes)
+        #expect(!FieldTraits(kind: .number).smartQuotes)
+    }
+
+    // MARK: Space as a trackpad (ENG-3426)
+
+    @Test func `holding space moves the cursor and types nothing`() {
+        var moves: [Int] = []
+        let (model, page) = Self.model(cursor: { moves.append($0) })
+        page.text = "cat"
+        model.beginTrackpad()
+        #expect(model.trackpad)
+        model.moveCursor(by: -2)
+        model.moveCursor(by: 0)
+        model.moveCursor(by: 1)
+        model.endTrackpad()
+        #expect(moves == [-2, 1] && !model.trackpad && page.text == "cat")
+    }
+
+    @Test func `without a cursor to move, holding space stays a space`() {
+        let (model, _) = Self.model()
+        model.beginTrackpad()
+        #expect(!model.trackpad)
+        model.moveCursor(by: 3)
+    }
+
+    @Test func `the trackpad closes the popup`() {
+        let (model, _) = Self.model(cursor: { _ in })
+        model.hold(letter: "s")
+        model.beginTrackpad()
+        #expect(model.trayLetter == nil)
     }
 }

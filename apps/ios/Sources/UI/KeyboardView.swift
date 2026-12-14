@@ -25,16 +25,22 @@ public struct KeyboardView: View {
     /// edge ends above the keyboard, so the tray runs under it, edge to edge, but the strip stays beside it.
     public var stripInsets: EdgeInsets
 
-    /// 46pt on iPhone. On iPad the tiles are about twice as wide, so they get taller too, 60pt, closer to Apple's
-    /// iPad keys, and everything drawn on them grows by `scale`.
-    public static var tileHeight: CGFloat { UIDevice.current.userInterfaceIdiom == .pad ? 60 : 46 }
+    /// On iPhone the keys are Apple's size, 43pt, and the whole keyboard is Apple's height (252pt with the strip, as
+    /// Apple's with its suggestion bar), so switching between them never makes the screen jump. On iPad the tiles are
+    /// about twice as wide, so they get taller too, 60pt, closer to Apple's iPad keys, and everything drawn on them
+    /// grows by `scale`.
+    public static var tileHeight: CGFloat { isPad ? 60 : 43 }
+    static var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
     /// How much larger the letters, numerals and marks are than on iPhone.
-    static var scale: CGFloat { tileHeight / 46 }
-    public static let rowSpacing: CGFloat = 11
-    /// Space above the first row and below the last, as the canvas draws them.
-    public static let topInset: CGFloat = 8
-    public static let bottomInset: CGFloat = 4
-    public static let stripHeight: CGFloat = 44
+    static var scale: CGFloat { isPad ? 60 / 46 : 1 }
+    /// Apple's iPhone rows are 54pt apart; ours are a little closer (52pt), so the strip, which is as tall as
+    /// Apple's suggestion bar, and the tray's lip fit in Apple's height.
+    public static var rowSpacing: CGFloat { isPad ? 11 : 9 }
+    /// Space above the first row and below the last, inside the tray.
+    public static var topInset: CGFloat { isPad ? 8 : 5 }
+    public static var bottomInset: CGFloat { isPad ? 4 : 2 }
+    /// Apple's suggestion bar is about this tall: the first key starts 52pt below the panel's top, as Apple's does.
+    public static var stripHeight: CGFloat { isPad ? 44 : 42 }
     /// The wooden tray sits inside the system panel: this much panel shows at its sides and below it, and its corners
     /// are rounded like the panel's, so it reads as a tray set on the panel rather than a square cut into it.
     public static let trayMargin: CGFloat = 4
@@ -274,10 +280,14 @@ public struct KeyboardView: View {
                 KeyIcon.dismiss.image
             }
         case .space:
-            // Blank, like the canvas's space bar.
-            FunctionKey(accessibilityLabel: "Space", onTap: { model.tapSpace() }) {
-                Color.clear
-            }
+            // Blank, like the canvas's space bar. Held, it moves the cursor.
+            SpaceKey(
+                onTap: { model.tapSpace() },
+                onHold: model.host.moveCursor == nil ? nil : { model.beginTrackpad() },
+                onMove: { model.moveCursor(by: $0) },
+                onEnd: { model.endTrackpad() },
+                tracking: model.trackpad
+            )
         case .returnKey:
             FunctionKey(accessibilityLabel: model.field.returnLook.accessibilityLabel, onTap: { model.tapReturn() }) {
                 KeyIcon(model.field.returnLook).image

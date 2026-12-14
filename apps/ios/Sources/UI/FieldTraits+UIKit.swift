@@ -4,7 +4,9 @@ import UIKit
 extension FieldTraits {
     /// Reads a field's traits as the text document proxy reports them. A trait the field doesn't set reads as plain
     /// text with a new line on return.
-    public init(keyboardType: UIKeyboardType?, returnKeyType: UIReturnKeyType?) {
+    public init(
+        keyboardType: UIKeyboardType?, returnKeyType: UIReturnKeyType?, smartQuotesType: UITextSmartQuotesType? = nil
+    ) {
         let kind: FieldKind =
             switch keyboardType ?? .default {
             case .numberPad, .decimalPad, .phonePad, .asciiCapableNumberPad: .number
@@ -20,6 +22,6 @@ extension FieldTraits {
             case .done, .next, .continue, .emergencyCall: .done
             default: .newline
             }
-        self.init(kind: kind, returnLook: look)
+        self.init(kind: kind, returnLook: look, smartQuotes: smartQuotesType != .no)
     }
 }
