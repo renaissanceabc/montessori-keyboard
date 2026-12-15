@@ -382,6 +382,8 @@ struct MiniNumbers: View {
 struct KeyboardStatusCard: View {
     @Environment(AppModel.self) private var model
     @Environment(\.palette) private var palette
+    @State private var checkText = ""
+    @FocusState private var checking: Bool
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -443,12 +445,17 @@ struct KeyboardStatusCard: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Sounds and clicks").font(TileFont.text(15.5)).foregroundStyle(palette.ink)
-                        Text("Need Allow Full Access, in Settings under Keyboards")
+                        Text(fullAccessLine)
                             .font(TileFont.text(13, relativeTo: .footnote))
-                            .foregroundStyle(palette.muted)
+                            .foregroundStyle(model.fullAccess == .off ? palette.consonant : palette.muted)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 8)
+                    if model.fullAccess == .on {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(palette.success)
+                            .accessibilityHidden(true)
+                    }
                     Chevron()
                 }
                 .padding(.horizontal, 14)
@@ -458,6 +465,37 @@ struct KeyboardStatusCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint("Opens Settings")
+            if model.fullAccess == .unknown { check }
         }
+        .onChange(of: model.fullAccess) { _, now in
+            if now != .unknown { checking = false }
+        }
+    }
+
+    private var fullAccessLine: String {
+        switch model.fullAccess {
+        case .on: "On. Allow Full Access is on."
+        case .off: "Off. Turn on Allow Full Access, in Settings under Keyboards."
+        case .unknown: "Need Allow Full Access, in Settings under Keyboards"
+        }
+    }
+
+    /// The app can't read Full Access, but the keyboard reports it the moment it shows, here too.
+    private var check: some View {
+        TextField(
+            "", text: $checkText,
+            prompt: Text("Tap here and type with Montessori Keyboard to check").foregroundStyle(palette.muted)
+        )
+        .font(TileFont.text(14))
+        .focused($checking)
+        .autocorrectionDisabled()
+        .textInputAutocapitalization(.never)
+        .padding(.horizontal, 12)
+        .frame(minHeight: 40)
+        .background(palette.paper, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(palette.line) }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 12)
+        .accessibilityLabel("Check Full Access")
     }
 }
