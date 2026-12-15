@@ -26,7 +26,7 @@ The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact ar
 | 3        | A picked Word mat letter belongs to the word before the cursor          | **Broken, fixed**                 |
 | 4        | A rhyme offered rhymes with the word typed                              | **Broken, fixed**                 |
 | 5        | The popup is open only while phonograms are on, over the current layout | **Broken, fixed**                 |
-| 6        | The app knows whether Full Access is on                                 | **Broken, fixed** (latest report wins) |
+| 6        | The app knows whether Full Access is on                                 | **Broken, fixed** (reported)      |
 | 7        | The site draws the same rows as the app                                 | Open, already with Karel          |
 | 8        | The site finds rhymes the way the app does                              | Open, low                         |
 | 9        | The strip is as tall as `KeyboardView.height` assumes                   | Was convention, now one constant  |
