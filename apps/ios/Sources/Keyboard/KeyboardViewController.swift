@@ -54,7 +54,10 @@ final class KeyboardViewController: UIInputViewController {
         NotificationCenter.default.addObserver(
             forName: .NSExtensionHostDidBecomeActive, object: nil, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.reassertHeight() }
+            MainActor.assumeIsolated {
+                self?.reassertHeight()
+                self?.stopDelayingTouches()
+            }
         }
 
         // Redraw in walnut or maple as soon as the host switches between dark and light.
@@ -82,6 +85,19 @@ final class KeyboardViewController: UIInputViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         reassertHeight()
+        stopDelayingTouches()
+    }
+
+    /// iOS hangs gesture recognizers for its own edge gestures (the home bar, Control Center) on the keyboard's window
+    /// and the views above us, and they hold a touch back until they've ruled themselves out. That made keys near the
+    /// bottom edge, space most of all, light up late and feel laggy. Apple's keyboard has no such wait, so neither
+    /// should ours: let every touch through at once. (They still see the touch and still work.)
+    private func stopDelayingTouches() {
+        var next: UIView? = view
+        while let current = next {
+            current.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
+            next = current.superview
+        }
     }
 
     /// Changes the height constraint and puts it back, so iOS lays out the panel around the keyboard again.
