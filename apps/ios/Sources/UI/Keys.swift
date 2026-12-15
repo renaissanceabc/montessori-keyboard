@@ -165,8 +165,8 @@ struct KeyButton<Label: View>: View {
 }
 
 /// A maple (or walnut) tile: a gradient face on a darker edge, as the canvas's Tiles board draws it. Pressing sinks
-/// the face onto its edge without changing its color; only a lit key (shift when on) gets the pale face, and it stays
-/// raised.
+/// the face onto its edge; a letter keeps its color, and a function key flashes pale. A lit key (shift when on) gets
+/// the pale face and stays raised.
 struct TileFace<Content: View>: View {
     var pressed: Bool
     var function = false
@@ -185,6 +185,15 @@ struct TileFace<Content: View>: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
                 shape.fill(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom))
+                    .overlay {
+                        // A function key flashes pale the moment it's touched and fades back after, like Apple's
+                        // space bar, so even a quick tap shows.
+                        if function && !lit {
+                            shape.fill(palette.tilePressed)
+                                .opacity(pressed ? 1 : 0)
+                                .animation(pressed ? nil : .easeOut(duration: 0.25), value: pressed)
+                        }
+                    }
                     .overlay {
                         // The 1pt highlight along the top of a letter tile.
                         if !function && !lit {
@@ -228,9 +237,7 @@ struct LetterKey: View {
                 letter(size: fontSize)
             }
             .overlay(alignment: .bottom) {
-                if pressed && lifts {
-                    LiftedTile { letter(size: fontSize * 1.42) }
-                }
+                LiftOverlay(pressed: pressed && lifts) { letter(size: fontSize * 1.42) }
             }
         }
     }
@@ -245,6 +252,37 @@ struct LetterKey: View {
                 .padding(.bottom, 3)
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
+        }
+    }
+}
+
+/// Shows the lifted copy while the key is down and for a moment after, then fades it, so even a quick tap shows
+/// which letter it typed. Appears at once, with no animation in.
+struct LiftOverlay<Content: View>: View {
+    static var linger: Duration { .milliseconds(70) }
+
+    var pressed: Bool
+    @ViewBuilder var content: Content
+    @State private var shown = false
+    @State private var hide: Task<Void, Never>?
+
+    var body: some View {
+        ZStack {
+            if shown { LiftedTile { content }.transition(.opacity) }
+        }
+        .onChange(of: pressed, initial: true) { _, down in
+            hide?.cancel()
+            if down {
+                var instant = Transaction()
+                instant.disablesAnimations = true
+                withTransaction(instant) { shown = true }
+            } else if shown {
+                hide = Task {
+                    try? await Task.sleep(for: Self.linger)
+                    guard !Task.isCancelled else { return }
+                    withAnimation(.easeOut(duration: 0.08)) { shown = false }
+                }
+            }
         }
     }
 }
