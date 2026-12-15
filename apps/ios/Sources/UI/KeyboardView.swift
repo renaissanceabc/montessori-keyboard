@@ -354,7 +354,7 @@ public struct KeyboardView: View {
                 markLabel(symbol, size: markSize)
             }
             .overlay(alignment: .bottom) {
-                if pressed { LiftedTile { markLabel(symbol, size: markSize * 1.42) } }
+                LiftOverlay(pressed: pressed) { markLabel(symbol, size: markSize * 1.42) }
             }
         }
     }

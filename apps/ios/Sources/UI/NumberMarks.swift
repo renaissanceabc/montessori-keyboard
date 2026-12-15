@@ -65,7 +65,7 @@ struct DigitKey: View {
                 face(size: fontSize)
             }
             .overlay(alignment: .bottom) {
-                if pressed { LiftedTile { face(size: fontSize * 1.42) } }
+                LiftOverlay(pressed: pressed) { face(size: fontSize * 1.42) }
             }
         }
     }

@@ -165,8 +165,7 @@ struct KeyButton<Label: View>: View {
 }
 
 /// A maple (or walnut) tile: a gradient face on a darker edge, as the canvas's Tiles board draws it. Pressing sinks
-/// the face onto its edge without changing its color; only a lit key (shift when on) gets the pale face, and it stays
-/// raised.
+/// the face onto its edge and flashes it pale. A lit key (shift when on) gets the pale face and stays raised.
 struct TileFace<Content: View>: View {
     var pressed: Bool
     var function = false
@@ -185,6 +184,15 @@ struct TileFace<Content: View>: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
                 shape.fill(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom))
+                    .overlay {
+                        // A key flashes pale the moment it's touched and fades back after, like Apple's keys, so
+                        // even a quick tap shows.
+                        if !lit {
+                            shape.fill(palette.tilePressed)
+                                .opacity(pressed ? 1 : 0)
+                                .animation(pressed ? nil : .easeOut(duration: 0.25), value: pressed)
+                        }
+                    }
                     .overlay {
                         // The 1pt highlight along the top of a letter tile.
                         if !function && !lit {
@@ -228,9 +236,7 @@ struct LetterKey: View {
                 letter(size: fontSize)
             }
             .overlay(alignment: .bottom) {
-                if pressed && lifts {
-                    LiftedTile { letter(size: fontSize * 1.42) }
-                }
+                LiftOverlay(pressed: pressed && lifts) { letter(size: fontSize * 1.42) }
             }
         }
     }
@@ -249,7 +255,40 @@ struct LetterKey: View {
     }
 }
 
-/// The lifted copy of a pressed tile: about 1.4 times its size, its bottom a quarter of the way down the key.
+/// Shows the lifted copy while the key is down and for a moment after, then fades it, so even a quick tap shows
+/// which letter it typed. Appears at once, with no animation in.
+struct LiftOverlay<Content: View>: View {
+    static var linger: Duration { .milliseconds(70) }
+
+    var pressed: Bool
+    @ViewBuilder var content: Content
+    @State private var shown = false
+    @State private var hide: Task<Void, Never>?
+
+    var body: some View {
+        ZStack {
+            if shown { LiftedTile { content }.transition(.opacity) }
+        }
+        .onChange(of: pressed, initial: true) { _, down in
+            hide?.cancel()
+            if down {
+                var instant = Transaction()
+                instant.disablesAnimations = true
+                withTransaction(instant) { shown = true }
+            } else if shown {
+                hide = Task {
+                    try? await Task.sleep(for: Self.linger)
+                    guard !Task.isCancelled else { return }
+                    withAnimation(.easeOut(duration: 0.08)) { shown = false }
+                }
+            }
+        }
+    }
+}
+
+/// The lifted copy of a pressed tile, as Apple's keyboard pops a key out: its own tile just above the key, which shows
+/// lit beneath it. As tall as the key and 1.45 times as wide, so it reaches no higher than the old overlapping copy
+/// (a keyboard can't draw above its frame, and over the top row it covers the strip).
 struct LiftedTile<Content: View>: View {
     @ViewBuilder var content: Content
     @Environment(\.palette) private var palette
@@ -257,7 +296,8 @@ struct LiftedTile<Content: View>: View {
     var body: some View {
         GeometryReader { proxy in
             let key = proxy.size
-            let size = CGSize(width: key.width * 1.38, height: key.height * 1.35)
+            let size = CGSize(width: key.width * 1.45, height: key.height)
+            let gap = key.height * 0.1
             let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
             content
                 .frame(width: size.width, height: size.height)
@@ -268,10 +308,10 @@ struct LiftedTile<Content: View>: View {
                 }
                 .background {
                     shape.fill(palette.tileEdge)
-                        .offset(y: 4)
-                        .shadow(color: palette.liftShadow, radius: 9, y: 10)
+                        .offset(y: 2)
+                        .shadow(color: palette.liftShadow, radius: 6, y: 4)
                 }
-                .position(x: key.width / 2, y: key.height * 0.26 - size.height / 2)
+                .position(x: key.width / 2, y: -gap - size.height / 2)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
