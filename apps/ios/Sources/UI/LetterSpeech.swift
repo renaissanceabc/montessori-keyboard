@@ -8,13 +8,18 @@ import MontessoriCore
 /// voice can take tens of milliseconds (much more for the first word), and on the main thread that was time the next
 /// key waited before it could even light up.
 final class LetterSpeech: @unchecked Sendable {
+    /// One synthesizer for the whole process, however many keyboards (the app's preview and Pad, every test) exist.
+    static let shared = LetterSpeech()
+
     /// Everything below is touched only on this queue.
     private let queue = DispatchQueue(label: "com.renaissance.montessorikeyboard.speech", qos: .userInitiated)
     private var synthesizer: AVSpeechSynthesizer?
     private var voice: AVSpeechSynthesisVoice?
 
-    init() {
-        // Load the synthesizer and voice now, off the main thread, so the first letter isn't the slow one.
+    private init() {}
+
+    /// Loads the synthesizer and voice ahead of time, off the main thread, so the first letter isn't the slow one.
+    func warmUp() {
         queue.async { [self] in _ = ready() }
     }
 

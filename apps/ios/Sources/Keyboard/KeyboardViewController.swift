@@ -79,6 +79,7 @@ final class KeyboardViewController: UIInputViewController {
         model.fit(to: field)
         heightConstraint?.constant = keyboardHeight(for: settings)
         if hasFullAccess { haptics.prepare() }
+        model.warmUpSpeech()
         // Tells the app whether Full Access is on: it can't find out itself.
         fullAccessReport.keyboardShowed(hasFullAccess: hasFullAccess)
         model.refresh()
