@@ -110,6 +110,8 @@ public final class KeyboardModel {
     public private(set) var pieces: [String] = []
     /// The team just typed, so the next refresh makes it one tile.
     @ObservationIgnored private var typedTeam: WordPieces.Typed?
+    /// The text before the cursor at the last refresh.
+    @ObservationIgnored private var refreshedText: String?
 
     @ObservationIgnored private let speech = LetterSpeech()
 
@@ -159,7 +161,11 @@ public final class KeyboardModel {
 
     /// Re-reads the text before the cursor. Call when the host's text changes from outside the keyboard.
     public func refresh() {
-        trailing = TrailingWord(before: host.textBeforeCursor())
+        let text = host.textBeforeCursor()
+        // Each key refreshes, and so does the host's text change it causes: the second finds nothing new.
+        guard text != refreshedText || typedTeam != nil else { return }
+        refreshedText = text
+        trailing = TrailingWord(before: text)
         pieces = WordPieces.split(trailing?.word ?? "", keeping: pieces, typed: typedTeam)
         typedTeam = nil
         if selectedLetter != nil, trailing?.word != selectedWord { letGoOfLetter() }

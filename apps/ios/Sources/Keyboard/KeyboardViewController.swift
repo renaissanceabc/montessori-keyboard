@@ -62,8 +62,7 @@ final class KeyboardViewController: UIInputViewController {
 
         // Redraw in walnut or maple as soon as the host switches between dark and light.
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: KeyboardViewController, _) in
-            guard let model = controller.model else { return }
-            controller.host?.rootView = AnyView(controller.root(model))
+            controller.redrawIfNeeded()
         }
     }
 
@@ -74,6 +73,9 @@ final class KeyboardViewController: UIInputViewController {
         let settings = store.load()
         if settings != model.settings { model.settings = settings }
         model.host = makeHost()
+        // Keys read the host as they're built, so build once for this showing.
+        builtFrame = nil
+        redrawIfNeeded()
         model.fit(to: field)
         heightConstraint?.constant = keyboardHeight(for: settings)
         if hasFullAccess { haptics.prepare() }
@@ -135,9 +137,39 @@ final class KeyboardViewController: UIInputViewController {
         super.viewWillLayoutSubviews()
         // The globe key comes and goes with the device (Face ID iPhones put it below the keyboard).
         // So do the compact tiles, when the phone turns on its side and back, and the split, when the Duo unfolds.
-        guard let model, let host else { return }
+        guard let model else { return }
         let height = keyboardHeight(for: model.settings)
         if heightConstraint?.constant != height { heightConstraint?.constant = height }
+        redrawIfNeeded()
+    }
+
+    /// What the keyboard view is built with, besides the model: what the screen and the host decide.
+    private struct Frame: Equatable {
+        var globe: Bool
+        var compact: CGFloat
+        var numberRow: Bool
+        var split: Bool
+        var stripInsets: EdgeInsets
+        var scheme: ColorScheme
+    }
+
+    private var frame: Frame {
+        Frame(
+            globe: needsInputModeSwitchKey, compact: compact, numberRow: numberRow, split: split,
+            stripInsets: stripInsets, scheme: appearanceScheme)
+    }
+
+    /// The frame the view was last built with.
+    private var builtFrame: Frame?
+
+    /// Builds the keyboard view anew only when its frame changed. Layout runs often (every appearance, every height
+    /// check, rotation), and replacing the root view each time made SwiftUI re-evaluate every key, so the keyboard
+    /// rebuilt itself for nothing. The model's own changes reach the view through observation.
+    private func redrawIfNeeded() {
+        guard let model, let host else { return }
+        let now = frame
+        guard now != builtFrame else { return }
+        builtFrame = now
         host.rootView = AnyView(root(model))
     }
 
