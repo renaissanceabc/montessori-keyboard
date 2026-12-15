@@ -19,20 +19,20 @@ The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact ar
 
 ## Summary
 
-| #        | Invariant                                                               | Status                            |
-| :------- | :---------------------------------------------------------------------- | :-------------------------------- |
-| 1        | A press that ends types something                                       | **Broken, fixed**                 |
-| 2        | The held letter's chip is the one under the finger                      | **Broken, fixed**                 |
-| 3        | A picked Word mat letter belongs to the word before the cursor          | **Broken, fixed**                 |
-| 4        | A rhyme offered rhymes with the word typed                              | **Broken, fixed**                 |
-| 5        | The popup is open only while phonograms are on, over the current layout | **Broken, fixed**                 |
-| 6        | The app knows whether Full Access is on                                 | **Broken, fixed** (reported)      |
-| 7        | The site draws the same rows as the app                                 | Open, already with Karel          |
-| 8        | The site finds rhymes the way the app does                              | Open, low                         |
-| 9        | The strip is as tall as `KeyboardView.height` assumes                   | Was convention, now one constant  |
-| 10       | A delete tap isn't cancelled by its own release                         | Held by SwiftUI's event order     |
-| 11       | The keyboard can read the settings without Full Access                  | Held by iOS, check on device      |
-| 12 to 26 | Layout, tables, numbers, settings, model state                          | Proved or checked exhaustively    |
+| #        | Invariant                                                               | Status                           |
+| :------- | :---------------------------------------------------------------------- | :------------------------------- |
+| 1        | A press that ends types something                                       | **Broken, fixed**                |
+| 2        | The held letter's chip is the one under the finger                      | **Broken, fixed**                |
+| 3        | A picked Word mat letter belongs to the word before the cursor          | **Broken, fixed**                |
+| 4        | A rhyme offered rhymes with the word typed                              | **Broken, fixed**                |
+| 5        | The popup is open only while phonograms are on, over the current layout | **Broken, fixed**                |
+| 6        | The app knows whether Full Access is on                                 | **Broken, fixed** (reported)     |
+| 7        | The site draws the same rows as the app                                 | Open, already with Karel         |
+| 8        | The site finds rhymes the way the app does                              | Open, low                        |
+| 9        | The strip is as tall as `KeyboardView.height` assumes                   | Was convention, now one constant |
+| 10       | A delete tap isn't cancelled by its own release                         | Held by SwiftUI's event order    |
+| 11       | The keyboard can read the settings without Full Access                  | Held by iOS, check on device     |
+| 12 to 26 | Layout, tables, numbers, settings, model state                          | Proved or checked exhaustively   |
 
 ## The five that were broken
 
