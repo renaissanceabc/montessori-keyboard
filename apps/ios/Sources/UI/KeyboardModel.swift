@@ -113,7 +113,7 @@ public final class KeyboardModel {
     /// The text before the cursor at the last refresh.
     @ObservationIgnored private var refreshedText: String?
 
-    @ObservationIgnored private let speech = LetterSpeech()
+    @ObservationIgnored private let speech = LetterSpeech.shared
 
     public init(settings: KeyboardSettings, host: KeyboardHost) {
         self.settings = settings
@@ -386,5 +386,11 @@ public final class KeyboardModel {
     private func say(_ text: String, ipa: Bool = true) {
         guard settings.letterSounds, host.canSpeak else { return }
         speech.say(text, useIPA: ipa)
+    }
+
+    /// Gets the voice ready before the first letter, when sounds can play.
+    public func warmUpSpeech() {
+        guard settings.letterSounds, host.canSpeak else { return }
+        speech.warmUp()
     }
 }
