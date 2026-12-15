@@ -7,6 +7,7 @@ import UIKit
 /// settings the app saved in the App Group, and plays sounds only when it has Full Access.
 final class KeyboardViewController: UIInputViewController {
     private let store = SettingsStore()
+    private let fullAccessReport = FullAccessReport()
     private var model: KeyboardModel?
     private var host: UIHostingController<AnyView>?
     private var heightConstraint: NSLayoutConstraint?
@@ -73,6 +74,8 @@ final class KeyboardViewController: UIInputViewController {
         model.fit(to: field)
         heightConstraint?.constant = keyboardHeight(for: settings)
         if hasFullAccess { haptics.prepare() }
+        // Tells the app whether Full Access is on: it can't find out itself.
+        fullAccessReport.keyboardShowed(hasFullAccess: hasFullAccess)
         model.refresh()
     }
 

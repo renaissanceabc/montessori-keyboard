@@ -19,20 +19,20 @@ The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact ar
 
 ## Summary
 
-| #        | Invariant                                                               | Status                            |
-| :------- | :---------------------------------------------------------------------- | :-------------------------------- |
-| 1        | A press that ends types something                                       | **Broken, fixed**                 |
-| 2        | The held letter's chip is the one under the finger                      | **Broken, fixed**                 |
-| 3        | A picked Word mat letter belongs to the word before the cursor          | **Broken, fixed**                 |
-| 4        | A rhyme offered rhymes with the word typed                              | **Broken, fixed**                 |
-| 5        | The popup is open only while phonograms are on, over the current layout | **Broken, fixed**                 |
-| 6        | The app knows whether Full Access is on                                 | **Broken, fixed** (claim dropped) |
-| 7        | The site draws the same rows as the app                                 | Open, already with Karel          |
-| 8        | The site finds rhymes the way the app does                              | Open, low                         |
-| 9        | The strip is as tall as `KeyboardView.height` assumes                   | Was convention, now one constant  |
-| 10       | A delete tap isn't cancelled by its own release                         | Held by SwiftUI's event order     |
-| 11       | The keyboard can read the settings without Full Access                  | Held by iOS, check on device      |
-| 12 to 26 | Layout, tables, numbers, settings, model state                          | Proved or checked exhaustively    |
+| #        | Invariant                                                               | Status                           |
+| :------- | :---------------------------------------------------------------------- | :------------------------------- |
+| 1        | A press that ends types something                                       | **Broken, fixed**                |
+| 2        | The held letter's chip is the one under the finger                      | **Broken, fixed**                |
+| 3        | A picked Word mat letter belongs to the word before the cursor          | **Broken, fixed**                |
+| 4        | A rhyme offered rhymes with the word typed                              | **Broken, fixed**                |
+| 5        | The popup is open only while phonograms are on, over the current layout | **Broken, fixed**                |
+| 6        | The app knows whether Full Access is on                                 | **Broken, fixed** (reported)     |
+| 7        | The site draws the same rows as the app                                 | Open, already with Karel         |
+| 8        | The site finds rhymes the way the app does                              | Open, low                        |
+| 9        | The strip is as tall as `KeyboardView.height` assumes                   | Was convention, now one constant |
+| 10       | A delete tap isn't cancelled by its own release                         | Held by SwiftUI's event order    |
+| 11       | The keyboard can read the settings without Full Access                  | Held by iOS, check on device     |
+| 12 to 26 | Layout, tables, numbers, settings, model state                          | Proved or checked exhaustively   |
 
 ## The five that were broken
 
@@ -76,7 +76,7 @@ The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact ar
 
 ## Open, for Karel
 
-6. **The app knows whether Full Access is on.** The keyboard wrote `fullAccessSeen = true` when it ran with Full Access and never wrote false, because without Full Access it can't write the shared container. Karel turned Full Access off on a device and the app kept saying "Full Access on", relaunch included. It can't be held: iOS tells only the keyboard. Settings now says only whether the keyboard is on, with a row saying sounds and clicks need Allow Full Access. The keyboard writes nothing.
+6. **The app knows whether Full Access is on.** The keyboard wrote `fullAccessSeen = true` when it ran with Full Access and never wrote false, because without Full Access it can't write the shared container. Karel turned Full Access off on a device and the app kept saying "Full Access on", relaunch included. It can't be held: iOS tells only the keyboard. Now the keyboard reports each time it shows: a time in the App Group with Full Access, a Darwin notification with or without. The app goes by the latest of: shown with, shown without, or a trip to Settings from the card (back to unknown). Turning it off in Settings without the app or the keyboard showing still leaves an old "on" until the keyboard next shows while the app runs; Karel then turned it on and wanted the card to notice on return (2026-12-15).
 7. **The site draws the same rows as the app.** The site's ABC rows are 10/9/7 and the app's are 9/9/8. This is already one of the design audit's open questions, so `parity.test.ts` leaves rows out until it's decided.
 8. **The site finds rhymes the way the app does.** `rhymesFor` in `apps/site/lib/keyboard.ts` gives none for "at" and has no consonant rule. Only the demos call it, with family words, so nothing visible differs today.
 9. **The keyboard is as tall as the extension's height constraint assumes.** `StripView` hard-coded 44 while `KeyboardView.height` used `stripHeight`; now it uses the constant. An empty strip (nothing to rhyme, or Word mat before typing) also took no room, so the keyboard came out 44pt short and the hosting view centered it, leaving blank panel above and below the tray (ENG-3297). The strip now keeps its height when empty, and KeyboardHeightTests checks the height for every strip mode, empty and filled.
