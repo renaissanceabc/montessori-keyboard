@@ -11,6 +11,10 @@ final class KeyboardViewController: UIInputViewController {
     private var model: KeyboardModel?
     private var host: UIHostingController<AnyView>?
     private var heightConstraint: NSLayoutConstraint?
+    /// The keys' own height, which never takes part in the panel's resizing (see `viewDidLoad`).
+    private var contentHeight: NSLayoutConstraint?
+    /// The height constraint waits for the first `viewWillAppear` (see `updateViewConstraints`).
+    private var hasAppeared = false
     /// A light tap under the finger with each key, like Apple's keyboard haptics. It plays only with Full Access and
     /// with Key clicks on.
     private let haptics = UIImpactFeedbackGenerator(style: .light)
@@ -35,18 +39,29 @@ final class KeyboardViewController: UIInputViewController {
         host.sizingOptions = []
         addChild(host)
         view.addSubview(host.view)
+        // The keys keep their own height, pinned to the bottom, instead of stretching to whatever frame iOS gives
+        // the view. Switching keyboards, iOS first hands a third-party keyboard a frame as tall as the screen and
+        // only then shrinks it to the height we ask for; keys stretched to those frames were laid out several times
+        // over and visibly jumped. Pinned, they sit where they'll end up while the panel settles around them.
+        let content = host.view.heightAnchor.constraint(equalToConstant: keyboardHeight(for: model.settings))
         NSLayoutConstraint.activate([
             host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            host.view.topAnchor.constraint(equalTo: view.topAnchor),
             host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            content,
         ])
+        // So the view, which sizes itself, fits the keys, without fighting a frame iOS sets.
+        let top = host.view.topAnchor.constraint(greaterThanOrEqualTo: view.topAnchor)
+        top.priority = .required - 2
+        top.isActive = true
+        contentHeight = content
         host.didMove(toParent: self)
         self.host = host
 
+        // Made now, switched on after the first viewWillAppear (`updateViewConstraints`): asked for in viewDidLoad,
+        // iOS sized the panel twice over as the keyboard came in.
         let height = view.heightAnchor.constraint(equalToConstant: keyboardHeight(for: model.settings))
         height.priority = .required - 1
-        height.isActive = true
         heightConstraint = height
 
         // iOS 26 and 27 can grow the panel 17pt above a third-party keyboard when the host app comes back from the
@@ -77,7 +92,9 @@ final class KeyboardViewController: UIInputViewController {
         builtFrame = nil
         redrawIfNeeded()
         model.fit(to: field)
-        heightConstraint?.constant = keyboardHeight(for: settings)
+        setHeight(keyboardHeight(for: settings))
+        hasAppeared = true
+        view.setNeedsUpdateConstraints()
         if hasFullAccess { haptics.prepare() }
         model.warmUpSpeech()
         // Tells the app whether Full Access is on: it can't find out itself.
@@ -85,10 +102,30 @@ final class KeyboardViewController: UIInputViewController {
         model.refresh()
     }
 
+    override func updateViewConstraints() {
+        super.updateViewConstraints()
+        guard hasAppeared, let heightConstraint, !heightConstraint.isActive else { return }
+        heightConstraint.isActive = true
+    }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        reassertHeight()
+        // Only when the panel came out wrong: asking again on every showing resized the panel once more just after
+        // the keyboard slid in, and the host app's text jumped with it.
+        if panelIsOff { reassertHeight() }
         stopDelayingTouches()
+    }
+
+    /// Whether iOS laid the view out at another height than ours, or with room above it (the iOS 26 and 27 gap).
+    private var panelIsOff: Bool {
+        guard let model else { return false }
+        return abs(view.bounds.height - keyboardHeight(for: model.settings)) > 0.5 || view.safeAreaInsets.top > 0.5
+    }
+
+    /// Sets the height we ask iOS for and the keys' own height together.
+    private func setHeight(_ height: CGFloat) {
+        if heightConstraint?.constant != height { heightConstraint?.constant = height }
+        if contentHeight?.constant != height { contentHeight?.constant = height }
     }
 
     /// iOS hangs gesture recognizers for its own edge gestures (the home bar, Control Center) on the keyboard's window
@@ -103,7 +140,8 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 
-    /// Changes the height constraint and puts it back, so iOS lays out the panel around the keyboard again.
+    /// Changes the height constraint and puts it back, so iOS lays out the panel around the keyboard again. The keys'
+    /// own height stays put, so they don't redraw a point taller and back.
     private func reassertHeight() {
         guard let heightConstraint, let model else { return }
         let height = keyboardHeight(for: model.settings)
@@ -139,8 +177,7 @@ final class KeyboardViewController: UIInputViewController {
         // The globe key comes and goes with the device (Face ID iPhones put it below the keyboard).
         // So do the compact tiles, when the phone turns on its side and back, and the split, when the Duo unfolds.
         guard let model else { return }
-        let height = keyboardHeight(for: model.settings)
-        if heightConstraint?.constant != height { heightConstraint?.constant = height }
+        setHeight(keyboardHeight(for: model.settings))
         redrawIfNeeded()
     }
 
