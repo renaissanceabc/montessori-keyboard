@@ -6,15 +6,7 @@
       "dependsOn": ["^build"],
       // What the deployed site is made of. Vercel skips a deploy unless one of these changed
       // (scripts/ignore-build.sh), so tests, notes and the ignore script stay out.
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "!.next/**",
-        "!out/**",
-        "!test/**",
-        "!vitest.config.ts",
-        "!scripts/**",
-        "!**/*.md"
-      ],
+      "inputs": ["$TURBO_DEFAULT$", "!.next/**", "!out/**", "!test/**", "!scripts/**", "!**/*.md"],
       "outputs": ["out/**", ".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
     "typecheck": {
