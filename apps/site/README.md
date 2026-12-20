@@ -5,8 +5,8 @@ Montessori Keyboard's website: a static Next.js site (`output: "export"`), so `n
 ```bash
 bun run --cwd apps/site dev        # http://localhost:3020
 bun run --cwd apps/site build      # static HTML in out/
-bun run --cwd apps/site typecheck  # next typegen, then tsc
-bun run --cwd apps/site test       # vitest: the sitemap and the keyboard's data
+bun run --cwd apps/site typecheck  # next typegen, then bun check
+bun run --cwd apps/site test       # bun test: the sitemap and the keyboard's data
 ```
 
 | Path                              | What it is                                                                                                                                                       |
@@ -33,7 +33,7 @@ The icons (`app/icon.png`, `app/apple-icon.png`, `app/favicon.ico`) come from `s
 Vercel builds only when the site changed. Before installing, it runs `scripts/ignore-build.sh` (`ignoreCommand` in `vercel.json`), which asks `turbo query affected` whether the site's `build` task is affected since the branch's last deployment (`VERCEL_GIT_PREVIOUS_SHA`, or the parent commit on a branch's first deploy). The root `turbo.json` turns on `affectedUsingTaskInputs`, so that is decided by `build`'s `inputs` in `turbo.json` here:
 
 - **Builds:** anything under `apps/site` except the exclusions below, a lockfile change to a package the site uses, and the root `turbo.json`.
-- **Skips:** `apps/ios`, `docs/`, `.github/`, root notes and scripts, and in `apps/site` the tests, `vitest.config.ts`, `scripts/` and Markdown.
+- **Skips:** `apps/ios`, `docs/`, `.github/`, root notes and scripts, and in `apps/site` the tests, `scripts/` and Markdown.
 
 `typecheck` runs after `build` (not before), so a test-only change never pulls `build` in; `next build` type-checks the site itself. If the check fails or the previous commit isn't in Vercel's shallow clone, it builds. A new file that ends up in the deployed site but isn't under `apps/site` needs adding to `build`'s `inputs` (as `$TURBO_ROOT$/path`). To deploy anyway, redeploy from the Vercel dashboard.
 

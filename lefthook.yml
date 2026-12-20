@@ -6,13 +6,13 @@ pre-commit:
   jobs:
     - name: lint
       glob: "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"
-      run: bunx oxlint --deny-warnings {staged_files}
+      run: bun lint --no-script --deny-warnings {staged_files}
     - name: format
       glob: "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts,json,jsonc,css,md,yml,yaml}"
       exclude:
         - "bun.lock"
         - "**/*.xcassets/**"
-      run: bunx oxfmt --no-error-on-unmatched-pattern {staged_files}
+      run: bun fmt --no-script --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
     # Repo rules for Swift that need no Swift toolchain, so they run in cloud sessions too.
     - name: swift-rules

@@ -30,7 +30,7 @@ docs: explain the word mat
 
 ## Checks
 
-The hooks run most of these for you. Before a commit, they lint and format the staged files: oxlint and oxfmt for the site, docs and config, swift-format and SwiftLint for Swift (on a Mac with Xcode and `mise install`). Before a push, they run lint, format, typecheck and tests.
+The hooks run most of these for you. Before a commit, they lint and format the staged files: `bun lint` and `bun fmt` for the site, docs and config, swift-format and SwiftLint for Swift (on a Mac with Xcode and `mise install`). Before a push, they run lint, format, typecheck and tests.
 
 |                    |                                                                 |
 | ------------------ | --------------------------------------------------------------- |
