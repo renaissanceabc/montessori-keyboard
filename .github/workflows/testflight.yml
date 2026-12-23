@@ -39,20 +39,20 @@ jobs:
       run:
         working-directory: apps/ios
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Select Xcode
         run: |
           sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app"
           xcodebuild -version
 
-      - uses: jdx/mise-action@v5
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
         with:
           install_args: tuist
           cache: true
 
       # Installs the locked fastlane and caches the gems.
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: "3.3" # mise.toml pins the same Ruby for Macs
           bundler-cache: true
@@ -70,7 +70,7 @@ jobs:
         run: bundle exec fastlane "$LANE"
 
       # Kept a week, so a failed upload can be retried by hand without rebuilding.
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: ipa
