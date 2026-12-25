@@ -79,7 +79,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/devkit-guard.mjs\" --protected develop"
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/rendev-guard.mjs\" --protected develop"
           }
         ]
       }

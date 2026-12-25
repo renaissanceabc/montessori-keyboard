@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# devkit@v1 managed. Edit in renaissanceabc/devkit.
+# rendev@v1 managed. Edit in renaissanceabc/rendev.
 # Decide whether a pull request diff may squash-merge.
 #
 # Usage: guard.sh <unified-diff>

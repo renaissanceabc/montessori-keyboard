@@ -1,8 +1,8 @@
-# devkit:begin
+# rendev:begin
 .cursor/skills/
 .claude/skills/
 .agents/skills/
-.claude/hooks/devkit-guard.mjs
-.devkit/doctor.mjs
-.devkit/vercel-ignore.mjs
-# devkit:end
+.claude/hooks/rendev-guard.mjs
+.rendev/doctor.mjs
+.rendev/vercel-ignore.mjs
+# rendev:end

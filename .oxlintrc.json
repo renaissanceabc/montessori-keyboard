@@ -11,7 +11,7 @@
   },
   "ignorePatterns": [
     ".claude/**",
-    ".devkit/**",
+    ".rendev/**",
     "**/.next/**",
     "**/out/**",
     "**/next-env.d.ts",
@@ -21,9 +21,9 @@
     ".cursor/skills/**",
     ".claude/skills/**",
     ".agents/skills/**",
-    ".claude/hooks/devkit-guard.mjs",
-    ".devkit/doctor.mjs",
-    ".devkit/vercel-ignore.mjs"
+    ".claude/hooks/rendev-guard.mjs",
+    ".rendev/doctor.mjs",
+    ".rendev/vercel-ignore.mjs"
   ],
   "rules": {
     "react/react-in-jsx-scope": "off",

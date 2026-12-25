@@ -1,4 +1,4 @@
-# devkit@v1 managed. Edit in renaissanceabc/devkit.
+# rendev@v1 managed. Edit in renaissanceabc/rendev.
 name: Policy
 on:
   pull_request:
@@ -19,7 +19,7 @@ permissions:
   pull-requests: write
   issues: write
 concurrency:
-  group: devkit-policy-${{ github.event.pull_request.number }}
+  group: rendev-policy-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
   policy:
@@ -56,4 +56,4 @@ jobs:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
           BODY: ${{ github.event.pull_request.body }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
-        run: bash .github/scripts/devkit/policy.sh
+        run: bash .github/scripts/rendev/policy.sh

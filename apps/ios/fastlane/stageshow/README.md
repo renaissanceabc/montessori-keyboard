@@ -11,7 +11,7 @@ The six screenshots in `../screenshots/en-US` are built here with [Stageshow](..
 
 1. Build the app for the simulator (`bun run ios:build`) and install it on an **iPhone 18 Pro** (its screen is the kit Phone's, 402 × 874) and an **iPad Pro 13-inch (M5)**, both in light mode. On the iPad, set Settings › Multitasking & Gestures to Full Screen Apps, or the window's resize handle shows in the corner. Set the iPad's status bar to 9:41 (`xcrun simctl status_bar <udid> override --time "9:41" --batteryState charged --batteryLevel 100`); the iPhone's is the Phone's own.
 2. Launch each Debug screen and take a full-resolution screenshot into `assets/` as `<device>-<screen>.png` (`iphone-pad.png`, `ipad-welcome.png`…): `-screen pad -padText "a cat sat on a mat.⏎a fox hid in a box.⏎a hen sat in a pen"` (real line breaks, so the strip shows the rhymes for "pen"), `-screen welcome`, `-screen settings`. Copy `apps/ios/Sources/Shared/Fonts/AlloLearner-Bold.otf` into `assets/` too.
-3. Clone Stageshow at the commit the devkit copy pins (`.claude/skills/stageshow/SKILL.md`), copy this folder into it as `examples/mk-appstore`, and start its preview on port 5199:
+3. Clone Stageshow at the commit the rendev copy pins (`.claude/skills/stageshow/SKILL.md`), copy this folder into it as `examples/mk-appstore`, and start its preview on port 5199:
 
    ```sh
    cd /tmp/stageshow/stageshow

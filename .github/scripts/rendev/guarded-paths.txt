@@ -1,12 +1,12 @@
-# devkit@v1 managed. Edit in renaissanceabc/devkit.
-# Paths that hold auto-merge: devkit's defaults, then this repo's gate.extra_paths
-# from .devkit.yml. Policy holds the same paths. A repo script asks with
-#   git diff --name-only <base>...HEAD | bash .devkit/guard.sh --paths -
+# rendev@v1 managed. Edit in renaissanceabc/rendev.
+# Paths that hold auto-merge: rendev's defaults, then this repo's gate.extra_paths
+# from .rendev.yml. Policy holds the same paths. A repo script asks with
+#   git diff --name-only <base>...HEAD | bash .rendev/guard.sh --paths -
 # and reads guard=pass or guard=skip from the output. Do not copy the list.
 .github
 .github/**
-.devkit/guard.sh
-.devkit/guarded-paths.txt
+.rendev/guard.sh
+.rendev/guarded-paths.txt
 **/release-please-config.json
 **/.release-please-manifest.json
 **/migrations/**

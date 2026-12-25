@@ -2,7 +2,7 @@
   "printWidth": 100,
   "ignorePatterns": [
     ".claude/**",
-    ".devkit/**",
+    ".rendev/**",
     "**/.next/**",
     "**/out/**",
     "apps/site/public/**",
@@ -15,8 +15,8 @@
     ".cursor/skills/",
     ".claude/skills/",
     ".agents/skills/",
-    ".claude/hooks/devkit-guard.mjs",
-    ".devkit/doctor.mjs",
-    ".devkit/vercel-ignore.mjs"
+    ".claude/hooks/rendev-guard.mjs",
+    ".rendev/doctor.mjs",
+    ".rendev/vercel-ignore.mjs"
   ]
 }
