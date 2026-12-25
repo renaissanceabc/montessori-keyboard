@@ -1,4 +1,4 @@
-# devkit@v1 managed. Edit in renaissanceabc/devkit.
+# rendev@v1 managed. Edit in renaissanceabc/rendev.
 name: Promotion hold
 on:
   pull_request:
@@ -19,7 +19,7 @@ permissions:
   pull-requests: write
   issues: write
 concurrency:
-  group: devkit-promotion-hold-${{ github.event.pull_request.number }}
+  group: rendev-promotion-hold-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 jobs:
   hold:

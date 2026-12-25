@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// devkit@v1 managed. Edit in renaissanceabc/devkit.
+// rendev@v1 managed. Edit in renaissanceabc/rendev.
 const code = (text) => `\`${text}\``;
 export const ENV_IGNORE_LINES = [".env", ".env.*", "!.env.example", "!.env.schema", "!.env.test"];
 function gitignoreFindings(probe) {
@@ -23,7 +23,7 @@ function turboFindings(probe) {
   const turbo = probe.read("turbo.json") ?? probe.read("turbo.jsonc");
   if (turbo === null || /"agentGuidance"\s*:\s*false/.test(turbo))
     return [];
-  return [`${code("turbo.json")} does not set ${code('"agentGuidance": false')}, so Turborepo writes its own block into ${code("AGENTS.md")} next to devkit's. Set it.`];
+  return [`${code("turbo.json")} does not set ${code('"agentGuidance": false')}, so Turborepo writes its own block into ${code("AGENTS.md")} next to rendev's. Set it.`];
 }
 const runners = new Set(["npx", "bunx", "pnpx"]);
 export function unpinnedPackage(args) {
@@ -130,7 +130,7 @@ function ciFindings(probe) {
   const hosted = [];
   const loose = [];
   for (const name of probe.list(".github/workflows").sort()) {
-    if (!/\.ya?ml$/.test(name) || name.startsWith("devkit-"))
+    if (!/\.ya?ml$/.test(name) || name.startsWith("rendev-"))
       continue;
     const body = probe.read(`.github/workflows/${name}`) ?? "";
     const jobs = untimedJobs(body);
@@ -151,7 +151,7 @@ function ciFindings(probe) {
     out.push(`Pull request workflows with no ${code("concurrency")}: ${list(loose)}. Each push leaves the superseded run going. Add ${code("concurrency")} keyed on the pull request number with ${code("cancel-in-progress: true")}.`);
   }
   if (hosted.length > 0) {
-    out.push(`Jobs on GitHub-hosted runners: ${list(hosted)}. In a private repo these bill GitHub Actions minutes (macOS at ten times the Linux rate), while devkit's workflows use Blacksmith. Move Linux jobs to ${code("blacksmith-2vcpu-ubuntu-2404")}, or keep the label and put a comment on the ${code("runs-on")} line saying why.`);
+    out.push(`Jobs on GitHub-hosted runners: ${list(hosted)}. In a private repo these bill GitHub Actions minutes (macOS at ten times the Linux rate), while rendev's workflows use Blacksmith. Move Linux jobs to ${code("blacksmith-2vcpu-ubuntu-2404")}, or keep the label and put a comment on the ${code("runs-on")} line saying why.`);
   }
   return out;
 }
@@ -159,7 +159,7 @@ function workflowFindings(probe, config) {
   const out = [];
   const loose = [];
   for (const name of probe.list(".github/workflows").sort()) {
-    if (!/\.ya?ml$/.test(name) || name.startsWith("devkit-"))
+    if (!/\.ya?ml$/.test(name) || name.startsWith("rendev-"))
       continue;
     const refs = unpinnedActions(probe.read(`.github/workflows/${name}`) ?? "");
     if (refs.length > 0)
@@ -171,9 +171,9 @@ function workflowFindings(probe, config) {
   }
   const stock = probe.read(".github/workflows/claude.yml");
   if (stock !== null && config.mention === "claude") {
-    out.push(`${code(".github/workflows/claude.yml")} is still here next to ${code("devkit-mention.yml")}, so two runs answer every mention. Delete ${code("claude.yml")}.`);
+    out.push(`${code(".github/workflows/claude.yml")} is still here next to ${code("rendev-mention.yml")}, so two runs answer every mention. Delete ${code("claude.yml")}.`);
   } else if (stock !== null && !/--model\b/.test(stock)) {
-    out.push(`${code(".github/workflows/claude.yml")} answers mentions with no pinned model. Set ${code("mention: claude")} in ${code(".devkit.yml")} to get devkit's workflow, then delete ${code("claude.yml")}.`);
+    out.push(`${code(".github/workflows/claude.yml")} answers mentions with no pinned model. Set ${code("mention: claude")} in ${code(".rendev.yml")} to get rendev's workflow, then delete ${code("claude.yml")}.`);
   }
   return out;
 }
@@ -182,7 +182,7 @@ export function baselineChecks(probe, config) {
 }
 
 // Runs the same repo checks a sync pull request lists, against this checkout,
-// with no devkit clone: `node .devkit/doctor.mjs`. Sync can't fix these files,
+// with no rendev clone: `node .rendev/doctor.mjs`. Sync can't fix these files,
 // so each finding says the change to make. Exits 1 when there are findings.
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
@@ -224,9 +224,9 @@ const probe = {
 
 const findings = baselineChecks(probe, { mention: "none" });
 if (findings.length === 0) {
-  console.log("devkit doctor: no findings.");
+  console.log("rendev doctor: no findings.");
 } else {
-  console.log(`devkit doctor: ${findings.length} finding${findings.length === 1 ? "" : "s"}.\n`);
+  console.log(`rendev doctor: ${findings.length} finding${findings.length === 1 ? "" : "s"}.\n`);
   findings.forEach((finding, i) => console.log(`${i + 1}. ${finding}\n`));
   process.exitCode = 1;
 }

@@ -1,4 +1,4 @@
-<!-- devkit@v1 managed. Edit in renaissanceabc/devkit. -->
+<!-- rendev@v1 managed. Edit in renaissanceabc/rendev. -->
 
 <!-- Replace this comment with one plain sentence on what this pull request does, written for someone who was not in the session. No heading above it. -->
 
@@ -11,7 +11,7 @@
 <details>
 <summary><b>Details</b></summary>
 
-<!-- One line per row; join two lines with <br>. Delete a row with nothing useful to say, except What and Related. Risk is low / medium / high and names any risky path the diff touches: auth, oauth, billing, stripe, payments, migrations, `scripts/secrets/`, `.env` files other than `.env.example`, release config, `.github/`, major dependency bumps. `.devkit/guarded-paths.txt` is the full list. Related holds the closing line, linked to the ticket: `[Fixes ENG-xxxx](https://linear.app/renaissanceabc/issue/ENG-xxxx)`, or `Part of` when this pull request must not close it, `<br>` between tickets. A bare ticket URL does not count. -->
+<!-- One line per row; join two lines with <br>. Delete a row with nothing useful to say, except What and Related. Risk is low / medium / high and names any risky path the diff touches: auth, oauth, billing, stripe, payments, migrations, `scripts/secrets/`, `.env` files other than `.env.example`, release config, `.github/`, major dependency bumps. `.rendev/guarded-paths.txt` is the full list. Related holds the closing line, linked to the ticket: `[Fixes ENG-xxxx](https://linear.app/renaissanceabc/issue/ENG-xxxx)`, or `Part of` when this pull request must not close it, `<br>` between tickets. A bare ticket URL does not count. -->
 
 | Item              | Summary                                                    |
 | :---------------- | :--------------------------------------------------------- |

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# devkit@v1 managed. Edit in renaissanceabc/devkit.
+# rendev@v1 managed. Edit in renaissanceabc/rendev.
 # Title check, closing-ticket check, and the auto-merge gate.
 # gh is required for the full run.
 # `policy.sh title` checks TITLE and TITLE_MAX only.
@@ -18,7 +18,7 @@
 #   dependabot[bot] — GitHub Dependabot.
 #   release-please[bot] — the official release-please GitHub App.
 #   ren-releaser[bot] — the Release App (id 344424787) this org's
-#     release-please-action authenticates as. The same login opens devkit sync
+#     release-please-action authenticates as. The same login opens rendev sync
 #     and upstream PRs. Its git commits may still say renaissance-release[bot],
 #     the App's old name, so that login stays exempt too.
 # A head ref release-please--* is also exempt, so a release PR still passes

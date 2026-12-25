@@ -1,4 +1,4 @@
-# devkit@v1 managed. Edit in renaissanceabc/devkit.
+# rendev@v1 managed. Edit in renaissanceabc/rendev.
 version: 2
 updates:
   - package-ecosystem: bun

@@ -1,0 +1,15 @@
+.claude/hooks/rendev-guard.mjs
+.claude/settings.json
+.github/dependabot.yml
+.github/pull_request_template.md
+.github/scripts/rendev/guard.sh
+.github/scripts/rendev/guarded-paths.txt
+.github/scripts/rendev/policy.sh
+.github/workflows/rendev-policy.yml
+.github/workflows/rendev-promotion-hold.yml
+.github/workflows/rendev-release.yml
+.rendev/doctor.mjs
+.rendev/guard.sh
+.rendev/guarded-paths.txt
+.rendev/managed.txt
+bunfig.toml

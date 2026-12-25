@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// devkit@v1 managed. Edit in renaissanceabc/devkit.
+// rendev@v1 managed. Edit in renaissanceabc/rendev.
 // A Claude Code PreToolUse hook. It blocks three things the baseline rules forbid:
-//   - an Edit or Write to a file devkit manages (.devkit/managed.txt lists them)
+//   - an Edit or Write to a file rendev manages (.rendev/managed.txt lists them)
 //   - a push that forces, pushes a tag, or lands on a protected branch,
 //     and `gh release create`, which makes a tag
 //   - a Read, or a Bash reader such as `cat`, of a `.env` file that can hold
@@ -10,7 +10,7 @@
 // permission flow decide. A fault in this script never blocks: it exits 1,
 // which Claude Code reports and ignores.
 //
-// Usage: devkit-guard.mjs [--protected main,develop]   (JSON on stdin)
+// Usage: rendev-guard.mjs [--protected main,develop]   (JSON on stdin)
 // The branch ruleset on GitHub is the real barrier. This stops the mistake
 // early and says why. It reads the command text, so it does not see a push
 // hidden in a script file or a command substitution.
@@ -193,10 +193,10 @@ export function commandProblem(command, options, depth = 0) {
 }
 
 export function managedPaths(projectDir) {
-  const list = join(projectDir, ".devkit/managed.txt");
+  const list = join(projectDir, ".rendev/managed.txt");
   if (!existsSync(list)) return new Set();
   const paths = readFileSync(list, "utf8").split("\n").map((line) => line.trim()).filter(Boolean);
-  return new Set([...paths, ".devkit/managed.txt", ".devkit/source.json"]);
+  return new Set([...paths, ".rendev/managed.txt", ".rendev/source.json"]);
 }
 
 // Why an edit to this file is blocked, or null.
@@ -206,8 +206,8 @@ export function editProblem(filePath, { projectDir, cwd }) {
   const rel = relative(projectDir, absolute).split(sep).join("/");
   if (rel.startsWith("../") || rel === "") return null;
   if (!managedPaths(projectDir).has(rel)) return null;
-  const hint = rel === ".claude/settings.json" ? " To add a permission rule for this repo, put it under `claude.permissions` in .devkit.yml." : "";
-  return `${rel} is managed by devkit, and the next sync overwrites it. Change it in renaissanceabc/devkit.${hint}`;
+  const hint = rel === ".claude/settings.json" ? " To add a permission rule for this repo, put it under `claude.permissions` in .rendev.yml." : "";
+  return `${rel} is managed by rendev, and the next sync overwrites it. Change it in renaissanceabc/rendev.${hint}`;
 }
 
 export function decide(input, { protectedBranches = DEFAULT_PROTECTED, projectDir } = {}) {
@@ -231,7 +231,7 @@ function main() {
     projectDir: process.env.CLAUDE_PROJECT_DIR,
   });
   if (problem) {
-    process.stderr.write(`devkit guard: ${problem}\n`);
+    process.stderr.write(`rendev guard: ${problem}\n`);
     process.exit(2);
   }
 }
@@ -240,7 +240,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   try {
     main();
   } catch (error) {
-    process.stderr.write(`devkit guard could not run: ${error instanceof Error ? error.message : error}\n`);
+    process.stderr.write(`rendev guard could not run: ${error instanceof Error ? error.message : error}\n`);
     process.exit(1);
   }
 }

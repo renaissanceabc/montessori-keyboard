@@ -1,5 +1,5 @@
-devkit: v1
-# The ENG-3271 ablation pruned every skill and REVIEW.md. devkit sync skips this repo because it is
+rendev: v1
+# The ENG-3271 ablation pruned every skill and REVIEW.md. rendev sync skips this repo because it is
 # public, and has no option for baseline skills, so these keys only record that choice.
 skip_packs:
   - pstack
