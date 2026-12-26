@@ -10,7 +10,7 @@ struct PadView: View {
     @State private var text: TypedText
     /// The page's width, so writing grows on a wide screen.
     @State private var width: CGFloat = 390
-    /// The page's side insets, which the strip keeps clear of while the tray runs under them.
+    /// The page's side insets, which the strip keeps clear of while the keys run under them.
     @State private var sideInsets = EdgeInsets()
     /// The window's size: the page plus its safe area. Read from the layout, not `UIScreen`, so it changes the moment
     /// the iPhone Duo folds or unfolds, or the phone turns.

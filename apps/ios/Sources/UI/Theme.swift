@@ -14,12 +14,9 @@ extension Color {
     }
 }
 
-/// The two trays: maple in light mode, walnut in dark. Every color the keyboard and the app use comes from here.
+/// The two woods: maple in light mode, walnut in dark. Every color the keyboard and the app use comes from here.
 public struct Palette: Sendable {
-    public let tray: Color
-    /// The tray's lip where it meets the system panel.
-    public let trayEdge: Color
-    /// Stands in for the iOS keyboard panel (and the globe strip) where iOS doesn't draw it: the app's preview and Pad.
+    /// Stands in for the iOS keyboard panel the keys sit on where iOS doesn't draw it: the app's previews and Pad.
     public let systemBand: Color
     public let tileTop: Color
     public let tileBottom: Color
@@ -73,8 +70,6 @@ public struct Palette: Sendable {
     public let successBackground: Color
 
     public static let maple = Palette(
-        tray: Color(hex: 0xEADBC0),
-        trayEdge: Color(hex: 0xC9A97A),
         systemBand: Color(hex: 0xD2D4DA),
         tileTop: Color(hex: 0xF8E7C9),
         tileBottom: Color(hex: 0xF0D8B0),
@@ -119,8 +114,6 @@ public struct Palette: Sendable {
     )
 
     public static let walnut = Palette(
-        tray: Color(hex: 0x2A1D15),
-        trayEdge: Color(hex: 0x3B2A1E),
         systemBand: Color(hex: 0x202020),
         tileTop: Color(hex: 0x6E4C34),
         tileBottom: Color(hex: 0x5C3F2B),

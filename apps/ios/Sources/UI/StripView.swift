@@ -95,7 +95,7 @@ struct RhymeSlot: View {
     var body: some View {
         // A plain Button, not KeyButton, as with the chips.
         Button(action: onTap) {
-            ColoredWord(word: word, size: 21, cursive: cursive)
+            ColoredWord(word: word, size: 21 * KeyboardView.scale, cursive: cursive)
                 .padding(.bottom, 3)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
@@ -133,7 +133,7 @@ struct PlaceValueNumber: View {
                     .foregroundStyle(digit.place.map(palette.color(for:)) ?? palette.ink)
             }
         }
-        .font(TileFont.tile(size: 26, cursive: false))
+        .font(TileFont.tile(size: 26 * KeyboardView.scale, cursive: false))
         .padding(.bottom, 3)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(digits.map(\.character)))
@@ -148,7 +148,7 @@ struct StripView: View {
     var body: some View {
         // The clear layer keeps the strip its full height when there's nothing in it. Without it an empty strip had
         // no content for the frame to size, so it took no room: the keyboard came out 44pt shorter than the height
-        // the extension asks iOS for, and the hosting view centered it, leaving a blank band above and below the tray.
+        // the extension asks iOS for, and the hosting view centered it, leaving a blank band above and below the keys.
         ZStack(alignment: .leading) {
             Color.clear
             if model.settings.placeValueColors, !model.number.isEmpty {
