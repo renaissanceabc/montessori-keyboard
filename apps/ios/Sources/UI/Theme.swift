@@ -33,6 +33,8 @@ public struct Palette: Sendable {
     public let hint: Color
     public let vowel: Color
     public let consonant: Color
+    /// The green of a number's units, beside the vowels' blue for its tens and the consonants' red for its hundreds.
+    public let units: Color
     public let shadow: Color
     /// The lifted tile's shadow, and the phonogram popup's tray and shadow.
     public let liftShadow: Color
@@ -86,6 +88,7 @@ public struct Palette: Sendable {
         hint: Color(hex: 0x7A6650),
         vowel: Color(hex: 0x1650B0),
         consonant: Color(hex: 0xB3141A),
+        units: Color(hex: 0x1F6B35),
         shadow: Color(hex: 0x543412, opacity: 0.22),
         liftShadow: Color(hex: 0x543412, opacity: 0.28),
         popup: Color(hex: 0xD9BF93),
@@ -131,6 +134,7 @@ public struct Palette: Sendable {
         hint: Color(hex: 0xA8957C),
         vowel: Color(hex: 0x86BEFF),
         consonant: Color(hex: 0xFF8F80),
+        units: Color(hex: 0x7FD197),
         shadow: .black.opacity(0.45),
         liftShadow: .black.opacity(0.5),
         popup: Color(hex: 0x1E140E),
@@ -166,6 +170,15 @@ public struct Palette: Sendable {
 
     public func color(for kind: LetterKind) -> Color {
         kind == .vowel ? vowel : consonant
+    }
+
+    /// A digit's color by its place: units green, tens blue, hundreds red.
+    public func color(for place: PlaceValue) -> Color {
+        switch place {
+        case .units: units
+        case .tens: vowel
+        case .hundreds: consonant
+        }
     }
 }
 

@@ -18,6 +18,8 @@ public struct KeyboardSettings: Codable, Equatable, Sendable {
     public var phonograms = true
     public var strip: StripMode = .rhymes
     public var numbers: NumberStyle = .beads
+    /// Shows the number just typed in the strip, its units green, tens blue and hundreds red.
+    public var placeValueColors = false
     public var letterSounds = true
     public var keyClicks = true
 
@@ -33,6 +35,7 @@ public struct KeyboardSettings: Codable, Equatable, Sendable {
         phonograms = (try? c.decode(Bool.self, forKey: .phonograms)) ?? d.phonograms
         strip = (try? c.decode(StripMode.self, forKey: .strip)) ?? d.strip
         numbers = (try? c.decode(NumberStyle.self, forKey: .numbers)) ?? d.numbers
+        placeValueColors = (try? c.decode(Bool.self, forKey: .placeValueColors)) ?? d.placeValueColors
         letterSounds = (try? c.decode(Bool.self, forKey: .letterSounds)) ?? d.letterSounds
         keyClicks = (try? c.decode(Bool.self, forKey: .keyClicks)) ?? d.keyClicks
     }

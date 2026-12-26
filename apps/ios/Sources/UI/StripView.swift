@@ -121,6 +121,25 @@ struct RhymeSlotStyle: ButtonStyle {
     }
 }
 
+/// A number in the Montessori place-value colors: units green, tens blue, hundreds red, and green again for thousands.
+struct PlaceValueNumber: View {
+    var digits: [PlaceValue.Digit]
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(Array(digits.enumerated()), id: \.offset) { _, digit in
+                Text(String(digit.character))
+                    .foregroundStyle(digit.place.map(palette.color(for:)) ?? palette.ink)
+            }
+        }
+        .font(TileFont.tile(size: 26, cursive: false))
+        .padding(.bottom, 3)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(digits.map(\.character)))
+    }
+}
+
 /// The strip above the tiles.
 struct StripView: View {
     @Bindable var model: KeyboardModel
@@ -132,10 +151,15 @@ struct StripView: View {
         // the extension asks iOS for, and the hosting view centered it, leaving a blank band above and below the tray.
         ZStack(alignment: .leading) {
             Color.clear
-            switch model.settings.strip {
-            case .rhymes: rhymes
-            case .letters: letters
-            case .off: EmptyView()
+            if model.settings.placeValueColors, !model.number.isEmpty {
+                PlaceValueNumber(digits: model.number)
+                    .frame(maxWidth: .infinity)
+            } else {
+                switch model.settings.strip {
+                case .rhymes: rhymes
+                case .letters: letters
+                case .off: EmptyView()
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

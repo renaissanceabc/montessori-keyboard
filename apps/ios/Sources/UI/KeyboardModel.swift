@@ -106,6 +106,8 @@ public final class KeyboardModel {
     @ObservationIgnored private var selectedWord: String?
     /// The word before the cursor, refreshed after every key and whenever the host's text changes.
     public private(set) var trailing: TrailingWord?
+    /// The whole number before the cursor, digit by digit, for the strip's place-value colors. Empty after a word.
+    public private(set) var number: [PlaceValue.Digit] = []
     /// The word mat's tiles for `trailing`: a letter each, with a team picked from the popup kept as one tile.
     public private(set) var pieces: [String] = []
     /// The team just typed, so the next refresh makes it one tile.
@@ -166,6 +168,7 @@ public final class KeyboardModel {
         guard text != refreshedText || typedTeam != nil else { return }
         refreshedText = text
         trailing = TrailingWord(before: text)
+        number = PlaceValue.number(before: text)
         pieces = WordPieces.split(trailing?.word ?? "", keeping: pieces, typed: typedTeam)
         typedTeam = nil
         if selectedLetter != nil, trailing?.word != selectedWord { letGoOfLetter() }

@@ -244,10 +244,18 @@ struct NumbersOptionsView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        OptionsPage(title: "Numbers", subtitle: "How the 123 keys show quantity.") {
+        @Bindable var model = model
+        return OptionsPage(title: "Numbers", subtitle: "How the 123 keys show quantity.") {
             card(.beads, "Each key shows its number as bead-stair beads, so 3 is always three pink beads.")
             card(.rods, "Red and blue stripes, like the number rods. One stripe per unit.")
             card(.plain, "Numerals only.")
+            SettingsGroup(
+                title: "Typed numbers",
+                footer:
+                    "In the strip above the tiles: units green, tens blue, hundreds red. Not when the strip is Quiet."
+            ) {
+                ToggleRow(title: "Place-value colors", isOn: $model.settings.placeValueColors)
+            }
         }
     }
 
