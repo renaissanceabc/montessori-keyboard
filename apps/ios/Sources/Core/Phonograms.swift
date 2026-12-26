@@ -5,7 +5,8 @@ public enum Phonograms {
     public static let byLetter: [Character: [String]] = [
         "a": ["ai", "ay", "ar", "au", "aw"],
         "c": ["ch", "ck"],
-        "e": ["ee", "ea", "er", "ew"],
+        "d": ["dge"],
+        "e": ["ee", "ea", "er", "ew", "ey"],
         "g": ["gh"],
         "i": ["igh", "ir", "ie"],
         "k": ["kn"],

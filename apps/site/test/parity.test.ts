@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "bun:test";
 
-import { BEADS, FAMILIES, PHONOGRAMS, ROWS } from "../lib/keyboard";
+import { BEADS, FAMILIES, LISTED, PHONOGRAMS, ROWS, UNLIKE, rhymesFor } from "../lib/keyboard";
 
 /**
  * The site draws the keyboard from its own copy of the app's tables. These read the Swift sources and
@@ -28,9 +28,25 @@ describe("the site's keyboard matches the app's", () => {
   });
 
   it("uses the app's word families, word for word", () => {
-    const app = swiftTable(core("WordFamilies.swift"), "families");
-    for (const [family, words] of Object.entries(FAMILIES)) {
-      expect(app[family]).toEqual(words);
+    const source = core("WordFamilies.swift");
+    const unlike = /let unlike: Set<String> = \[([^\]]*)\]/.exec(source)?.[1] ?? "";
+
+    expect(FAMILIES).toEqual(swiftTable(source, "let families"));
+    expect(LISTED).toEqual(swiftTable(source, "let listed"));
+    expect([...UNLIKE]).toEqual([...unlike.matchAll(/"(\w+)"/g)].map((m) => m[1] ?? ""));
+  });
+
+  // The same words as WordFamiliesTests.swift and InvariantTests.swift, so both searches agree.
+  it("finds a word's rhymes the way the app does", () => {
+    expect(rhymesFor("cat")).toEqual(["bat", "hat", "mat"]);
+    expect(rhymesFor("at")).toEqual(["bat", "cat", "hat"]);
+    expect(rhymesFor("Cow")).toEqual(["how", "now", "wow"]);
+    expect(rhymesFor("snow")).toEqual(["grow", "show", "low"]);
+    expect(rhymesFor("bear")).toEqual(["pear", "wear", "swear"]);
+    expect(rhymesFor("quick")).toEqual(["kick", "lick", "pick"]);
+    expect(rhymesFor("yet")).toEqual(["jet", "net", "pet"]);
+    for (const word of ["great", "robin", "what", "scow", "flying", "typing", "stylish", "squat"]) {
+      expect(rhymesFor(word)).toEqual([]);
     }
   });
 

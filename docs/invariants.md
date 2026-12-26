@@ -2,7 +2,7 @@
 
 The rules the keyboard and app rely on but did not state, and how each one is now held. Audited at `600c059` on develop (ENG-2574).
 
-Of 26 invariants, 5 were false and are fixed here, 6 are open or held only by convention, and 15 are proved or checked over their whole domain. The two that hurt children most: a slow press on a letter with no phonograms typed nothing, and holding `i`, `o` or `p` near the right edge typed a phonogram after the slightest wobble.
+Of 26 invariants, 6 were false and are fixed here, 5 are open or held only by convention, and 15 are proved or checked over their whole domain. The two that hurt children most: a slow press on a letter with no phonograms typed nothing, and holding `i`, `o` or `p` near the right edge typed a phonogram after the slightest wobble.
 
 ## How they are checked
 
@@ -28,7 +28,7 @@ The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact ar
 | 5        | The popup is open only while phonograms are on, over the current layout | **Broken, fixed**                |
 | 6        | The app knows whether Full Access is on                                 | **Broken, fixed** (reported)     |
 | 7        | The site draws the same rows as the app                                 | Open, already with Karel         |
-| 8        | The site finds rhymes the way the app does                              | Open, low                        |
+| 8        | The site finds rhymes the way the app does                              | **Broken, fixed**                |
 | 9        | The strip is as tall as `KeyboardView.height` assumes                   | Was convention, now one constant |
 | 10       | A delete tap isn't cancelled by its own release                         | Held by SwiftUI's event order    |
 | 11       | The keyboard can read the settings without Full Access                  | Held by iOS, check on device     |
@@ -78,7 +78,7 @@ The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact ar
 
 6. **The app knows whether Full Access is on.** The keyboard wrote `fullAccessSeen = true` when it ran with Full Access and never wrote false, because without Full Access it can't write the shared container. Karel turned Full Access off on a device and the app kept saying "Full Access on", relaunch included. It can't be held: iOS tells only the keyboard. Now the keyboard reports each time it shows: a time in the App Group with Full Access, a Darwin notification with or without. The app goes by the latest of: shown with, shown without, or a trip to Settings from the card (back to unknown). Turning it off in Settings without the app or the keyboard showing still leaves an old "on" until the keyboard next shows while the app runs; Karel then turned it on and wanted the card to notice on return (2026-12-15).
 7. **The site draws the same rows as the app.** The site's ABC rows are 10/9/7 and the app's are 9/9/8. This is already one of the design audit's open questions, so `parity.test.ts` leaves rows out until it's decided.
-8. **The site finds rhymes the way the app does.** `rhymesFor` in `apps/site/lib/keyboard.ts` gives none for "at" and has no consonant rule. Only the demos call it, with family words, so nothing visible differs today.
+8. **The site finds rhymes the way the app does.** Fixed 2026-12-26: the live demo lets a visitor type any word, and `rhymesFor` in `apps/site/lib/keyboard.ts` had five families and no consonant rule, so "great" offered bat. The site now has the whole table and the same search, and `parity.test.ts` holds both to the app.
 9. **The keyboard is as tall as the extension's height constraint assumes.** `StripView` hard-coded 44 while `KeyboardView.height` used `stripHeight`; now it uses the constant. An empty strip (nothing to rhyme, or Word mat before typing) also took no room, so the keyboard came out 44pt short and the hosting view centered it, leaving blank panel above and below the tray (ENG-3297). The strip now keeps its height when empty, and KeyboardHeightTests checks the height for every strip mode, empty and filled.
 10. **A delete tap isn't cancelled by its own release.** `KeyButton` treats `pressed` going false while still active as a system cancel. That works only because SwiftUI runs `onEnded` before it resets the `@GestureState`. It does today, and every key would fail on device if it didn't.
 11. **The keyboard can read the App Group without Full Access.** Settings reach the keyboard only through it. Apple documents the container as read-only without Full Access; it's worth checking once on a device with Full Access off.
