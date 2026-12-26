@@ -52,10 +52,17 @@ public struct FieldTraits: Sendable, Equatable {
     /// email or web fields, where a curly mark would break what's typed.
     public var smartQuotes: Bool
 
-    public init(kind: FieldKind = .text, returnLook: ReturnLook = .newline, smartQuotes: Bool = true) {
+    /// Whether a sentence may start with an automatic capital: only in a text field that hasn't turned capitals off.
+    public var sentenceCapitals: Bool
+
+    public init(
+        kind: FieldKind = .text, returnLook: ReturnLook = .newline, smartQuotes: Bool = true,
+        sentenceCapitals: Bool = true
+    ) {
         self.kind = kind
         self.returnLook = returnLook
         self.smartQuotes = smartQuotes && kind == .text
+        self.sentenceCapitals = sentenceCapitals && kind == .text
     }
 }
 

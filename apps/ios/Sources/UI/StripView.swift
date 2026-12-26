@@ -4,11 +4,14 @@ import SwiftUI
 /// A word drawn in tile colors: blue vowels, red consonants.
 struct ColoredWord: View {
     var word: String
+    /// The letters' size, or the largest a word too long for `maxWidth` can have.
     var size: CGFloat
     var cursive: Bool
+    var maxWidth: CGFloat = .infinity
     @Environment(\.palette) private var palette
 
     var body: some View {
+        let size = TileFont.fitting(word, size: size, cursive: cursive, width: maxWidth)
         Group {
             if cursive {
                 CursiveLetters(text: word, size: size, styled: colored)
@@ -94,12 +97,14 @@ struct RhymeSlot: View {
     /// The word it swaps out, for VoiceOver's hint.
     var replaces: String
     var cursive: Bool
+    /// The slot's width, less a little room between words.
+    var maxWidth: CGFloat
     var onTap: () -> Void
 
     var body: some View {
         // A plain Button, not KeyButton, as with the chips.
         Button(action: onTap) {
-            ColoredWord(word: word, size: 21 * KeyboardView.scale, cursive: cursive)
+            ColoredWord(word: word, size: 21 * KeyboardView.scale, cursive: cursive, maxWidth: maxWidth)
                 .padding(.bottom, 3)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
@@ -149,6 +154,18 @@ struct PlaceValueNumber: View {
 struct StripView: View {
     @Bindable var model: KeyboardModel
     @Environment(\.palette) private var palette
+    @State private var width: CGFloat = .infinity
+
+    /// The room at each side of the rhymes, and between a word and its slot's edges.
+    private static let sideRoom: CGFloat = 8
+    private static let wordRoom: CGFloat = 2
+
+    /// The widest a rhyme can be drawn. Any iPhone's third of the strip holds every rhyme at full size; on the open
+    /// iPhone Duo, where the strip sits over the left half, the longest ("another", "squeeze") are drawn smaller.
+    static func rhymeWidth(strip: CGFloat) -> CGFloat {
+        let slots = CGFloat(KeyboardModel.rhymeSlots)
+        return (strip - 2 * sideRoom - (slots - 1)) / slots - 2 * wordRoom
+    }
 
     var body: some View {
         // The clear layer keeps the strip its full height when there's nothing in it. Without it an empty strip had
@@ -161,7 +178,7 @@ struct StripView: View {
                     .frame(maxWidth: .infinity)
             } else {
                 switch model.settings.strip {
-                case .rhymes: rhymes
+                case .rhymes, .puzzleWords: words
                 case .letters: letters
                 case .off: EmptyView()
                 }
@@ -169,11 +186,16 @@ struct StripView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: KeyboardView.stripHeight)
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: {
+            width = $0
+        }
     }
 
-    /// Three rhymes in three equal slots, like the system suggestion bar. With none, the strip is blank.
-    @ViewBuilder private var rhymes: some View {
-        let words = model.rhymes
+    /// Three rhymes or puzzle words in three equal slots, like the system suggestion bar. With none, the strip is blank.
+    @ViewBuilder private var words: some View {
+        let words = model.stripWords
         if !words.isEmpty {
             HStack(spacing: 0) {
                 ForEach(0..<KeyboardModel.rhymeSlots, id: \.self) { index in
@@ -182,7 +204,8 @@ struct StripView: View {
                     }
                     if index < words.count {
                         RhymeSlot(
-                            word: words[index], replaces: model.trailing?.word ?? "", cursive: model.settings.cursive
+                            word: words[index], replaces: model.trailing?.word ?? "", cursive: model.settings.cursive,
+                            maxWidth: Self.rhymeWidth(strip: width)
                         ) {
                             model.swap(to: words[index])
                         }
@@ -191,10 +214,15 @@ struct StripView: View {
                     }
                 }
             }
-            .padding(.horizontal, 8)
+            .padding(.horizontal, Self.sideRoom)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(model.trailing.map { "Rhymes with \($0.word)" } ?? "Rhymes")
+            .accessibilityLabel(wordsLabel)
         }
+    }
+
+    private var wordsLabel: String {
+        guard !model.rhymes.isEmpty else { return "Puzzle words" }
+        return model.trailing.map { "Rhymes with \($0.word)" } ?? "Rhymes"
     }
 
     @ViewBuilder private var letters: some View {

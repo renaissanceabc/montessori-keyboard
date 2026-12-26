@@ -2,7 +2,7 @@
 
 The rules the keyboard and app rely on but did not state, and how each one is now held. Audited at `600c059` on develop (ENG-2574).
 
-Of 26 invariants, 6 were false and are fixed here, 5 are open or held only by convention, and 15 are proved or checked over their whole domain. The two that hurt children most: a slow press on a letter with no phonograms typed nothing, and holding `i`, `o` or `p` near the right edge typed a phonogram after the slightest wobble.
+Of 26 invariants, 8 were false and are now fixed, 3 are held only by convention, and 15 are proved or checked over their whole domain. The two that hurt children most: a slow press on a letter with no phonograms typed nothing, and holding `i`, `o` or `p` near the right edge typed a phonogram after the slightest wobble.
 
 ## How they are checked
 
@@ -13,7 +13,7 @@ Of 26 invariants, 6 were false and are fixed here, 5 are open or held only by co
 | Finite tables checked over every value: letters, phonograms, sounds, families, numbers, settings                                                    | `apps/ios/Tests/CoreTests/InvariantTests.swift`                   | `bun run ios:test`, and the `iOS` workflow          |
 | The popup for every letter at every point of width; `KeyboardModel` through every run of 3 steps (25 kinds) and of 4 core steps, about 105,000 runs | `apps/ios/Tests/KeyboardTests` (`PopupLayoutTests`, `ModelTests`) | same                                                |
 | Key rows at random widths (from the property-test work, ENG-2569)                                                                                   | `apps/ios/Tests/CoreTests/KeyRowsTests.swift`                     | same                                                |
-| The site's copy of phonograms, families and bead colors against the Swift                                                                           | `apps/site/test/parity.test.ts`                                   | `bun run test`, and CI                              |
+| The site's copy of rows, phonograms, families, mark names and bead colors against the Swift                                                         | `apps/site/test/parity.test.ts`                                   | `bun run test`, and CI                              |
 
 The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact arithmetic. If either changes, change `layout.py` with it; the Swift tests check the same claims on the real code in floating point.
 
@@ -27,7 +27,7 @@ The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact ar
 | 4        | A rhyme offered rhymes with the word typed                              | **Broken, fixed**                |
 | 5        | The popup is open only while phonograms are on, over the current layout | **Broken, fixed**                |
 | 6        | The app knows whether Full Access is on                                 | **Broken, fixed** (reported)     |
-| 7        | The site draws the same rows as the app                                 | Open, already with Karel         |
+| 7        | The site draws the same rows as the app                                 | **Broken, fixed**                |
 | 8        | The site finds rhymes the way the app does                              | **Broken, fixed**                |
 | 9        | The strip is as tall as `KeyboardView.height` assumes                   | Was convention, now one constant |
 | 10       | A delete tap isn't cancelled by its own release                         | Held by SwiftUI's event order    |
@@ -40,7 +40,7 @@ The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact ar
 
 **Relied on:** `KeyButton` (Keys.swift) starts a 400ms hold timer on every letter while Phonograms is on (the default). When it fired it marked the press held and called `KeyboardModel.hold`. On lift, a held key hands the lift to the popup instead of typing.
 
-**Broke:** `hold` opens nothing for the 12 letters with no teams (b, d, f, h, j, l, m, r, v, x, y, z), but the press stayed held, so the lift went to a popup that wasn't there. A child who presses `b` for half a second gets nothing. `press.py` finds it in three events: down, timer, end.
+**Broke:** `hold` opens nothing for the letters with no teams (b, f, h, j, l, m, r, v, x, y, z), but the press stayed held, so the lift went to a popup that wasn't there. A child who presses `b` for half a second gets nothing. `press.py` finds it in three events: down, timer, end.
 
 **Fix:** `hold` returns whether it opened, and `KeyButton` marks the press held only when it did. `press.py` shows every finished press now types or lifts into an open popup, for a letter with teams, one without, and delete.
 
@@ -74,10 +74,10 @@ The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact ar
 
 **Fix:** changing settings closes the popup when phonograms go off or the order changes.
 
-## Open, for Karel
+## Open, held by convention, or fixed later
 
 6. **The app knows whether Full Access is on.** The keyboard wrote `fullAccessSeen = true` when it ran with Full Access and never wrote false, because without Full Access it can't write the shared container. Karel turned Full Access off on a device and the app kept saying "Full Access on", relaunch included. It can't be held: iOS tells only the keyboard. Now the keyboard reports each time it shows: a time in the App Group with Full Access, a Darwin notification with or without. The app goes by the latest of: shown with, shown without, or a trip to Settings from the card (back to unknown). Turning it off in Settings without the app or the keyboard showing still leaves an old "on" until the keyboard next shows while the app runs; Karel then turned it on and wanted the card to notice on return (2026-12-15).
-7. **The site draws the same rows as the app.** The site's ABC rows are 10/9/7 and the app's are 9/9/8. This is already one of the design audit's open questions, so `parity.test.ts` leaves rows out until it's decided.
+7. **The site draws the same rows as the app.** The app's ABC rows were 9/9/8 and the site's 10/9/7. Karel's design audit settled on 10/9/7 for both, and `parity.test.ts` holds the site's rows to the app's.
 8. **The site finds rhymes the way the app does.** Fixed 2026-12-26: the live demo lets a visitor type any word, and `rhymesFor` in `apps/site/lib/keyboard.ts` had five families and no consonant rule, so "great" offered bat. The site now has the whole table and the same search, and `parity.test.ts` holds both to the app.
 9. **The keyboard is as tall as the extension's height constraint assumes.** `StripView` hard-coded 44 while `KeyboardView.height` used `stripHeight`; now it uses the constant. An empty strip (nothing to rhyme, or Word mat before typing) also took no room, so the keyboard came out 44pt short and the hosting view centered it, leaving blank panel above and below the keys (ENG-3297). The strip now keeps its height when empty, and KeyboardHeightTests checks the height for every strip mode, empty and filled.
 10. **A delete tap isn't cancelled by its own release.** `KeyButton` treats `pressed` going false while still active as a system cancel. That works only because SwiftUI runs `onEnded` before it resets the `@GestureState`. It does today, and every key would fail on device if it didn't.
@@ -98,5 +98,5 @@ The proofs model `RowLayout.spans`, `KeyboardRows` and `PopupLayout` in exact ar
 22. Only 1 to 9 have bead colors. (InvariantTests)
 23. All 576 combinations of settings survive the trip to the keyboard, and any mix of missing or garbled keys keeps the rest; a new setting with no line in the lenient decoder fails the test. (InvariantTests)
 24. Through every short run of keys, holds, strip taps, settings changes and cursor moves: shift is on only with capitals; the popup is open only with phonograms on, on letters, for a letter with teams; its choice is in range; the strip's word is the word before the cursor; a tap types its label; a swap leaves exactly the rhyme, its capital and its spaces. (ModelTests)
-25. The site's phonograms, word families and bead colors match the app's. (parity.test.ts)
+25. The site's rows, phonograms, word families, mark names and bead colors match the app's. (parity.test.ts)
 26. Only the app writes the shared container; the keyboard only reads it. (Read from the code: `SettingsStore.save` has one caller, `AppModel`.)

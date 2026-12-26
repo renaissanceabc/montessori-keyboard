@@ -185,7 +185,7 @@ struct InvariantTests {
         for order in KeyOrder.allCases {
             for strip in StripMode.allCases {
                 for numbers in NumberStyle.allCases {
-                    for flags in 0..<64 {
+                    for flags in 0..<128 {
                         var s = KeyboardSettings()
                         s.order = order
                         s.strip = strip
@@ -195,7 +195,8 @@ struct InvariantTests {
                         s.phonograms = flags & 4 != 0
                         s.letterSounds = flags & 8 != 0
                         s.keyClicks = flags & 16 != 0
-                        s.placeValueColors = flags & 32 != 0
+                        s.sentenceCapitals = flags & 32 != 0
+                        s.placeValueColors = flags & 64 != 0
                         all.append(s)
                     }
                 }
@@ -205,7 +206,7 @@ struct InvariantTests {
     }()
 
     @Test func `every combination of settings survives the trip to the keyboard`() throws {
-        #expect(Self.allSettings.count == 1152)
+        #expect(Self.allSettings.count == 3072)
         for settings in Self.allSettings {
             let data = try JSONEncoder().encode(settings)
             #expect(try JSONDecoder().decode(KeyboardSettings.self, from: data) == settings)
@@ -215,11 +216,11 @@ struct InvariantTests {
     @Test func `a missing or garbled setting never wipes the others`() throws {
         let keys = [
             "order", "cursive", "capitalsWithShift", "phonograms", "strip", "numbers", "letterSounds", "keyClicks",
-            "placeValueColors",
+            "sentenceCapitals", "placeValueColors",
         ]
         let defaults =
             try JSONSerialization.jsonObject(with: JSONEncoder().encode(KeyboardSettings())) as? [String: Any]
-        for settings in [Self.allSettings[0], Self.allSettings[300], Self.allSettings[1151]] {
+        for settings in [Self.allSettings[0], Self.allSettings[300], Self.allSettings[3071]] {
             let full = try #require(
                 JSONSerialization.jsonObject(with: JSONEncoder().encode(settings)) as? [String: Any])
             #expect(Set(full.keys) == Set(keys), "a new setting needs a line in the lenient decoder")
