@@ -76,7 +76,7 @@ struct PhonogramPopup: View {
                 Button {
                     onPick(index)
                 } label: {
-                    PopupChip(text: choice, cursive: cursive, chosen: chosen == index)
+                    PopupChip(text: choice, cursive: cursive, chosen: chosen == index, width: chip.width)
                 }
                 .buttonStyle(.plain)
                 .frame(width: chip.width, height: chip.height)
@@ -99,12 +99,12 @@ private struct PopupChip: View {
     var text: String
     var cursive: Bool
     var chosen: Bool
+    var width: CGFloat
     @Environment(\.palette) private var palette
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
-        ColoredWord(word: text, size: 20 * KeyboardView.scale, cursive: cursive)
-            .minimumScaleFactor(0.6)
+        ColoredWord(word: text, size: 20 * KeyboardView.scale, cursive: cursive, maxWidth: width - 2)
             .padding(.bottom, 3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
