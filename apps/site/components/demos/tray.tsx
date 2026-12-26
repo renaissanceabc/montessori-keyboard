@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 
-import { BEADS_BY_DIGIT, isVowel, ROWS, type Order } from "@/lib/keyboard";
+import { BEADS_BY_DIGIT, isVowel, MARK_NAMES, PHONOGRAMS, ROWS, type Order } from "@/lib/keyboard";
 
 /*
  * The keyboard as the app draws it, at true iOS points, for the demos on the
@@ -44,6 +44,8 @@ export type Live = {
   /** A finger went down on a key or lifted off it, so a hold can open the phonograms. */
   onDown?: (id: string) => void;
   onUp?: () => void;
+  /** The up arrow was pressed on a letter: the keyboard's way to hold it. */
+  onHold?: (id: string) => void;
   /** A word in the strip was tapped. */
   onWord: (word: string) => void;
   /** A letter team in the popup was tapped. */
@@ -51,6 +53,7 @@ export type Live = {
 };
 
 const NAMES: Record<string, string> = {
+  ...MARK_NAMES,
   shift: "Shift",
   delete: "Delete",
   "123": "Numbers",
@@ -371,10 +374,13 @@ export function Tray({
 
               if (live && w) {
                 return (
+                  // Keyed by its place, not its word, so a swap keeps the focus on the slot.
                   <button
-                    key={w}
+                    key={i}
                     type="button"
                     className="mk-slot"
+                    // The letters are drawn apart, which a screen reader would spell out.
+                    aria-label={w}
                     {...press}
                     onClick={() => live.onWord(w)}
                   >
@@ -384,7 +390,7 @@ export function Tray({
               }
 
               return (
-                <span key={w ?? `blank-${i}`} className="mk-slot" data-target={w && `chip-${w}`}>
+                <span key={i} className="mk-slot" data-target={w && `chip-${w}`}>
                   {w && <Colored word={w} />}
                 </span>
               );
@@ -411,13 +417,23 @@ export function Tray({
 
             if (live) {
               const name = k.id === "123" && layer === "numbers" ? "Letters" : NAMES[k.id];
+              const teams = layer === "letters" && k.id in PHONOGRAMS;
 
               return (
                 <button
                   key={k.id}
                   type="button"
                   {...common}
-                  aria-label={name ?? k.id}
+                  data-key={k.id}
+                  aria-label={name ?? (shifted ? k.id.toUpperCase() : k.id)}
+                  aria-pressed={k.id === "shift" ? shifted : undefined}
+                  aria-expanded={teams ? popup?.letter === k.id : undefined}
+                  aria-keyshortcuts={teams ? "ArrowUp" : undefined}
+                  onKeyDown={(e) => {
+                    if (!teams || e.key !== "ArrowUp") return;
+                    e.preventDefault();
+                    live.onHold?.(k.id);
+                  }}
                   onPointerDown={(e) => {
                     press.onPointerDown(e);
                     live.onDown?.(k.id);
@@ -450,6 +466,8 @@ export function Tray({
       {p && popup && (
         <div
           className="mk-popup"
+          role={live ? "group" : undefined}
+          aria-label={live ? `Letter teams for ${popup.letter}` : undefined}
           style={{
             left: p.x,
             top: p.y,
