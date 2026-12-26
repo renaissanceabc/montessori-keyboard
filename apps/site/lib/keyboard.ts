@@ -106,6 +106,7 @@ export const FAMILIES: Record<string, string[]> = {
   art: ["art", "cart", "part", "start", "smart", "chart"],
   ase: ["case", "chase", "base", "vase"],
   ask: ["ask", "mask", "task"],
+  ass: ["grass", "glass", "class", "pass", "brass"],
   ast: ["fast", "last", "past", "blast", "cast"],
   atch: ["catch", "match", "patch", "hatch", "scratch"],
   ate: ["gate", "late", "date", "plate", "skate", "crate"],
@@ -371,3 +372,21 @@ export const BEADS: { n: number; name: string; color: string }[] = [
 export const BEADS_BY_DIGIT: Record<number, string> = Object.fromEntries(
   BEADS.filter((b) => b.n < 10).map((b) => [b.n, b.color]),
 );
+
+/** What a screen reader says for each mark on 123, as the app names them (MarkNames.swift). */
+export const MARK_NAMES: Record<string, string> = {
+  "-": "hyphen",
+  "/": "slash",
+  ":": "colon",
+  ";": "semicolon",
+  "(": "left parenthesis",
+  ")": "right parenthesis",
+  $: "dollar sign",
+  "&": "ampersand",
+  "@": "at sign",
+  ".": "period",
+  ",": "comma",
+  "?": "question mark",
+  "!": "exclamation mark",
+  "'": "apostrophe",
+};

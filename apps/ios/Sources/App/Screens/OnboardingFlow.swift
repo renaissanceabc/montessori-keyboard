@@ -39,7 +39,15 @@ struct WelcomeView: View {
 
     var body: some View {
         Group {
-            if wide { widePage } else { phonePage }
+            if wide {
+                // Centered while it fits; at a large Dynamic Type size it scrolls rather than run off the screen.
+                ViewThatFits(in: .vertical) {
+                    widePage
+                    ScrollView { widePage }
+                }
+            } else {
+                phonePage
+            }
         }
         .onGeometryChange(for: Bool.self) {
             $0.size.width >= Self.wideWidth
@@ -157,6 +165,8 @@ struct WelcomeView: View {
             icon(point.icon, large: large)
                 .font(TileFont.text(large ? 21 : 16, weight: .semibold))
                 .foregroundStyle(palette.icon)
+                // Decoration in a fixed square, so it stops growing where it would spill out.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(width: large ? 44 : 32, height: large ? 44 : 32)
                 .background(
                     palette.iconBackground, in: RoundedRectangle(cornerRadius: large ? 11 : 8, style: .continuous)

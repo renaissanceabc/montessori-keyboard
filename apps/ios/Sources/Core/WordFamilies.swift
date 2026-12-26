@@ -81,6 +81,7 @@ public enum WordFamilies {
         "art": ["art", "cart", "part", "start", "smart", "chart"],
         "ase": ["case", "chase", "base", "vase"],
         "ask": ["ask", "mask", "task"],
+        "ass": ["grass", "glass", "class", "pass", "brass"],
         "ast": ["fast", "last", "past", "blast", "cast"],
         "atch": ["catch", "match", "patch", "hatch", "scratch"],
         "ate": ["gate", "late", "date", "plate", "skate", "crate"],

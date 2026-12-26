@@ -298,6 +298,17 @@ public final class KeyboardModel {
         }
     }
 
+    /// Locks capitals in one step, for VoiceOver, Voice Control and Switch Control, which can't tap twice within
+    /// `capsLockWindow`. Tapping shift lets go, as ever.
+    public func lockCapitals() {
+        guard settings.capitalsWithShift, !capsLock else { return }
+        host.click()
+        closeTray()
+        shifted = true
+        capsLock = true
+        shiftedAt = nil
+    }
+
     public func tapDelete() {
         host.click()
         closeTray()

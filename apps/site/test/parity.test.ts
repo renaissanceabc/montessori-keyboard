@@ -3,7 +3,16 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "bun:test";
 
-import { BEADS, FAMILIES, LISTED, PHONOGRAMS, ROWS, UNLIKE, rhymesFor } from "../lib/keyboard";
+import {
+  BEADS,
+  FAMILIES,
+  LISTED,
+  MARK_NAMES,
+  PHONOGRAMS,
+  ROWS,
+  UNLIKE,
+  rhymesFor,
+} from "../lib/keyboard";
 
 /**
  * The site draws the keyboard from its own copy of the app's tables. These read the Swift sources and
@@ -57,6 +66,15 @@ describe("the site's keyboard matches the app's", () => {
       const app = [...line.matchAll(/"(\w+)"/g)].map((m) => [...(m[1] ?? "")]);
       expect(ROWS[order]).toEqual(app);
     }
+  });
+
+  it("names every mark on 123 as the app does", () => {
+    const swift = core("MarkNames.swift");
+    const app = Object.fromEntries(
+      [...swift.matchAll(/^ {8}"(.)": \["([^"]+)"/gm)].map((m) => [m[1], m[2]]),
+    );
+    const marks = [..."-/:;()$&@", ...".,?!'"];
+    expect(MARK_NAMES).toEqual(Object.fromEntries(marks.map((m) => [m, app[m]])));
   });
 
   it("paints the bead stair in the app's colors", () => {
