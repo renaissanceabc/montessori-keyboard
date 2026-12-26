@@ -10,6 +10,13 @@ struct LettersTests {
         #expect(Set(letters) == Set("abcdefghijklmnopqrstuvwxyz"))
     }
 
+    @Test func `the first sounds already make words`() {
+        let letters = KeyOrder.sounds.rows.joined()
+        #expect(letters.starts(with: "cmatsrip"))
+        // Set like the ABC box, so switching between the two moves no shift, delete or row.
+        #expect(KeyOrder.sounds.rows.map(\.count) == KeyOrder.abc.rows.map(\.count))
+    }
+
     @Test func `vowels are blue and y is red`() {
         for vowel in "aeiouAEIOU" { #expect(LetterKind(vowel) == .vowel) }
         for consonant in "bcdyzY" { #expect(LetterKind(consonant) == .consonant) }

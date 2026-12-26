@@ -1,15 +1,19 @@
 import Foundation
 
 /// The order the letter tiles sit in. ABC is how the moveable alphabet box is laid out; QWERTY matches every other keyboard.
+/// Sounds is a common order for the sandpaper letters, a few at a time so the first ones already make words (cat, mat).
 public enum KeyOrder: String, Codable, CaseIterable, Sendable {
     case abc
     case qwerty
+    case sounds
 
     /// The three rows of letter tiles, top to bottom.
     public var rows: [[Character]] {
         switch self {
         case .abc: ["abcdefghij", "klmnopqrs", "tuvwxyz"].map(Array.init)
         case .qwerty: ["qwertyuiop", "asdfghjkl", "zxcvbnm"].map(Array.init)
+        // c m a t, s r i p, b f o g, h j u l, d w e n, k q v x y z.
+        case .sounds: ["cmatsripbf", "oghjuldwe", "nkqvxyz"].map(Array.init)
         }
     }
 }

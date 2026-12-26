@@ -143,7 +143,7 @@ struct SettingsView: View {
             SettingsGroup(title: "Keyboard") {
                 SegmentRow(
                     title: "Order", selection: $model.settings.order,
-                    options: [(.abc, "ABC"), (.qwerty, "QWERTY")])
+                    options: [(.abc, "ABC"), (.sounds, "Sounds"), (.qwerty, "QWERTY")])
                 SegmentRow(
                     title: "Letter shapes", selection: $model.settings.cursive,
                     options: [(false, "Print"), (true, "Cursive")])

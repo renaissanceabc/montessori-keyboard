@@ -52,7 +52,7 @@ public struct RowKey: Hashable, Sendable {
 /// The keyboard's rows, top to bottom, for each layer. `KeyboardView` draws exactly these.
 public enum KeyboardRows {
     /// Shift and delete on the letters, and the bare tray and delete on 123, are this many tiles wide.
-    public static func functionWeight(_ order: KeyOrder) -> Double { order == .abc ? 1 : 1.45 }
+    public static func functionWeight(_ order: KeyOrder) -> Double { order == .qwerty ? 1.45 : 1 }
 
     /// Three rows of letters. The last starts with shift (or bare tray without capitals) and ends with delete, so
     /// the letters and delete never move when capitals change.

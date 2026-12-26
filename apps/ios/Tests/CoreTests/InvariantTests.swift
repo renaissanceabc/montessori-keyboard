@@ -203,7 +203,7 @@ struct InvariantTests {
     }()
 
     @Test func `every combination of settings survives the trip to the keyboard`() throws {
-        #expect(Self.allSettings.count == 576)
+        #expect(Self.allSettings.count == 864)
         for settings in Self.allSettings {
             let data = try JSONEncoder().encode(settings)
             #expect(try JSONDecoder().decode(KeyboardSettings.self, from: data) == settings)
@@ -216,7 +216,7 @@ struct InvariantTests {
         ]
         let defaults =
             try JSONSerialization.jsonObject(with: JSONEncoder().encode(KeyboardSettings())) as? [String: Any]
-        for settings in [Self.allSettings[0], Self.allSettings[300], Self.allSettings[575]] {
+        for settings in [Self.allSettings[0], Self.allSettings[300], Self.allSettings[863]] {
             let full = try #require(
                 JSONSerialization.jsonObject(with: JSONEncoder().encode(settings)) as? [String: Any])
             #expect(Set(full.keys) == Set(keys), "a new setting needs a line in the lenient decoder")

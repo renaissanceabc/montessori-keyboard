@@ -60,9 +60,9 @@ width = Real("width")
 W = width - 2 * SIDE
 in_range = And(width >= WIDTHS[0], width <= WIDTHS[1])
 
-FUNCTION = {"abc": 1, "qwerty": RealVal(145) / 100}  # KeyboardRows.functionWeight
-LAST_ROW = {"abc": 7, "qwerty": 7}
-TOP_ROWS = {"abc": [10, 9], "qwerty": [10, 9]}
+FUNCTION = {"abc": 1, "sounds": 1, "qwerty": RealVal(145) / 100}  # KeyboardRows.functionWeight
+LAST_ROW = {"abc": 7, "sounds": 7, "qwerty": 7}
+TOP_ROWS = {"abc": [10, 9], "sounds": [10, 9], "qwerty": [10, 9]}
 
 print("Key rows")
 for order, fw in FUNCTION.items():
