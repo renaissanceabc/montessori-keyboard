@@ -152,7 +152,8 @@ public struct KeyboardView: View {
                     layout: popupLayout,
                     chosen: model.trayChoice,
                     cursive: model.settings.cursive,
-                    onPick: { model.pick($0) }
+                    onPick: { model.pick($0) },
+                    onClose: { model.closeTray() }
                 )
                 // It opens whole, out of the held tile: tray and teams arrive together, so it never shows a
                 // half-filled tray. A child holds tiles often, so it's quick, and closing is quicker still, since
@@ -317,6 +318,9 @@ public struct KeyboardView: View {
         ) {
             (model.capsLock ? KeyIcon.capsLock : KeyIcon.shift).image(scale: Self.scale)
         }
+        .accessibilityActions {
+            if !model.capsLock { Button("Caps lock") { model.lockCapitals() } }
+        }
     }
 
     private var deleteKey: some View {
@@ -342,7 +346,10 @@ public struct KeyboardView: View {
 
     /// A mark, which lifts a larger copy above the finger while it's down, like a letter tile.
     private func symbolKey(_ symbol: String) -> some View {
-        KeyButton(accessibilityLabel: symbol, onTap: { model.tap(symbol: symbol) }) { pressed in
+        KeyButton(
+            accessibilityLabel: MarkNames.spoken(symbol), inputLabels: MarkNames.all(for: symbol),
+            onTap: { model.tap(symbol: symbol) }
+        ) { pressed in
             TileFace(pressed: pressed) {
                 markLabel(symbol, size: markSize)
             }
