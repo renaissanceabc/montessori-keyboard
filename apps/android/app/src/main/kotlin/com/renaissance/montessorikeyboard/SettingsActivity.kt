@@ -49,6 +49,7 @@ class SettingsActivity : Activity() {
         }
         column.addView(
             EditText(this).apply {
+                id = R.id.try_it // Android keeps the text through a rebuild only for a view with an id.
                 setHint(R.string.try_it)
                 typeface = regular
                 textSize = 24f

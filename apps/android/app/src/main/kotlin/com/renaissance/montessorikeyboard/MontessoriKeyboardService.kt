@@ -20,6 +20,12 @@ class MontessoriKeyboardService : InputMethodService(), KeyboardHost {
     private lateinit var model: KeyboardModel
     private var keyboard: KeyboardView? = null
 
+    private val walnut
+        get() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+
+    private val palette
+        get() = if (walnut) Palette.walnut else Palette.maple
+
     private val editor = FieldEditor { currentInputConnection }
 
     // Preferences hold listeners weakly, so this one needs a home here.
@@ -39,9 +45,6 @@ class MontessoriKeyboardService : InputMethodService(), KeyboardHost {
     }
 
     override fun onCreateInputView(): View {
-        val walnut = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-        val palette = if (walnut) Palette.walnut else Palette.maple
-        styleNavigationBar(palette, walnut)
         return KeyboardView(this, model, palette).also {
             it.onNextKeyboard = ::nextKeyboard
             it.onListKeyboards = { getSystemService(InputMethodManager::class.java).showInputMethodPicker() }
@@ -49,14 +52,21 @@ class MontessoriKeyboardService : InputMethodService(), KeyboardHost {
         }
     }
 
-    /** The strip under the keyboard where Android draws its own hide and switch buttons. */
+    /**
+     * The strip under the keyboard where Android draws its own hide and switch buttons, dark on maple and light on
+     * walnut. Set on each showing: the window forgets it when set before it is first on screen.
+     */
     @Suppress("DEPRECATION") // From Android 15 it is see-through and shows the keyboard view's own background.
-    private fun styleNavigationBar(palette: Palette, walnut: Boolean) {
+    override fun onWindowShown() {
+        super.onWindowShown()
         val window = window?.window ?: return
         window.navigationBarColor = palette.systemBand
+        val light = !walnut
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val light = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            window.insetsController?.setSystemBarsAppearance(if (walnut) 0 else light, light)
+            val mask = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            window.insetsController?.setSystemBarsAppearance(if (light) mask else 0, mask)
+        } else {
+            window.decorView.systemUiVisibility = if (light) View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0
         }
     }
 
