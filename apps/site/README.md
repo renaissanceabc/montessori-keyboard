@@ -26,7 +26,7 @@ bun run --cwd apps/site test       # bun test: the sitemap and the keyboard's da
 | `vercel.json`                     | Security headers (a CSP that allows only this site), caching for the icons, the old `/guide` redirect, and the ignore step                                       |
 | `scripts/ignore-build.sh`         | Vercel's Ignored Build Step: deploys only when the site changed (see below)                                                                                      |
 
-The icons (`app/icon.png`, `app/apple-icon.png`, `app/favicon.ico`) come from `scripts/icons.py` (`bun run icons`); Next picks the files up by name. The trimmed Allo (`fonts/allo-site.woff2`) comes from `scripts/site-font.py` (`bun run site-font`).
+The icons (`app/icon.png`, `app/apple-icon.png`, `app/favicon.ico`) come from `scripts/icons.py` (`bun run icons`); Next picks the files up by name. The trimmed Allo (`fonts/allo-site.woff2`) comes from `scripts/site-font.py` (`bun run site-font`), and `test/font.test.ts` checks that it has every character the pages use.
 
 ## Deploys
 
