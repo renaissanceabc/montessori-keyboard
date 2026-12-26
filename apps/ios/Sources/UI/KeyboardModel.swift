@@ -11,6 +11,9 @@ public struct KeyboardHost {
     public var deleteBackward: () -> Void
     /// The text just before the cursor (the proxy only gives a few words; that's all the strip needs).
     public var textBeforeCursor: () -> String
+    /// Whether text is selected. Then the next delete takes the selection, not the letter before it, so the strip
+    /// can't change the word.
+    public var hasSelection: () -> Bool
     /// Set only when the system wants the keyboard to show its own globe key.
     public var nextKeyboard: (() -> Void)?
     /// Hands the globe key's touch area to the system, so a tap moves to the next keyboard and a hold lists them all
@@ -30,6 +33,7 @@ public struct KeyboardHost {
         insert: @escaping (String) -> Void,
         deleteBackward: @escaping () -> Void,
         textBeforeCursor: @escaping () -> String,
+        hasSelection: @escaping () -> Bool = { false },
         nextKeyboard: (() -> Void)? = nil,
         attachGlobe: ((UIControl) -> Void)? = nil,
         dismiss: (() -> Void)? = nil,
@@ -40,6 +44,7 @@ public struct KeyboardHost {
         self.insert = insert
         self.deleteBackward = deleteBackward
         self.textBeforeCursor = textBeforeCursor
+        self.hasSelection = hasSelection
         self.nextKeyboard = nextKeyboard
         self.attachGlobe = attachGlobe
         self.dismiss = dismiss
@@ -78,7 +83,9 @@ public final class KeyboardModel {
                 shifted = false
                 capsLock = false
             }
-            if !settings.phonograms || settings.order != oldValue.order { closeTray() }
+            // An open popup may hold capitals, so it goes with them.
+            let capitalsWentOff = oldValue.capitalsWithShift && !settings.capitalsWithShift
+            if !settings.phonograms || settings.order != oldValue.order || capitalsWentOff { closeTray() }
             if !settings.phonogramBox, layer == .phonograms { layer = .letters }
             if settings.strip != .letters { letGoOfLetter() }
         }
@@ -130,7 +137,19 @@ public final class KeyboardModel {
         guard field != self.field else { return }
         let kindChanged = field.kind != self.field.kind
         self.field = field
-        guard kindChanged else { return }
+        if kindChanged { startOver() }
+    }
+
+    /// The keyboard is about to show. iOS can show the same keyboard again (the child closed it and tapped back into
+    /// the text), and like Apple's it opens fresh rather than on whatever was left: 123, caps lock or an open popup.
+    public func open(on field: FieldTraits) {
+        self.field = field
+        startOver()
+        letGoOfLetter()
+        trackpad = false
+    }
+
+    private func startOver() {
         layer = field.kind == .number ? .numbers : .letters
         closeTray()
         shifted = false
@@ -153,7 +172,12 @@ public final class KeyboardModel {
     }
 
     public var trayTeams: [String] {
-        trayLetter.map(Phonograms.teams(for:)) ?? []
+        trayLetter.map { Phonograms.teams(for: $0, allCapitals: capsLock) } ?? []
+    }
+
+    /// The teams a letter tile offers right now, in the capitals it would type.
+    public func teams(for letter: Character) -> [String] {
+        Phonograms.teams(for: Character(label(for: letter)), allCapitals: capsLock)
     }
 
     /// What the popup offers: the held letter, then its teams.
@@ -164,7 +188,7 @@ public final class KeyboardModel {
 
     /// Re-reads the text before the cursor. Call when the host's text changes from outside the keyboard.
     public func refresh() {
-        let text = host.textBeforeCursor()
+        let text = host.hasSelection() ? "" : host.textBeforeCursor()
         // Each key refreshes, and so does the host's text change it causes: the second finds nothing new.
         guard text != refreshedText || typedTeam != nil else { return }
         refreshedText = text
@@ -181,9 +205,10 @@ public final class KeyboardModel {
         shifted ? letter.uppercased() : String(letter)
     }
 
-    /// The label a team's tile shows right now: "Sh" with shift on.
+    /// The label a team's tile shows right now: "Sh" with shift on, "SH" with caps lock.
     public func label(for team: String) -> String {
-        shifted ? team.prefix(1).uppercased() + team.dropFirst() : team
+        if capsLock { return team.uppercased() }
+        return shifted ? team.prefix(1).uppercased() + team.dropFirst() : team
     }
 
     public func tap(letter: Character) {
@@ -360,12 +385,12 @@ public final class KeyboardModel {
 
     // MARK: Strip
 
-    /// Swaps the word before the cursor for a rhyme, keeping its spaces and its capital.
+    /// Swaps the word before the cursor for a rhyme, keeping its spaces and its capitals.
     public func swap(to rhyme: String) {
         guard let trailing else { return }
         host.click()
         for _ in 0..<trailing.deleteCount { host.deleteBackward() }
-        let word = trailing.word.first?.isUppercase == true ? rhyme.prefix(1).uppercased() + rhyme.dropFirst() : rhyme
+        let word = trailing.matchingCase(rhyme)
         host.insert(word + String(repeating: " ", count: trailing.trailingSpaces))
         say(word, ipa: false)
         refresh()

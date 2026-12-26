@@ -1,8 +1,8 @@
 """Trims Allo to what the website uses, so the site's one preloaded font is a fraction of the full file.
 
 The site draws every page in Allo's variable font (Friendly roundness). The full file covers many languages and
-weights the site never shows. This keeps Basic Latin, Latin-1 and the punctuation, arrows and key symbols the pages
-use; optical size and the weights from 400 to 800; and the OpenType features the site turns on (the learner forms,
+weights the site never shows. This keeps Basic Latin and the punctuation, arrows and key symbols the pages use;
+optical size and the weights from 400 to 800; and the OpenType features the site turns on (the learner forms,
 tabular figures and capitals spacing). The text looks exactly as it did; only what's unused goes.
 
 Run with `bun run site-font` after `bun install` (fontTools and brotli: pip install fonttools brotli). It reads
@@ -22,10 +22,11 @@ SITE = ROOT / "apps/site"
 SOURCE = SITE / "node_modules/allo-font/fonts/webfonts/AlloVariableFriendly.woff2"
 OUT = SITE / "fonts/allo-site.woff2"
 
-# Basic Latin, Latin-1, and the typographic punctuation, arrows and key symbols the site draws.
+# Basic Latin, and the typographic punctuation, arrows and key symbols the site draws. No accented letters: the site is
+# in English, and they were a quarter of the file. Add one here by its code if a page needs it.
 UNICODES = [
     *range(0x20, 0x7F),
-    *range(0xA0, 0x100),
+    *(0xA0, 0xA9, 0xB7, 0xD7),
     *(0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2026, 0x2039, 0x203A),
     *(0x2190, 0x2191, 0x2192, 0x2193, 0x2197, 0x21B5, 0x21E5, 0x21E7),
     *(0x2303, 0x2318, 0x2325, 0x232B),
