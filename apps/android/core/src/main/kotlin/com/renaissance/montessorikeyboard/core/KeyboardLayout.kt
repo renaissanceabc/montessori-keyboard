@@ -29,49 +29,42 @@ data class Metrics(val tablet: Boolean = false, val compact: Boolean = false, va
     val bottomInset: Double = if (tablet) 4.0 else 2.0
     val stripHeight: Double = if (!strip) 0.0 else if (tablet) 44.0 else 42.0
 
-    private val scale = if (tablet) 60.0 / 46 else 1.0
+    /** How much larger everything on the keys and the strip is than on a phone. */
+    val scale: Double = if (tablet) 60.0 / 46 else 1.0
     val letterSize: Double = 26 * scale - if (compact) 4 else 0
     val markSize: Double = 22 * scale - if (compact) 3 else 0
 
     /** How tall the keyboard looks: what the app above makes room for. */
-    val height: Double = stripHeight + topInset + 4 * tile + 3 * rowGap + bottomInset + TRAY_MARGIN
+    val height: Double = stripHeight + topInset + 4 * tile + 3 * rowGap + bottomInset + BOTTOM_MARGIN
 
     /**
      * Clear room above the keyboard that it can still draw in, so the popup over the top row never covers the key
      * under the finger. iOS clips a keyboard to its frame, so the popup there slides down over the key instead.
      */
     val headroom: Double =
-        maxOf(maxOf(PopupLayout.HEIGHT + PopupLayout.LIFT, tile * 1.1) + SHADOW_ROOM - stripHeight - topInset, 0.0)
+        maxOf(maxOf(PopupLayout.height(scale) + PopupLayout.LIFT, tile * 1.1) + SHADOW_ROOM - stripHeight - topInset, 0.0)
 
     val viewHeight: Double
         get() = headroom + height
 
     companion object {
-        const val TRAY_MARGIN = 4.0
-        const val TRAY_PADDING = 3.0
-        const val TRAY_RADIUS = 14.0
+        /** The room kept clear at the sides of the keys, and below them. */
+        const val EDGE_MARGIN = 7.0
+        const val BOTTOM_MARGIN = 4.0
         private const val SHADOW_ROOM = 6.0
     }
 }
 
 data class PlacedKey(val slot: KeySlot, val box: Box)
 
-/** Every key, the tray and the strip's slots, placed for a width. */
+/** Every key and the strip's slots, placed for a width. */
 class KeyboardLayout(rows: List<List<RowKey>>, val width: Double, val metrics: Metrics) {
-    val tray: Box =
-        Box(
-            Metrics.TRAY_MARGIN,
-            metrics.headroom + metrics.stripHeight,
-            width - 2 * Metrics.TRAY_MARGIN,
-            metrics.height - metrics.stripHeight - Metrics.TRAY_MARGIN,
-        )
-
     val keys: List<PlacedKey> =
         rows.flatMapIndexed { index, row ->
-            val left = tray.x + Metrics.TRAY_PADDING
-            val y = tray.y + metrics.topInset + index * (metrics.tile + metrics.rowGap)
-            RowLayout.place(row, tray.width - 2 * Metrics.TRAY_PADDING).mapNotNull { (slot, span) ->
-                if (slot == KeySlot.Blank) null else PlacedKey(slot, Box(left + span.x, y, span.width, metrics.tile))
+            val top = metrics.headroom + metrics.stripHeight + metrics.topInset
+            val y = top + index * (metrics.tile + metrics.rowGap)
+            RowLayout.place(row, width - 2 * Metrics.EDGE_MARGIN).mapNotNull { (slot, span) ->
+                if (slot == KeySlot.Blank) null else PlacedKey(slot, Box(Metrics.EDGE_MARGIN + span.x, y, span.width, metrics.tile))
             }
         }
 
@@ -101,18 +94,18 @@ class KeyboardLayout(rows: List<List<RowKey>>, val width: Double, val metrics: M
  * the right; near an edge, the letter takes the slot nearest the key and the teams fill the rest in order, so a wobble
  * of the finger keeps the letter.
  */
-class PopupLayout(val anchor: Box, count: Int, width: Double) {
+class PopupLayout(val anchor: Box, count: Int, width: Double, scale: Double = 1.0) {
     val frame: Box
     val chips: List<Box>
 
     init {
         val room = (width - 2 * MARGIN - 2 * INSET - (count - 1) * GAP) / count
-        val chip = minOf(CHIP_WIDTH, room)
+        val chip = minOf(CHIP_WIDTH * scale, room)
         val total = count * chip + (count - 1) * GAP + 2 * INSET
         val x = minOf(maxOf(anchor.midX - INSET - chip / 2, MARGIN), width - MARGIN - total)
-        val y = maxOf(anchor.y - LIFT - HEIGHT, 0.0)
-        frame = Box(x, y, total, HEIGHT)
-        val slots = List(count) { Box(x + INSET + it * (chip + GAP), y + INSET, chip, CHIP_HEIGHT) }
+        val y = maxOf(anchor.y - LIFT - height(scale), 0.0)
+        frame = Box(x, y, total, height(scale))
+        val slots = List(count) { Box(x + INSET + it * (chip + GAP), y + INSET, chip, CHIP_HEIGHT * scale) }
         val home = slots.indices.minBy { abs(slots[it].midX - anchor.midX) }
         chips = slots.indices.map { if (it == 0) slots[home] else slots[if (it <= home) it - 1 else it] }
     }
@@ -130,6 +123,7 @@ class PopupLayout(val anchor: Box, count: Int, width: Double) {
         const val INSET = 6.0
         const val MARGIN = 4.0
         const val LIFT = 4.0
-        const val HEIGHT = CHIP_HEIGHT + 2 * INSET + 2
+
+        fun height(scale: Double): Double = CHIP_HEIGHT * scale + 2 * INSET + 2
     }
 }

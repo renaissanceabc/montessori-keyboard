@@ -36,14 +36,14 @@ class LayoutTest {
     }
 
     @Test
-    fun `every tile is the same width and stays on the tray`() = everyCase { case ->
+    fun `every tile is the same width and stays inside the margins`() = everyCase { case ->
         // The five marks beside delete on 123 share seven letters' room, so they are wider on purpose.
         val wideRow = case.numbers.box(KeySlot.Delete).y
         val tiles = case.letters.keys.filter { it.slot.isTile } + case.numbers.keys.filter { it.slot.isTile && it.box.y != wideRow }
         assertTrue(tiles.all { near(it.box.width, tiles.first().box.width) }, "$case")
         for (layout in listOf(case.letters, case.numbers)) {
-            assertTrue(layout.keys.all { it.box.x >= layout.tray.x + 2.9 && it.box.maxX <= layout.tray.maxX - 2.9 }, "$case")
-            assertTrue(layout.keys.all { it.box.maxY <= layout.tray.maxY }, "$case")
+            assertTrue(layout.keys.all { it.box.x >= Metrics.EDGE_MARGIN - 0.1 && it.box.maxX <= layout.width - Metrics.EDGE_MARGIN + 0.1 }, "$case")
+            assertTrue(layout.keys.all { it.box.maxY <= layout.metrics.viewHeight - Metrics.BOTTOM_MARGIN }, "$case")
         }
     }
 
@@ -83,7 +83,7 @@ class LayoutTest {
     fun `the popup fits, starts on the letter and never covers the held key`() = everyCase { case ->
         for (key in case.letters.keys) {
             val letter = (key.slot as? KeySlot.Letter)?.letter ?: continue
-            val popup = PopupLayout(key.box, Phonograms.teams(letter).size + 1, case.width)
+            val popup = PopupLayout(key.box, Phonograms.teams(letter).size + 1, case.width, case.letters.metrics.scale)
             assertTrue(popup.frame.x >= 0 && popup.frame.maxX <= case.width && popup.frame.y >= 0, "$case $letter")
             assertTrue(popup.frame.maxY <= key.box.y, "$case $letter")
             assertEquals(0, popup.choice(key.box.midX, key.box.midY), "$case $letter")

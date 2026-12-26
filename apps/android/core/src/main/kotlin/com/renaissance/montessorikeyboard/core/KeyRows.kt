@@ -10,7 +10,7 @@ sealed interface KeySlot {
 
     data object Shift : KeySlot
 
-    /** Bare tray: where shift sits when capitals are off, and under it on the 123 layer. */
+    /** An empty space: where shift sits when capitals are off, and under it on the 123 layer. */
     data object Blank : KeySlot
 
     data object Delete : KeySlot
@@ -24,7 +24,7 @@ sealed interface KeySlot {
 
     data object Return : KeySlot
 
-    /** A letter, digit or mark: a tile one unit wide, rather than a function key or bare tray. */
+    /** A letter, digit or mark: a tile one unit wide, rather than a function key or an empty space. */
     val isTile: Boolean
         get() = this is Letter || this is Digit || this is Mark
 }
@@ -46,7 +46,7 @@ object KeyboardRows {
 
     private fun marks(text: String) = text.map { KeySlot.Mark(it.toString()) }
 
-    /** The last row starts with shift (or bare tray) and ends with delete, so neither moves when capitals change. */
+    /** The last row starts with shift (or an empty space) and ends with delete, so neither moves when capitals change. */
     fun letters(order: KeyOrder, capitals: Boolean): List<List<RowKey>> {
         val side = functionWeight(order)
         val rows = order.rows.map { row -> row.map { RowKey(KeySlot.Letter(it)) } }

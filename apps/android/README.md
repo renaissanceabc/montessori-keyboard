@@ -41,7 +41,7 @@ Then open the app, turn the keyboard on, and switch to it.
 - Clicks and haptics need no permission, so there is no Full Access step to explain.
 - The app and the keyboard are one process, so a setting changes the open keyboard at once.
 - The keyboard can draw above itself. The popup over the top row uses clear room above the strip, so it never covers the held key.
-- The whole panel is ours: no system gray to build around.
+- The whole panel is ours. It is painted the same gray as the iOS panel, but it could be any color.
 - It can bundle and play recorded letter sounds.
 
 **It asks for more care:**

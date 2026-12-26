@@ -5,8 +5,6 @@ package com.renaissance.montessorikeyboard.core
  * fails if the two drift.
  */
 class Palette(
-    val tray: Int,
-    val trayEdge: Int,
     val systemBand: Int,
     val tileTop: Int,
     val tileBottom: Int,
@@ -32,8 +30,6 @@ class Palette(
     companion object {
         val maple =
             Palette(
-                tray = argb(0xEADBC0),
-                trayEdge = argb(0xC9A97A),
                 systemBand = argb(0xD2D4DA),
                 tileTop = argb(0xF8E7C9),
                 tileBottom = argb(0xF0D8B0),
@@ -57,8 +53,6 @@ class Palette(
 
         val walnut =
             Palette(
-                tray = argb(0x2A1D15),
-                trayEdge = argb(0x3B2A1E),
                 systemBand = argb(0x202020),
                 tileTop = argb(0x6E4C34),
                 tileBottom = argb(0x5C3F2B),

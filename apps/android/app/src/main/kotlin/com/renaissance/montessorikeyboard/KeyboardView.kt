@@ -86,7 +86,7 @@ class KeyboardView(context: Context, private val model: KeyboardModel, private v
         val open = popup != null
         popup =
             if (model.popupLetter == null || held == null) null
-            else PopupLayout(held, model.popupChoices.size, layout.width)
+            else PopupLayout(held, model.popupChoices.size, layout.width, layout.metrics.scale)
         // The input method works out which touches are the keyboard's after each layout.
         if (open != (popup != null)) requestLayout()
         invalidate()
@@ -116,10 +116,10 @@ class KeyboardView(context: Context, private val model: KeyboardModel, private v
         val now = SystemClock.uptimeMillis()
         canvas.scale(density, density)
         val top = metrics.headroom
-        painter.background(canvas, Box(0.0, top, layout.width, height / density - top), layout.tray)
+        painter.background(canvas, Box(0.0, top, layout.width, height / density - top))
         model.rhymes.zip(layout.stripSlots).forEachIndexed { index, (word, slot) ->
             val pressed = touches.values.any { it is Touch.Strip && it.index == index }
-            painter.rhyme(canvas, word, slot, divider = index > 0, pressed, model.settings.cursive)
+            painter.rhyme(canvas, word, slot, divider = index > 0, pressed, model.settings.cursive, layout.metrics.scale)
         }
         var fading = false
         for (key in layout.keys) {
@@ -134,7 +134,7 @@ class KeyboardView(context: Context, private val model: KeyboardModel, private v
             val alpha = if (isDown(key.slot)) 1f else if (since == null) 0f else 1 - since / LIFT_FADES.toFloat()
             if (alpha > 0) painter.lifted(canvas, key, model, metrics, alpha.coerceAtMost(1f), layout.width)
         }
-        popup?.let { painter.popup(canvas, it, model.popupChoices, model.popupChoice, model.settings.cursive) }
+        popup?.let { painter.popup(canvas, it, model.popupChoices, model.popupChoice, model.settings.cursive, layout.metrics.scale) }
         if (fading) postInvalidateOnAnimation()
     }
 

@@ -18,7 +18,7 @@ import com.renaissance.montessorikeyboard.core.Palette
 import com.renaissance.montessorikeyboard.core.PlacedKey
 import com.renaissance.montessorikeyboard.core.PopupLayout
 
-/** Draws the keyboard's parts in dp: tray, tiles (face, edge, shadow), letters, beads, icons and the popup. */
+/** Draws the keyboard's parts in dp: panel, tiles (face, edge, shadow), letters, beads, icons and the popup. */
 internal class KeyboardPainter(assets: AssetManager, private val palette: Palette) {
     private val bold = Typeface.createFromAsset(assets, "AlloLearner-Bold.otf")
     private val medium = Typeface.createFromAsset(assets, "AlloLearner-Medium.otf")
@@ -36,25 +36,22 @@ internal class KeyboardPainter(assets: AssetManager, private val palette: Palett
         }
     private val gradients = mutableMapOf<Pair<Float, Boolean>, Shader>()
 
-    fun background(canvas: Canvas, panel: Box, tray: Box) {
+    /** The gray the wooden keys sit straight on, like the iOS panel. */
+    fun background(canvas: Canvas, panel: Box) {
         fill.color = palette.systemBand
         canvas.drawRect(panel.x.toFloat(), panel.y.toFloat(), panel.maxX.toFloat(), panel.maxY.toFloat(), fill)
-        round(canvas, tray, TRAY_RADIUS, palette.tray)
-        stroke.strokeWidth = 1f
-        stroke.color = palette.trayEdge
-        val lip = tray.grown(-0.5, -0.5)
-        canvas.drawRoundRect(
-            lip.x.toFloat(), lip.y.toFloat(), lip.maxX.toFloat(), lip.maxY.toFloat(), TRAY_RADIUS, TRAY_RADIUS, stroke)
     }
 
-    fun rhyme(canvas: Canvas, word: String, slot: Box, divider: Boolean, pressed: Boolean, cursive: Boolean) {
+    fun rhyme(
+        canvas: Canvas, word: String, slot: Box, divider: Boolean, pressed: Boolean, cursive: Boolean, scale: Double
+    ) {
         if (pressed) round(canvas, slot.grown(-4.0, -6.0), 7f, palette.chipTop)
         if (divider) {
             fill.color = palette.stripLine
             val x = slot.x.toFloat()
             canvas.drawRect(x - 0.5f, slot.midY.toFloat() - 12, x + 0.5f, slot.midY.toFloat() + 12, fill)
         }
-        letters(canvas, word, slot, 21.0, cursive)
+        letters(canvas, word, slot, 21 * scale, cursive)
     }
 
     fun key(canvas: Canvas, key: PlacedKey, model: KeyboardModel, metrics: Metrics, down: Boolean, flash: Float) {
@@ -93,7 +90,9 @@ internal class KeyboardPainter(assets: AssetManager, private val palette: Palett
         canvas.restoreToCount(layer)
     }
 
-    fun popup(canvas: Canvas, layout: PopupLayout, choices: List<String>, chosen: Int?, cursive: Boolean) {
+    fun popup(
+        canvas: Canvas, layout: PopupLayout, choices: List<String>, chosen: Int?, cursive: Boolean, scale: Double
+    ) {
         shadowed(12f, 6f, palette.popupShadow) { round(canvas, layout.frame, 12f, palette.popup) }
         choices.zip(layout.chips).forEachIndexed { index, (choice, chip) ->
             if (index == chosen) {
@@ -107,7 +106,7 @@ internal class KeyboardPainter(assets: AssetManager, private val palette: Palett
                 round(canvas, chip.copy(y = chip.y + 2), RADIUS, palette.tileEdge)
                 gradient(canvas, chip, RADIUS, function = false)
             }
-            letters(canvas, choice, chip, 20.0, cursive)
+            letters(canvas, choice, chip, 20 * scale, cursive)
         }
     }
 
@@ -115,14 +114,14 @@ internal class KeyboardPainter(assets: AssetManager, private val palette: Palett
         when (slot) {
             is KeySlot.Letter ->
                 letters(canvas, model.label(slot.letter), box, metrics.letterSize * zoom, model.settings.cursive)
-            is KeySlot.Digit -> digit(canvas, slot.digit, box, metrics.markSize * zoom, model.settings.beads)
+            is KeySlot.Digit -> digit(canvas, slot.digit, box, metrics.markSize * zoom, model.settings.beads, metrics.scale)
             is KeySlot.Mark -> plain(canvas, slot.mark, box, metrics.markSize * zoom, bold, palette.ink)
             KeySlot.Layer ->
-                plain(canvas, if (model.layer == KeyLayer.LETTERS) "123" else "abc", box, 15.0, medium, palette.keyInk)
-            KeySlot.Shift -> icon(canvas, if (model.capsLock) KeyIcons.capsLock else KeyIcons.shift, box)
-            KeySlot.Delete -> icon(canvas, KeyIcons.delete, box)
-            KeySlot.Globe -> icon(canvas, KeyIcons.globe, box)
-            KeySlot.Return -> icon(canvas, KeyIcons.enter(model.field.returnLook), box)
+                plain(canvas, if (model.layer == KeyLayer.LETTERS) "123" else "abc", box, 15 * metrics.scale, medium, palette.keyInk)
+            KeySlot.Shift -> icon(canvas, if (model.capsLock) KeyIcons.capsLock else KeyIcons.shift, box, metrics.scale)
+            KeySlot.Delete -> icon(canvas, KeyIcons.delete, box, metrics.scale)
+            KeySlot.Globe -> icon(canvas, KeyIcons.globe, box, metrics.scale)
+            KeySlot.Return -> icon(canvas, KeyIcons.enter(model.field.returnLook), box, metrics.scale)
             KeySlot.Space,
             KeySlot.Blank -> Unit
         }
@@ -166,16 +165,16 @@ internal class KeyboardPainter(assets: AssetManager, private val palette: Palett
     }
 
     /** The numeral with its beads under it. Every numeral sits at the same height, 0 included. */
-    private fun digit(canvas: Canvas, digit: Int, box: Box, size: Double, beads: Boolean) {
+    private fun digit(canvas: Canvas, digit: Int, box: Box, size: Double, beads: Boolean, scale: Double) {
         if (!beads) return plain(canvas, digit.toString(), box, size, bold, palette.ink)
-        val under = 3 + BeadStair.ROOM_UNDER_NUMERAL
+        val under = 3 + BeadStair.ROOM_UNDER_NUMERAL * scale
         plain(canvas, digit.toString(), box.copy(height = box.height - under), size, bold, palette.ink)
         val line = text.fontMetrics.run { descent - ascent }
         val top = box.midY.toFloat() - 1.5f + (line - under.toFloat()) / 2 + 3
-        val radius = (BeadStair.BEAD_SIZE / 2).toFloat()
+        val radius = (BeadStair.BEAD_SIZE / 2 * scale).toFloat()
         for ((x, y) in BeadStair.beads(digit)) {
-            val cx = (box.midX + x).toFloat() + radius
-            val cy = top + y.toFloat() + radius
+            val cx = (box.midX + x * scale).toFloat() + radius
+            val cy = top + (y * scale).toFloat() + radius
             fill.color = OPAQUE or if (digit == 7) BeadStair.SEVEN_RIM else BeadStair.colors[digit]
             canvas.drawCircle(cx, cy, radius, fill)
             if (digit == 7) {
@@ -188,10 +187,11 @@ internal class KeyboardPainter(assets: AssetManager, private val palette: Palett
     /** The baseline that puts the font's line box around a middle. */
     private fun baseline(middle: Float) = text.fontMetrics.run { middle - (ascent + descent) / 2 }
 
-    private fun icon(canvas: Canvas, glyph: KeyIcons.Glyph, box: Box) {
+    private fun icon(canvas: Canvas, glyph: KeyIcons.Glyph, box: Box, scale: Double) {
+        val size = glyph.scale * scale.toFloat()
         canvas.save()
-        canvas.translate(box.midX.toFloat() - glyph.width * glyph.scale / 2, box.midY.toFloat() - glyph.height * glyph.scale / 2)
-        canvas.scale(glyph.scale, glyph.scale)
+        canvas.translate(box.midX.toFloat() - glyph.width * size / 2, box.midY.toFloat() - glyph.height * size / 2)
+        canvas.scale(size, size)
         icon.strokeWidth = 1.8f / glyph.scale
         canvas.drawPath(glyph.path, icon)
         canvas.restore()
@@ -240,7 +240,6 @@ internal class KeyboardPainter(assets: AssetManager, private val palette: Palett
 
     private companion object {
         const val RADIUS = 7f
-        const val TRAY_RADIUS = Metrics.TRAY_RADIUS.toFloat()
 
         /** Cursive is drawn smaller than print so its loops fit the same tile. */
         const val CURSIVE_SCALE = 0.78
