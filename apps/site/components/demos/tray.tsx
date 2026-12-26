@@ -76,6 +76,8 @@ const press = {
 };
 
 const GAP = 6;
+/** The room at each side of the rows (KeyboardView.edgeMargin). */
+const EDGE = 7;
 const ROW_H = 46;
 const ROW_GAP = 11;
 const STRIP_H = 44;
@@ -110,7 +112,7 @@ type Key = {
  * wider keys in units, keys that fill sharing the spare room, the row centered. Blanks only hold room.
  */
 function layout(width: number, keys: Key[]) {
-  const W = width - 6;
+  const W = width - 2 * EDGE;
   const weights = keys.map((k) => k.w ?? 1);
   const inner = keys.map((k, i) => (k.parts ? Math.max(weights[i] - 1, 0) * GAP : 0));
   const gaps = GAP * (keys.length - 1) + inner.reduce((a, b) => a + b, 0);
@@ -124,7 +126,7 @@ function layout(width: number, keys: Key[]) {
     (k, i) => weights[i] * unit + inner[i] + (k.fills ? (spare * weights[i]) / fillWeight : 0),
   );
   const total = widths.reduce((a, b) => a + b, 0) + GAP * (keys.length - 1);
-  let x = 3 + (W - total) / 2;
+  let x = EDGE + (W - total) / 2;
 
   return keys.flatMap((k, i) => {
     const w = widths[i];
@@ -259,7 +261,7 @@ function rows(
       })),
     );
     out.push([..."-/:;()$&@"].map((s) => ({ id: s, kind: "mark", node: s })));
-    // Bare tray under shift, the marks across the letters' room, delete where it sits on the letters.
+    // An empty space under shift, the marks across the letters' room, delete where it sits on the letters.
     out.push([
       { id: "blank", w: fw, fills: true, kind: "blank", node: null },
       {
