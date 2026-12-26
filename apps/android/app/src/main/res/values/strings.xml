@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Montessori Keyboard</string>
+    <string name="subtype_english">English</string>
+    <string name="turn_on">1. Turn the keyboard on</string>
+    <string name="choose">2. Switch to it</string>
+    <string name="try_it">Try it here</string>
+    <string name="qwerty">QWERTY order</string>
+    <string name="cursive">Cursive letters</string>
+    <string name="capitals">Capitals with shift</string>
+    <string name="phonograms">Phonograms when a tile is held</string>
+    <string name="rhymes">Rhymes above the tiles</string>
+    <string name="beads">Beads on the numbers</string>
+    <string name="key_clicks">Key clicks</string>
+</resources>
