@@ -156,22 +156,22 @@ for n in (2, 3, 4, 5, 6, 8):
         on_a_tile,
     )
 
-# A pressed letter, digit or mark lifts a copy 1.35 times the key's height, its bottom 0.26 of the way down the key
-# (LiftedTile in Keys.swift). Over the top row it rises past the key by 1.09 times the tile height, into the strip
-# (44pt) and the tray's top inset (8pt) (KeyboardView.swift). Apple's keyboard extensions can't draw above their frame,
-# so any more is cut off. The tile is 46pt on iPhone and 60pt on iPad (KeyboardView.tileHeight).
-LIFT_H, LIFT_BOTTOM = RealVal(135) / 100, RealVal(26) / 100
-ROOM_ABOVE_TOP_ROW = 44 + 8
-tile = Real("tile")
-lift_fits = tile * LIFT_H - tile * LIFT_BOTTOM <= ROOM_ABOVE_TOP_ROW
+# A pressed letter, digit or mark lifts a copy as tall as the key and 1.45 times as wide, 0.1 of the key's height above
+# it, moved in from any edge it would cross (LiftedTilePlace in Keys.swift). Apple's keyboard extensions can't draw
+# outside their frame, so before the move an iPad's top row lost 14pt of it (ENG-2967) and any top row with the strip
+# off lost most of it. The tile is 43pt on iPhone and 60pt on iPad (KeyboardView.tileHeight), and the top row starts at
+# least 5pt down (topInset, with the strip off).
+tile, key_x, key_y, key_w, board = Real("tile"), Real("key_x"), Real("key_y"), Real("key_w"), Real("board")
+lift_w = key_w * RealVal(145) / 100
+lift_wants_x = key_x + (key_w - lift_w) / 2
+lift_wants_y = key_y - tile * RealVal(11) / 10
+at_most_right = If(lift_wants_x <= board - lift_w, lift_wants_x, board - lift_w)
+lift_x = If(at_most_right >= 0, at_most_right, RealVal(0))
+lift_y = If(lift_wants_y >= 0, lift_wants_y, RealVal(0))
+on_the_board = And(tile > 0, key_w > 0, lift_w <= board, key_x >= 0, key_x + key_w <= board, key_y >= 5)
 
 print("Lifted tile")
-check("iPhone, strip on: a top-row tile's lifted copy stays inside the keyboard", lift_fits, tile == 46)
-check(
-    "iPad, strip on, open (ENG-2967): a top-row tile's lifted copy stays inside the keyboard",
-    lift_fits,
-    tile == 60,
-    expect_counterexample=True,
-)
+check("a lifted copy stays inside the keyboard's top and sides", And(lift_y >= 0, lift_x >= 0, lift_x + lift_w <= board), on_the_board)
+check("a lifted copy never drops below its key", lift_y + tile <= key_y + tile, on_the_board)
 
 sys.exit(1 if failures else 0)

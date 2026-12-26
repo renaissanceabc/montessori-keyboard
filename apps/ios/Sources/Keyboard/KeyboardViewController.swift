@@ -70,8 +70,13 @@ final class KeyboardViewController: UIInputViewController {
             forName: .NSExtensionHostDidBecomeActive, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
-                self?.reassertHeight()
-                self?.stopDelayingTouches()
+                guard let self else { return }
+                // The keyboard can stay up while the child's grown-up changes a setting in the app and comes back,
+                // with no viewWillAppear, so this is when it finds out.
+                self.reloadSettings()
+                self.model?.refresh()
+                self.reassertHeight()
+                self.stopDelayingTouches()
             }
         }
 
@@ -85,14 +90,12 @@ final class KeyboardViewController: UIInputViewController {
         super.viewWillAppear(animated)
         // Settings may have changed in the app since the keyboard last showed.
         guard let model else { return }
-        let settings = store.load()
-        if settings != model.settings { model.settings = settings }
+        reloadSettings()
         model.host = makeHost()
         // Keys read the host as they're built, so build once for this showing.
         builtFrame = nil
         redrawIfNeeded()
-        model.fit(to: field)
-        setHeight(keyboardHeight(for: settings))
+        model.open(on: field)
         hasAppeared = true
         view.setNeedsUpdateConstraints()
         if hasFullAccess { haptics.prepare() }
@@ -100,6 +103,14 @@ final class KeyboardViewController: UIInputViewController {
         // Tells the app whether Full Access is on: it can't find out itself.
         fullAccessReport.keyboardShowed(hasFullAccess: hasFullAccess)
         model.refresh()
+    }
+
+    /// Takes up whatever the app saved since, and the height that goes with it.
+    private func reloadSettings() {
+        guard let model else { return }
+        let settings = store.load()
+        if settings != model.settings { model.settings = settings }
+        setHeight(keyboardHeight(for: settings))
     }
 
     override func updateViewConstraints() {
@@ -277,6 +288,7 @@ final class KeyboardViewController: UIInputViewController {
             insert: { proxy.insertText($0) },
             deleteBackward: { proxy.deleteBackward() },
             textBeforeCursor: { proxy.documentContextBeforeInput ?? "" },
+            hasSelection: { !(proxy.selectedText ?? "").isEmpty },
             nextKeyboard: { [weak self] in self?.advanceToNextInputMode() },
             // The system takes the globe's touches: a tap moves on, a hold lists every keyboard.
             attachGlobe: { [weak self] control in
