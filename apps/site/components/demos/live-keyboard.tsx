@@ -27,6 +27,13 @@ export function LiveKeyboard() {
   const [caps, setCaps] = useState(false);
   const [popup, setPopup] = useState<{ letter: string; choices: string[] } | null>(null);
 
+  // With shift on the teams are capitalized, like the letter (Sh), as in the app.
+  const openTeams = (letter: string) =>
+    setPopup({
+      letter,
+      choices: [letter, ...PHONOGRAMS[letter]].map((c) => (caps ? capitalize(c) : c)),
+    });
+
   // A hold opens the teams, and the tap that ends it doesn't type the letter too.
   const timer = useRef(0);
   const held = useRef(false);
@@ -144,25 +151,30 @@ export function LiveKeyboard() {
                 onKey,
                 onDown: (id) => {
                   window.clearTimeout(timer.current);
-                  const teams = PHONOGRAMS[id];
+                  // A hold that ended off its key sent no tap, so the next key mustn't be taken for it.
+                  held.current = false;
 
-                  if (!teams || layer !== "letters") return;
+                  if (!PHONOGRAMS[id] || layer !== "letters") return;
                   timer.current = window.setTimeout(() => {
                     held.current = true;
-                    setPopup({ letter: id, choices: [id, ...teams] });
+                    openTeams(id);
                   }, HOLD_MS);
                 },
                 onUp: () => window.clearTimeout(timer.current),
                 onHold: (id) => {
                   keyed.current = id;
-                  setPopup({ letter: id, choices: [id, ...PHONOGRAMS[id]] });
+                  openTeams(id);
                 },
                 onWord: (w) => {
                   setPopup(null);
-                  setText((t) => t.replace(/\S*$/, w));
+                  // Cat gives Bat, as in the app.
+                  setText((t) =>
+                    t.replace(/\S*$/, (old) => (/^[A-Z]/.test(old) ? capitalize(w) : w)),
+                  );
                 },
                 onPick: (team) => {
                   held.current = false;
+                  setCaps(false);
                   type(team);
                 },
               }}
@@ -196,6 +208,8 @@ export function LiveKeyboard() {
     </figure>
   );
 }
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Two options side by side, like the companion app's settings. */
 function Choice<T extends string>({
