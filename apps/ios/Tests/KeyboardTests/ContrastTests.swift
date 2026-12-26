@@ -57,4 +57,11 @@ struct ContrastTests {
         #expect(Palette.for(.light, contrast: .increased).outline == Palette.mapleContrast.outline)
         #expect(Palette.for(.dark, contrast: .increased).outline == Palette.walnutContrast.outline)
     }
+
+    @Test func `the green of a number's units stands out on the panel like the letters do`() {
+        for palette in [Palette.maple, .walnut] { #expect(Self.ratio(palette.units, palette.systemBand) >= 3) }
+        for palette in [Palette.mapleContrast, .walnutContrast] {
+            #expect(Self.ratio(palette.units, palette.systemBand) >= 7)
+        }
+    }
 }
