@@ -12,7 +12,7 @@ import sys
 from z3 import And, If, Not, Or, Real, RealVal, Solver, sat
 
 SPACING = 6  # KeyRow.spacing
-SIDE = 7  # KeyboardView: 4pt tray margin + 3pt row padding, each side
+SIDE = 7  # KeyboardView.edgeMargin, each side
 WIDTHS = (320, 1400)  # narrowest iPhone to widest iPad, in points
 
 failures = 0
@@ -79,7 +79,7 @@ for order, fw in FUNCTION.items():
     # "Letter tiles never fill, so a tile is the same width in every row."
     top = keyrow(W, [1] * TOP_ROWS[order][0], [False] * TOP_ROWS[order][0])
     check(f"{order}: a letter tile is as wide in the last row as the top", letters[1][1] == top[0][1], in_range)
-    # Rows with a key that fills meet both edges of the tray.
+    # Rows with a key that fills meet both edges of the keyboard.
     check(
         f"{order}: the last row runs edge to edge",
         And(letters[0][0] == 0, letters[-1][0] + letters[-1][1] == W),
@@ -98,7 +98,8 @@ for globe in (False, True):
     )
 
 # The popup (PhonogramPopup.swift). Choices are a letter plus its teams: 2 to 8 with today's phonograms.
-CHIP, GAP, INSET, MARGIN = 38, 5, 6, 4
+# A chip is 38pt wide on iPhone and grows with the keys on iPad (KeyboardView.scale), so any width up to 50pt.
+CHIP, GAP, INSET, MARGIN = Real("chip"), 5, 6, 4
 
 
 def popup(anchor_mid, n, fixed):
@@ -125,7 +126,7 @@ def abs_(v):
 
 mid = Real("key_mid")
 unit = (W - SPACING * 9) / 10
-on_a_tile = And(mid >= SIDE + unit / 2, mid <= width - SIDE - unit / 2)
+on_a_tile = And(CHIP >= 38, CHIP <= 50, mid >= SIDE + unit / 2, mid <= width - SIDE - unit / 2)
 
 print("Phonogram popup")
 for n in (2, 3, 4, 5, 6, 8):
@@ -156,22 +157,29 @@ for n in (2, 3, 4, 5, 6, 8):
         on_a_tile,
     )
 
-# A pressed letter, digit or mark lifts a copy as tall as the key and 1.45 times as wide, 0.1 of the key's height above
-# it, moved in from any edge it would cross (LiftedTilePlace in Keys.swift). Apple's keyboard extensions can't draw
-# outside their frame, so before the move an iPad's top row lost 14pt of it (ENG-2967) and any top row with the strip
-# off lost most of it. The tile is 43pt on iPhone and 60pt on iPad (KeyboardView.tileHeight), and the top row starts at
-# least 5pt down (topInset, with the strip off).
-tile, key_x, key_y, key_w, board = Real("tile"), Real("key_x"), Real("key_y"), Real("key_w"), Real("board")
-lift_w = key_w * RealVal(145) / 100
-lift_wants_x = key_x + (key_w - lift_w) / 2
-lift_wants_y = key_y - tile * RealVal(11) / 10
-at_most_right = If(lift_wants_x <= board - lift_w, lift_wants_x, board - lift_w)
-lift_x = If(at_most_right >= 0, at_most_right, RealVal(0))
-lift_y = If(lift_wants_y >= 0, lift_wants_y, RealVal(0))
-on_the_board = And(tile > 0, key_w > 0, lift_w <= board, key_x >= 0, key_x + key_w <= board, key_y >= 5)
+# A pressed letter, digit or mark lifts a copy as tall as its key and 1.45 times as wide, a tenth of the key above it,
+# moved in from the keyboard's top and sides when it would pass them (LiftLayout in Keys.swift). A keyboard can't draw
+# outside its frame, so anything past it is cut off.
+LIFT_W, LIFT_UP = RealVal(145) / 100, RealVal(11) / 10
+key_x, key_y, key_w, key_h = Real("key_x"), Real("key_y"), Real("key_w"), Real("key_h")
+a_tile = And(key_x >= SIDE, key_w > 0, key_w <= unit, key_x + key_w <= width - SIDE, key_y >= 0, key_h > 0)
+lift_w = key_w * LIFT_W
+x0 = key_x + key_w / 2 - lift_w / 2
+y0 = key_y - key_h * LIFT_UP
+x1 = If(x0 > width - lift_w, width - lift_w, x0)
+lift_x, lift_y = If(x1 < 0, 0, x1), If(y0 < 0, 0, y0)
 
 print("Lifted tile")
-check("a lifted copy stays inside the keyboard's top and sides", And(lift_y >= 0, lift_x >= 0, lift_x + lift_w <= board), on_the_board)
-check("a lifted copy never drops below its key", lift_y + tile <= key_y + tile, on_the_board)
+ON_IPAD = And(key_y == 52, key_h == 60, width >= 744)  # the top row, strip on
+check("iPad, before the fix: the copy stays below the keyboard's top", y0 >= 0, in_range, a_tile, ON_IPAD,
+      expect_counterexample=True)
+check("iPad, before the fix: the copy stays inside the keyboard's sides", x0 >= 0, in_range, a_tile, ON_IPAD,
+      expect_counterexample=True)
+check(
+    "after the fix: the copy stays inside the keyboard, any tile, any size, strip on or off",
+    And(lift_x >= 0, lift_x + lift_w <= width, lift_y >= 0),
+    in_range,
+    a_tile,
+)
 
 sys.exit(1 if failures else 0)

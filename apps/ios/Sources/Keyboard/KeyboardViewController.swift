@@ -237,7 +237,7 @@ final class KeyboardViewController: UIInputViewController {
     /// A 13-inch iPad gets the number row.
     private var numberRow: Bool { KeyboardView.numberRow(screen: screenSize) }
 
-    /// In portrait the tray runs under the side insets (the folded iPhone Duo's status column), and the strip keeps
+    /// In portrait the keys run under the side insets (the folded iPhone Duo's status column), and the strip keeps
     /// clear of them.
     private var underSideInsets: Bool { KeyboardView.runsUnderSideInsets(screen: screenSize) }
 
@@ -260,7 +260,7 @@ final class KeyboardViewController: UIInputViewController {
             numberRow: numberRow, split: split, stripInsets: stripInsets
         )
         // Never vertically: a top inset iOS hands the keyboard (seen after the host app comes back from the
-        // background) would push the tray down and leave blank panel above it.
+        // background) would push the keys down and leave blank panel above it.
         .ignoresSafeArea(.container, edges: underSideInsets ? .all : .vertical)
         .environment(\.palette, Palette.for(appearanceScheme))
         .environment(\.colorScheme, appearanceScheme)

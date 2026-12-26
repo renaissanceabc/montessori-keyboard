@@ -169,7 +169,7 @@ struct KeyButton<Label: View>: View {
             // The key can go away under the finger (another finger taps 123, or the globe key appears), and then no
             // end or cancel comes. Without this a held delete went on erasing with nothing pressing it.
             .onDisappear { cancel() }
-            // Over the keys beside it, where the popout has to overlap its own row (`LiftedTilePlace`).
+            // Over the keys beside it, where the popout has to overlap its own row (`LiftLayout`).
             .zIndex(pressed ? 1 : 0)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabel)
@@ -355,18 +355,20 @@ struct LiftOverlay<Content: View>: View {
 }
 
 /// The lifted copy of a pressed tile, as Apple's keyboard pops a key out: its own tile just above the key, which shows
-/// lit beneath it. As tall as the key and 1.45 times as wide. A keyboard can't draw outside its frame, so where there
-/// isn't room (the top row on iPad, or with the strip off) it comes down over the key instead of being cut off.
+/// lit beneath it. As tall as the key and 1.45 times as wide. A keyboard can't draw outside its own frame, so where
+/// there's no room above or beside the key the copy moves in and overlaps it instead of being cut off (`LiftLayout`).
 struct LiftedTile<Content: View>: View {
     @ViewBuilder var content: Content
     @Environment(\.palette) private var palette
+    @Environment(\.keyboardWidth) private var keyboardWidth
 
     var body: some View {
         GeometryReader { proxy in
-            let place = LiftedTilePlace.frame(key: proxy.size, keyboard: proxy.bounds(of: .named(KeyboardView.space)))
+            let key = proxy.frame(in: .named(KeyboardView.space))
+            let lift = LiftLayout.frame(over: key, keyboardWidth: keyboardWidth)
             let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
             content
-                .frame(width: place.width, height: place.height)
+                .frame(width: lift.width, height: lift.height)
                 .background {
                     shape.fill(
                         LinearGradient(
@@ -377,25 +379,31 @@ struct LiftedTile<Content: View>: View {
                         .offset(y: 2)
                         .shadow(color: palette.liftShadow, radius: 6, y: 4)
                 }
-                .position(x: place.midX, y: place.midY)
+                .position(x: lift.midX - key.minX, y: lift.midY - key.minY)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }
 
-/// Where a key's popout goes, in the key's own coordinates.
-enum LiftedTilePlace {
-    /// Centered just above the key, then moved in from any edge of the keyboard it would cross.
-    static func frame(key: CGSize, keyboard: CGRect?) -> CGRect {
-        let size = CGSize(width: key.width * 1.45, height: key.height)
-        var origin = CGPoint(x: (key.width - size.width) / 2, y: -key.height * 1.1)
-        if let keyboard {
-            origin.x = max(min(origin.x, keyboard.maxX - size.width), keyboard.minX)
-            origin.y = max(origin.y, keyboard.minY)
-        }
-        return CGRect(origin: origin, size: size)
+/// Where a pressed key's lifted copy sits, in the keyboard's coordinate space (`KeyboardView.space`): centered just
+/// above the key, but never past the keyboard's top or sides, where it would be cut off. That happens over the top
+/// row on iPad, over every top row with the strip off, and at the ends of a row wherever the tiles are wide.
+enum LiftLayout {
+    static let widthRatio: CGFloat = 1.45
+    static let gapRatio: CGFloat = 0.1
+
+    static func frame(over key: CGRect, keyboardWidth: CGFloat) -> CGRect {
+        let width = key.width * widthRatio
+        let x = max(min(key.midX - width / 2, keyboardWidth - width), 0)
+        let y = max(key.minY - key.height * (1 + gapRatio), 0)
+        return CGRect(x: x, y: y, width: width, height: key.height)
     }
+}
+
+extension EnvironmentValues {
+    /// The keyboard's width, so a lifted tile knows where it ends.
+    @Entry var keyboardWidth: CGFloat = .infinity
 }
 
 /// Shift, delete, 123, space and return: darker keys with an icon or a short word.
@@ -413,7 +421,7 @@ struct FunctionKey<Icon: View>: View {
         KeyButton(accessibilityLabel: accessibilityLabel, repeats: repeats, yields: yields, onTap: onTap) { pressed in
             TileFace(pressed: pressed, function: true, lit: highlighted) {
                 icon
-                    .font(.custom(TileFont.medium, fixedSize: 15))
+                    .font(.custom(TileFont.medium, fixedSize: 15 * KeyboardView.scale))
                     .foregroundStyle(palette.keyInk)
             }
         }
@@ -438,20 +446,37 @@ public enum KeyIcon {
             }
     }
 
-    @ViewBuilder public var image: some View {
+    /// The icon at its iPhone size.
+    public var image: some View { image(scale: 1) }
+
+    /// The icon, strokes and all, `scale` times its iPhone size: keys on iPad pass `KeyboardView.scale`.
+    @ViewBuilder func image(scale: CGFloat) -> some View {
         switch self {
-        case .shift: KeyGlyph(path: Self.shiftPath).frame(width: 22, height: 22)
-        case .capsLock: KeyGlyph(path: Self.capsLockPath).frame(width: 22, height: 22)
-        case .delete: KeyGlyph(path: Self.deletePath, box: CGSize(width: 26, height: 22)).frame(width: 25, height: 21)
+        case .shift: glyph(Self.shiftPath, size: CGSize(width: 22, height: 22), scale: scale)
+        case .capsLock: glyph(Self.capsLockPath, size: CGSize(width: 22, height: 22), scale: scale)
+        case .delete:
+            glyph(
+                Self.deletePath, box: CGSize(width: 26, height: 22), size: CGSize(width: 25, height: 21), scale: scale)
         case .returnKey:
-            KeyGlyph(path: Self.returnPath, box: CGSize(width: 24, height: 22), lineWidth: 1.9).frame(
-                width: 22, height: 20)
-        case .search: KeyGlyph(path: Self.searchPath, lineWidth: 1.9).frame(width: 21, height: 21)
-        case .send: KeyGlyph(path: Self.sendPath, lineWidth: 1.9).frame(width: 21, height: 21)
-        case .go: KeyGlyph(path: Self.goPath, lineWidth: 1.9).frame(width: 21, height: 21)
-        case .done: KeyGlyph(path: Self.donePath, lineWidth: 1.9).frame(width: 21, height: 21)
-        case .dismiss: KeyGlyph(path: Self.dismissPath, box: CGSize(width: 26, height: 24)).frame(width: 26, height: 24)
+            glyph(
+                Self.returnPath, box: CGSize(width: 24, height: 22), size: CGSize(width: 22, height: 20),
+                lineWidth: 1.9, scale: scale)
+        case .search: glyph(Self.searchPath, size: CGSize(width: 21, height: 21), lineWidth: 1.9, scale: scale)
+        case .send: glyph(Self.sendPath, size: CGSize(width: 21, height: 21), lineWidth: 1.9, scale: scale)
+        case .go: glyph(Self.goPath, size: CGSize(width: 21, height: 21), lineWidth: 1.9, scale: scale)
+        case .done: glyph(Self.donePath, size: CGSize(width: 21, height: 21), lineWidth: 1.9, scale: scale)
+        case .dismiss:
+            glyph(
+                Self.dismissPath, box: CGSize(width: 26, height: 24), size: CGSize(width: 26, height: 24), scale: scale)
         }
+    }
+
+    private func glyph(
+        _ path: @escaping @Sendable (inout Path) -> Void, box: CGSize = CGSize(width: 24, height: 24), size: CGSize,
+        lineWidth: CGFloat = 1.8, scale: CGFloat
+    ) -> some View {
+        KeyGlyph(path: path, box: box, lineWidth: lineWidth * scale)
+            .frame(width: size.width * scale, height: size.height * scale)
     }
 
     /// Shift with a bar under it, as Apple marks caps lock: M12 3 4 11h4.5v6h7v-6H20z, M8.5 21h7
@@ -592,7 +617,7 @@ struct GlobeKey: View {
         if let attach = host.attachGlobe {
             TileFace(pressed: pressed, function: true) {
                 Image(systemName: "globe")
-                    .font(.custom(TileFont.medium, fixedSize: 15))
+                    .font(.custom(TileFont.medium, fixedSize: 15 * KeyboardView.scale))
                     .foregroundStyle(palette.keyInk)
             }
             .accessibilityHidden(true)

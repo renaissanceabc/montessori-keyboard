@@ -73,19 +73,6 @@ struct KeyPressTests {
         #expect(steps == [0, 0, 2, -2])
     }
 
-    @Test func `the popout never crosses the keyboard's edges`() {
-        // An iPad's top left key: 68 by 60pt, 7pt in and 52pt down.
-        let key = CGSize(width: 68, height: 60)
-        let keyboard = CGRect(x: -7, y: -52, width: 820, height: 341)
-        let corner = LiftedTilePlace.frame(key: key, keyboard: keyboard)
-        #expect(keyboard.contains(corner) && corner.minY == -52 && corner.minX == -7)
-        let right = LiftedTilePlace.frame(key: key, keyboard: CGRect(x: -745, y: -52, width: 820, height: 341))
-        #expect(right.maxX == 75)
-        // With room all round it sits centered, just above the key.
-        let middle = LiftedTilePlace.frame(key: key, keyboard: CGRect(x: -300, y: -200, width: 820, height: 341))
-        #expect(near(middle.midX, 34) && near(middle.maxY, -6))
-    }
-
     @Test func `no run of touches leaves a key down or types twice`() {
         forAll(500) { random, seed in
             let repeats = Bool.random(using: &random)
