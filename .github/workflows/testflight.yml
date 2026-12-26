@@ -39,6 +39,15 @@ jobs:
       run:
         working-directory: apps/ios
     steps:
+      # The lanes sign and upload with the organization's secrets, so they only take reviewed code. This stops a
+      # run started from the wrong branch; it can't stop someone who edits this file on their own branch.
+      - name: Only from develop or main
+        if: github.ref != 'refs/heads/develop' && github.ref != 'refs/heads/main'
+        working-directory: .
+        run: |
+          echo "::error::Run TestFlight from develop or main, not $GITHUB_REF."
+          exit 1
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Select Xcode
