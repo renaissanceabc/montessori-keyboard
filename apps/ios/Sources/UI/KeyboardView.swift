@@ -177,6 +177,7 @@ public struct KeyboardView: View {
         .background(systemBackdrop ? .clear : palette.systemBand)
         .coordinateSpace(.named(Self.space))
         .environment(\.keyTurn, turn)
+        .environment(\.keyboardModel, model)
         .environment(\.keyboardWidth, width)
         .onGeometryChange(for: CGFloat.self) {
             $0.size.width

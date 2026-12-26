@@ -119,6 +119,9 @@ final class KeyTurn {
 extension EnvironmentValues {
     /// Shared by every key of one keyboard. `KeyboardView` sets it.
     @Entry var keyTurn: KeyTurn?
+    /// The keyboard a key is on, so it can click as the finger lands. The model itself rather than a closure, which
+    /// SwiftUI can't compare, so every key would redraw whenever the keyboard did. `KeyboardView` sets it.
+    @Entry var keyboardModel: KeyboardModel?
 }
 
 /// Press handling shared by every key: tap on release (like Apple's keyboard), an optional hold, and an optional
@@ -142,13 +145,14 @@ struct KeyButton<Label: View>: View {
     var onLift: (() -> Void)?
     @ViewBuilder var label: (_ pressed: Bool) -> Label
 
-    /// Resets by itself if the system cancels the touch, so a key never stays stuck down.
-    @GestureState private var pressed = false
+    /// The finger is on the key.
+    @State private var pressed = false
     @State private var press = KeyPress()
     @State private var timer: Task<Void, Never>?
     @State private var frame: CGRect = .zero
     @State private var id = UUID()
     @Environment(\.keyTurn) private var turn
+    @Environment(\.keyboardModel) private var keyboard
 
     var body: some View {
         label(pressed)
@@ -159,17 +163,12 @@ struct KeyButton<Label: View>: View {
                 frame = $0
             }
             .gesture(
-                DragGesture(minimumDistance: 0, coordinateSpace: .named(KeyboardView.space))
-                    .updating($pressed) { _, pressed, _ in pressed = true }
-                    .onChanged { value in
-                        if !press.down { begin() } else if press.held { onSlide?(value.location) }
-                    }
-                    .onEnded { _ in end() }
+                KeyTouch(
+                    onDown: { begin() },
+                    onMove: { if press.held { onSlide?($0) } },
+                    onUp: { end() },
+                    onCancel: { cancel() })
             )
-            .onChange(of: pressed) { _, isPressed in
-                // Cancelled by the system without an end: drop the press without typing.
-                if !isPressed, press.down { cancel() }
-            }
             // The key can go away under the finger (another finger taps 123, or the globe key appears), and then no
             // end or cancel comes. Without this a held delete went on erasing with nothing pressing it.
             .onDisappear { cancel() }
@@ -185,7 +184,10 @@ struct KeyButton<Label: View>: View {
 
     private func begin() {
         guard press.begin() else { return }
+        pressed = true
+        // The key before this one types first, then this one clicks.
         turn?.take(id, finish: yields ? { finishEarly() } : nil)
+        keyboard?.keyDown()
         if repeats {
             onTap()
             timer = Task {
@@ -209,6 +211,7 @@ struct KeyButton<Label: View>: View {
     }
 
     private func end() {
+        pressed = false
         stop()
         release(press.end(repeats: repeats))
     }
@@ -227,6 +230,7 @@ struct KeyButton<Label: View>: View {
     }
 
     private func cancel() {
+        pressed = false
         stop()
         press.cancel()
     }
@@ -742,32 +746,27 @@ struct SpaceKey: View {
 
     static let holdDelay: Duration = .milliseconds(400)
 
-    @GestureState private var pressed = false
+    @State private var pressed = false
     @State private var press = KeyPress()
     @State private var timer: Task<Void, Never>?
     @State private var slide = CursorSlide()
     @State private var id = UUID()
     @Environment(\.keyTurn) private var turn
+    @Environment(\.keyboardModel) private var keyboard
 
     var body: some View {
         TileFace(pressed: pressed && !tracking, function: true, lit: tracking) { Color.clear }
             .contentShape(Rectangle())
             .gesture(
-                DragGesture(minimumDistance: 0)
-                    .updating($pressed) { _, pressed, _ in pressed = true }
-                    .onChanged { value in
-                        if !press.down {
-                            begin(at: value.location.x)
-                        } else {
-                            let steps = slide.move(to: value.location.x, held: press.held)
-                            if steps != 0 { onMove(steps) }
-                        }
-                    }
-                    .onEnded { _ in end() }
+                KeyTouch(
+                    onDown: { begin() },
+                    onMove: { point in
+                        let steps = slide.move(to: point.x, held: press.held)
+                        if steps != 0 { onMove(steps) }
+                    },
+                    onUp: { end() },
+                    onCancel: { cancel() })
             )
-            .onChange(of: pressed) { _, isPressed in
-                if !isPressed, press.down { cancel() }
-            }
             .onDisappear { cancel() }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Space")
@@ -792,10 +791,12 @@ struct SpaceKey: View {
         onEnd()
     }
 
-    private func begin(at x: CGFloat) {
+    private func begin() {
         guard press.begin() else { return }
-        slide = CursorSlide(at: x)
+        pressed = true
+        slide = CursorSlide()
         turn?.take(id, finish: { finishEarly() })
+        keyboard?.keyDown()
         guard let onHold else { return }
         timer = Task {
             try? await Task.sleep(for: Self.holdDelay)
@@ -808,6 +809,7 @@ struct SpaceKey: View {
     }
 
     private func end() {
+        pressed = false
         stop()
         release(press.end(repeats: false))
     }
@@ -826,6 +828,7 @@ struct SpaceKey: View {
     }
 
     private func cancel() {
+        pressed = false
         stop()
         let held = press.held
         press.cancel()
