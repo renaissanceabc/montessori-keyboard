@@ -9,8 +9,8 @@ public struct KeyboardView: View {
     /// The keyboard extension shows the globe key only when the system asks for it.
     public var showsGlobe: Bool
     /// True in the keyboard extension, where iOS draws its own keyboard panel behind us (the same gray as the globe
-    /// strip below, light or dark with the host app). We leave it showing around the tray. The app has no such panel,
-    /// so it paints `palette.systemBand` in its place.
+    /// strip below, light or dark with the host app). The wooden keys sit straight on it, like Apple's. The app has no
+    /// such panel, so it paints `palette.systemBand` in its place.
     public var systemBackdrop: Bool
     /// 0 is the full keyboard; 1 is the Settings preview's compact size, with shorter tiles and tighter rows.
     /// Anything between eases from one to the other, so the preview can settle as the settings scroll.
@@ -22,7 +22,7 @@ public struct KeyboardView: View {
     /// iPad, where children type with one finger and the iPad flat.
     public var split: Bool
     /// Room the strip keeps clear at its sides: on the folded iPhone Duo, the status column down the screen's right
-    /// edge ends above the keyboard, so the tray runs under it, edge to edge, but the strip stays beside it.
+    /// edge ends above the keyboard, so the keys run under it, edge to edge, but the strip stays beside it.
     public var stripInsets: EdgeInsets
 
     /// On iPhone the keys are Apple's size, 43pt, and the whole keyboard is Apple's height (252pt with the strip, as
@@ -31,20 +31,20 @@ public struct KeyboardView: View {
     /// grows by `scale`.
     public static var tileHeight: CGFloat { isPad ? 60 : 43 }
     static var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
-    /// How much larger the letters, numerals and marks are than on iPhone.
+    /// How much larger everything drawn on the keys and the strip is than on iPhone: letters, numerals, marks, icons,
+    /// beads, rhymes and the phonogram popup.
     static var scale: CGFloat { isPad ? 60 / 46 : 1 }
     /// Apple's iPhone rows are 54pt apart; ours are a little closer (52pt), so the strip, which is as tall as
-    /// Apple's suggestion bar, and the tray's lip fit in Apple's height.
+    /// Apple's suggestion bar, fits in Apple's height.
     public static var rowSpacing: CGFloat { isPad ? 11 : 9 }
-    /// Space above the first row and below the last, inside the tray.
+    /// Space above the first row and below the last.
     public static var topInset: CGFloat { isPad ? 8 : 5 }
     public static var bottomInset: CGFloat { isPad ? 4 : 2 }
     /// Apple's suggestion bar is about this tall: the first key starts 52pt below the panel's top, as Apple's does.
     public static var stripHeight: CGFloat { isPad ? 44 : 42 }
-    /// The wooden tray sits inside the system panel: this much panel shows at its sides and below it, and its corners
-    /// are rounded like the panel's, so it reads as a tray set on the panel rather than a square cut into it.
-    public static let trayMargin: CGFloat = 4
-    public static let trayRadius: CGFloat = 14
+    /// The room kept clear at the sides of the keys and below them.
+    public static let edgeMargin: CGFloat = 7
+    public static let bottomMargin: CGFloat = 4
     /// The phonogram popup's opening: a strong ease-out, so it moves the moment the hold lands.
     static let popupOpening = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.16)
 
@@ -62,7 +62,7 @@ public struct KeyboardView: View {
             height: Double(screen.height))
     }
 
-    /// Whether to run the tray under the screen's side insets: in portrait, where the folded iPhone Duo's status
+    /// Whether to run the keys under the screen's side insets: in portrait, where the folded iPhone Duo's status
     /// column ends above the keyboard, as Apple's keyboard does. On its side a phone's insets are the sensor housing
     /// and the keys stay clear of them, except on the open iPhone Duo, whose side inset is the same status column, so
     /// the two halves sit evenly in both corners.
@@ -82,6 +82,7 @@ public struct KeyboardView: View {
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var width: CGFloat = 375
+    @State private var turn = KeyTurn()
 
     public init(
         model: KeyboardModel, showsGlobe: Bool = false, systemBackdrop: Bool = false, compact: CGFloat = 0,
@@ -101,7 +102,7 @@ public struct KeyboardView: View {
     {
         let c = min(max(compact, 0), 1)
         let count: CGFloat = numberRow ? 5 : 4
-        let rows = count * tile(at: c) + (count - 1) * rowGap(at: c) + topInset + bottomInset + trayMargin
+        let rows = count * tile(at: c) + (count - 1) * rowGap(at: c) + topInset + bottomInset + bottomMargin
         return rows + (settings.strip == .off ? 0 : stripHeight)
     }
 
@@ -119,7 +120,7 @@ public struct KeyboardView: View {
                     // there, and the left thumb, where a word starts, reaches it.
                     .frame(width: split ? halfWidth : nil)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.leading, split ? Self.trayMargin : 0)
+                    .padding(.leading, split ? Self.edgeMargin : 0)
                     .padding(.leading, stripInsets.leading)
                     .padding(.trailing, stripInsets.trailing)
             }
@@ -129,8 +130,8 @@ public struct KeyboardView: View {
                     Spacer(minLength: 0)
                     half(left: false)
                 }
-                .padding(.horizontal, Self.trayMargin)
-                .padding(.bottom, Self.trayMargin)
+                .padding(.horizontal, Self.edgeMargin)
+                .padding(.bottom, Self.bottomMargin)
             } else {
                 VStack(spacing: Self.rowGap(at: compact)) {
                     switch model.layer {
@@ -139,12 +140,9 @@ public struct KeyboardView: View {
                     }
                     bottomRow
                 }
-                .padding(.horizontal, 3)
+                .padding(.horizontal, Self.edgeMargin)
                 .padding(.top, Self.topInset)
-                .padding(.bottom, Self.bottomInset)
-                .background(tray)
-                .padding(.horizontal, Self.trayMargin)
-                .padding(.bottom, Self.trayMargin)
+                .padding(.bottom, Self.bottomInset + Self.bottomMargin)
             }
         }
         .overlay(alignment: .topLeading) {
@@ -177,6 +175,8 @@ public struct KeyboardView: View {
         }
         .background(systemBackdrop ? .clear : palette.systemBand)
         .coordinateSpace(.named(Self.space))
+        .environment(\.keyTurn, turn)
+        .environment(\.keyboardWidth, width)
         .onGeometryChange(for: CGFloat.self) {
             $0.size.width
         } action: {
@@ -186,22 +186,16 @@ public struct KeyboardView: View {
             model.trayLetter == nil ? .easeOut(duration: 0.1) : Self.popupOpening, value: model.trayLetter)
     }
 
-    /// The tray under the tiles: wood with a dark lip at its edge, so it ends cleanly against the gray panel.
-    private var tray: some View {
-        let shape = RoundedRectangle(cornerRadius: Self.trayRadius, style: .continuous)
-        return shape.fill(palette.tray)
-            .overlay(shape.strokeBorder(palette.trayEdge, lineWidth: 1))
-    }
-
     private var popupLayout: PopupLayout {
-        PopupLayout(anchor: model.trayAnchor, count: model.trayChoices.count, width: width)
+        PopupLayout(
+            anchor: model.trayAnchor, count: model.trayChoices.count, width: width, scale: Self.scale)
     }
 
     // MARK: Letters
 
     @ViewBuilder private var letterRows: some View {
-        // Without capitals there's no shift tile at all, just bare tray where it sat, so delete and the letters keep
-        // their places (`KeyboardRows`).
+        // Without capitals there's no shift tile at all, just an empty space where it sat, so delete and the letters
+        // keep their places (`KeyboardRows`).
         let rows = KeyboardRows.letters(
             order: model.settings.order, capitals: model.settings.capitalsWithShift, numberRow: numberRow)
         ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
@@ -221,12 +215,12 @@ public struct KeyboardView: View {
         return layer + [bottomKeys]
     }
 
-    /// Each half is a little over a third of the screen, 340pt at most, like Apple's: about 240pt on the open Duo in
-    /// portrait (tiles about 42pt wide, wider than an iPhone’s 33pt) and 340pt on its side, with the middle left to
+    /// Each half is a little over a third of the screen, 334pt at most, like Apple's: about 235pt on the open Duo in
+    /// portrait (tiles about 42pt wide, wider than an iPhone’s 33pt) and 334pt on its side, with the middle left to
     /// the system's panel.
-    private var halfWidth: CGFloat { min(width * 0.36, 340) }
+    private var halfWidth: CGFloat { min(width * 0.36, 340) - 6 }
 
-    /// One half of the split keyboard on its own tray, on a five-tile grid.
+    /// One half of the split keyboard, on a five-tile grid.
     private func half(left: Bool) -> some View {
         VStack(spacing: Self.rowGap(at: compact)) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
@@ -234,10 +228,8 @@ public struct KeyboardView: View {
                 keyRow(left ? halves.left : halves.right, columns: 5)
             }
         }
-        .padding(.horizontal, 3)
         .padding(.top, Self.topInset)
         .padding(.bottom, Self.bottomInset)
-        .background(tray)
         .frame(width: halfWidth)
     }
 
@@ -270,6 +262,7 @@ public struct KeyboardView: View {
         case .layer:
             FunctionKey(
                 accessibilityLabel: model.layer == .letters ? "Numbers" : "Letters",
+                yields: false,
                 onTap: { model.toggleLayer() }
             ) {
                 Text(model.layer == .letters ? "123" : "abc")
@@ -277,7 +270,7 @@ public struct KeyboardView: View {
         case .globe: GlobeKey(host: model.host)
         case .dismiss:
             FunctionKey(accessibilityLabel: "Hide keyboard", onTap: { model.host.dismiss?() }) {
-                KeyIcon.dismiss.image
+                KeyIcon.dismiss.image(scale: Self.scale)
             }
         case .space:
             // Blank, like the canvas's space bar. Held, it moves the cursor.
@@ -290,7 +283,7 @@ public struct KeyboardView: View {
             )
         case .returnKey:
             FunctionKey(accessibilityLabel: model.field.returnLook.accessibilityLabel, onTap: { model.tapReturn() }) {
-                KeyIcon(model.field.returnLook).image
+                KeyIcon(model.field.returnLook).image(scale: Self.scale)
             }
         }
     }
@@ -309,7 +302,7 @@ public struct KeyboardView: View {
         )
         .accessibilityActions {
             if model.settings.phonograms {
-                ForEach(Phonograms.teams(for: Character(model.label(for: letter))), id: \.self) { team in
+                ForEach(model.teams(for: letter), id: \.self) { team in
                     Button(team) { model.tap(team: team) }
                 }
             }
@@ -322,20 +315,20 @@ public struct KeyboardView: View {
             highlighted: model.shifted,
             onTap: { model.tapShift() }
         ) {
-            (model.capsLock ? KeyIcon.capsLock : KeyIcon.shift).image
+            (model.capsLock ? KeyIcon.capsLock : KeyIcon.shift).image(scale: Self.scale)
         }
     }
 
     private var deleteKey: some View {
         FunctionKey(accessibilityLabel: "Delete", repeats: true, onTap: { model.tapDelete() }) {
-            KeyIcon.delete.image
+            KeyIcon.delete.image(scale: Self.scale)
         }
     }
 
     // MARK: Numbers
 
-    /// Bare tray where shift sits on the letters, then delete exactly where it is on the letters, so switching layers
-    /// never moves it (`KeyboardRows.numbers`).
+    /// An empty space where shift sits on the letters, then delete exactly where it is on the letters, so switching
+    /// layers never moves it (`KeyboardRows.numbers`).
     @ViewBuilder private var numberRows: some View {
         ForEach(
             Array(KeyboardRows.numbers(order: model.settings.order, numberRow: numberRow).enumerated()), id: \.offset

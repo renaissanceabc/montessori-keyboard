@@ -26,7 +26,7 @@ bun run --cwd apps/site test       # bun test: the sitemap and the keyboard's da
 | `vercel.json`                     | Security headers (a CSP that allows only this site), caching for the icons, the old `/guide` redirect, and the ignore step                                       |
 | `scripts/ignore-build.sh`         | Vercel's Ignored Build Step: deploys only when the site changed (see below)                                                                                      |
 
-The icons (`app/icon.png`, `app/apple-icon.png`, `app/favicon.ico`) come from `scripts/icons.py` (`bun run icons`); Next picks the files up by name. The trimmed Allo (`fonts/allo-site.woff2`) comes from `scripts/site-font.py` (`bun run site-font`).
+The icons (`app/icon.png`, `app/apple-icon.png`, `app/favicon.ico`) come from `scripts/icons.py` (`bun run icons`); Next picks the files up by name. The trimmed Allo (`fonts/allo-site.woff2`) comes from `scripts/site-font.py` (`bun run site-font`), and `test/font.test.ts` checks that it has every character the pages use.
 
 ## Deploys
 
@@ -39,9 +39,9 @@ Vercel builds only when the site changed. Before installing, it runs `scripts/ig
 
 ## Design decisions
 
-- **The product is the picture.** The demos are drawn in code, not screenshots: a phone with the keyboard up, where a finger types, holds a tile for its phonograms, swaps in a rhyme and opens 123. They're built with Stageshow (`components/stageshow`); its rules for framing and motion are in Galley's `.claude/skills/stageshow`. The phone runs off the top of the frame so the crop falls in the note and the tray is whole; each scene has a `compact` design for a phone-width column, and shows a still under reduced motion.
+- **The product is the picture.** The demos are drawn in code, not screenshots: a phone with the keyboard up, where a finger types, holds a tile for its phonograms, swaps in a rhyme and opens 123. They're built with Stageshow (`components/stageshow`); its rules for framing and motion are in Galley's `.claude/skills/stageshow`. The phone runs off the top of the frame so the crop falls in the note and the keyboard is whole; each scene has a `compact` design for a phone-width column, and shows a still under reduced motion.
 - **Galley's layout.** A sticky sidebar of pages (a bar across the top on a phone), one 600px column, sections under a small heading and a hairline.
-- **The moveable alphabet's palette.** Maple tiles (`#F8E7C9` to `#F0D8B0`, a `#CDAA78` edge) on a `#EADBC0` tray, on warm paper (`#FBF8F2`). Vowels `#1650B0`, consonants `#B3141A`. Dark mode is walnut, with sky-blue vowels and coral consonants, the same as the app.
+- **The moveable alphabet's palette.** Maple tiles (`#F8E7C9` to `#F0D8B0`, a `#CDAA78` edge) on the gray panel iOS draws behind a keyboard (`#D2D4DA`), on warm paper (`#FBF8F2`). Vowels `#1650B0`, consonants `#B3141A`. Dark mode is walnut, with sky-blue vowels and coral consonants, the same as the app.
 - **Allo** for everything, the font the print tiles use, with its single-storey a, tailed l and serifed I on. Playwrite US Trad only for cursive.
 - **Accessible.** Real headings, a skip link, a visible focus ring, and each demo is one image with a description of what it shows. Under `prefers-reduced-motion` the demos hold a still frame and the caret stops blinking.
 - **Nothing collected.** No cookies, analytics or third-party requests, matching the app's privacy policy.
