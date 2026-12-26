@@ -77,6 +77,23 @@ struct KeyboardModelTests {
         }
     }
 
+    /// VoiceOver and Voice Control can't tap shift twice in time, so they lock capitals with an action.
+    @Test func `caps lock in one step holds until shift, and needs capitals on`() {
+        var random = Seeded(seed: 1)
+        let (model, page) = Self.model(&random)
+        model.settings.capitalsWithShift = false
+        model.lockCapitals()
+        #expect(!model.capsLock && !model.shifted)
+        model.settings.capitalsWithShift = true
+        model.lockCapitals()
+        model.tap(letter: "a")
+        model.tap(letter: "b")
+        #expect(model.capsLock && page.text == "AB")
+        model.tapShift()
+        model.tap(letter: "c")
+        #expect(!model.capsLock && page.text == "ABc")
+    }
+
     @Test func `without capitals shift never lights and nothing types a capital`() {
         forAll { random, seed in
             let (model, page) = Self.model(&random)

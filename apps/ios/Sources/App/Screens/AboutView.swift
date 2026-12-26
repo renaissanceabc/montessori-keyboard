@@ -59,11 +59,15 @@ struct AboutView: View {
             SettingsRow(title: title) {
                 HStack(spacing: 6) {
                     Text(value).foregroundStyle(palette.muted)
-                    Image(systemName: "arrow.up.right").font(.caption.weight(.semibold)).foregroundStyle(palette.muted)
+                    Image(systemName: "arrow.up.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(palette.muted)
+                        .accessibilityHidden(true)
                 }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityInputLabels([title])
     }
 }
