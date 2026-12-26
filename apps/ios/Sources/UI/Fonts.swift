@@ -3,7 +3,8 @@ import SwiftUI
 import UIKit
 
 /// Allo for print letters, headings and every other line of text, Playwrite US Trad for cursive. Both are SIL Open
-/// Font License fonts, bundled in the app and the keyboard and listed under UIAppFonts.
+/// Font License fonts, bundled in the app and the keyboard and listed under UIAppFonts. The keyboard carries only what
+/// it draws: Medium, Bold and cursive (`keyboardFonts` in Project.swift, and its Info.plist).
 ///
 /// The Allo files are Allo Learner: Allo with its learner forms baked in by `scripts/learner-fonts.py`, a
 /// single-storey a (ss01), a tailed l (cv03) and a serifed I (cv04), so a child sees the same a on a tile, in the
@@ -39,6 +40,36 @@ public enum TileFont {
 
     /// Cursive is drawn smaller than print so its loops fit the same tile.
     static let cursiveScale: CGFloat = 0.78
+
+    /// `size`, or as much smaller as `text` needs to fit `width`: every letter shrinks together, so a long rhyme in a
+    /// narrow strip or a team in capitals keeps its shape instead of being cut off or spilling over its neighbor.
+    @MainActor
+    static func fitting(_ text: String, size: CGFloat, cursive: Bool, width: CGFloat) -> CGFloat {
+        let needed = widthPerPoint(of: text, cursive: cursive) * size
+        return needed > width && width > 0 ? size * width / needed : size
+    }
+
+    /// How wide `text` is for each point of a tile letter's size. Print is drawn a letter at a time, so it adds up the
+    /// letters; cursive is drawn joined. Cached, since the strip asks after every key.
+    @MainActor
+    private static func widthPerPoint(of text: String, cursive: Bool) -> CGFloat {
+        let key = WidthKey(text: text, cursive: cursive)
+        if let cached = widths[key] { return cached }
+        let size: CGFloat = 100
+        guard let font = UIFont(name: cursive ? Self.cursive : bold, size: cursive ? size * cursiveScale : size)
+        else { return 0 }
+        let runs = cursive ? [text] : text.map(String.init)
+        let width = runs.reduce(0) { $0 + ($1 as NSString).size(withAttributes: [.font: font]).width } / size
+        widths[key] = width
+        return width
+    }
+
+    private struct WidthKey: Hashable {
+        var text: String
+        var cursive: Bool
+    }
+
+    @MainActor private static var widths: [WidthKey: CGFloat] = [:]
 
     /// Two no-break spaces either side of cursive text. Playwrite's lead-ins and loops reach up to a third of an em
     /// past a letter's advance (f, j, l, b), and SwiftUI clips a Text's ink to its own bounds, so a bare letter

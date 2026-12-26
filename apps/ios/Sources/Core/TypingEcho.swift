@@ -9,6 +9,12 @@ public enum TypingEcho {
         if new.isEmpty { return old.count == 1 ? name(old) + " deleted" : "Cleared" }
         if new.hasPrefix(old) { return name(String(new.dropFirst(old.count))) }
         if old.hasPrefix(new) { return name(String(old.dropFirst(new.count))) + " deleted" }
+        // The Settings preview keeps only the end of a long page, so there a key also pushes letters off the front.
+        if old.count > 20 {
+            for dropped in 1...4 where new.hasPrefix(old.dropFirst(dropped)) {
+                return name(String(new.dropFirst(old.count - dropped)))
+            }
+        }
         // A rhyme or a changed letter: the word as it reads now.
         return new.split(whereSeparator: \.isWhitespace).last.map(String.init)
     }
