@@ -61,6 +61,8 @@ struct PhonogramPopup: View {
     var chosen: Int?
     var cursive: Bool
     var onPick: (Int) -> Void
+    /// VoiceOver's escape gesture closes the popup without typing.
+    var onClose: () -> Void
     @Environment(\.palette) private var palette
 
     var body: some View {
@@ -78,12 +80,18 @@ struct PhonogramPopup: View {
                 }
                 .buttonStyle(.plain)
                 .frame(width: chip.width, height: chip.height)
-                .accessibilityLabel(choice)
+                // Spelled out: VoiceOver would try to read "igh" or "ck" as a word.
+                .accessibilityLabel(Text(choice).speechSpellsOutCharacters())
+                .accessibilityInputLabels([choice])
+                .accessibilityAddTraits(chosen == index ? .isSelected : [])
                 .offset(x: chip.minX - layout.frame.minX, y: chip.minY - layout.frame.minY)
             }
         }
         .frame(width: layout.frame.width, height: layout.frame.height, alignment: .topLeading)
         .offset(x: layout.frame.minX, y: layout.frame.minY)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Letter teams")
+        .accessibilityAction(.escape) { onClose() }
     }
 }
 
@@ -108,6 +116,7 @@ private struct PopupChip: View {
                             colors: [palette.tileTop, palette.tileBottom], startPoint: .top, endPoint: .bottom))
                 }
             }
+            .tileOutline(palette, cornerRadius: 7)
             .background {
                 if !chosen { shape.fill(palette.tileEdge).offset(y: 2) }
             }

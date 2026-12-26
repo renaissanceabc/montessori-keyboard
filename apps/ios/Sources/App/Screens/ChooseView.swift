@@ -8,6 +8,7 @@ struct ChooseView: View {
     var next: () -> Void
     @Environment(AppModel.self) private var model
     @Environment(\.palette) private var palette
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 0) {
@@ -71,12 +72,15 @@ struct ChooseView: View {
     }
 
     private func question<Choices: View>(_ title: String, @ViewBuilder choices: () -> Choices) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        // Side by side, or one above the other at the accessibility text sizes, where half a phone is too narrow.
+        let layout =
+            typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(TileFont.text(13))
                 .foregroundStyle(palette.muted)
                 .accessibilityAddTraits(.isHeader)
-            HStack(spacing: 10) { choices() }
+            layout { choices() }
         }
     }
 }
@@ -88,6 +92,7 @@ struct ChoiceTile<Preview: View>: View {
     var action: () -> Void
     @ViewBuilder var preview: Preview
     @Environment(\.palette) private var palette
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button(action: action) {
@@ -100,12 +105,13 @@ struct ChoiceTile<Preview: View>: View {
                     Text(title)
                         .font(TileFont.text(15, weight: .semibold))
                         .foregroundStyle(palette.ink)
-                        .lineLimit(1)
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                         .minimumScaleFactor(0.8)
+                        .multilineTextAlignment(.leading)
                 }
             }
             .padding(10)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .background(palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -156,11 +162,14 @@ struct MiniTiles: View {
     }
 }
 
-/// A press that sinks a little, so a tap feels heard.
+/// A press that sinks a little, so a tap feels heard. With Reduce Motion it dims instead.
 struct PressScale: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .opacity(configuration.isPressed && reduceMotion ? 0.8 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }

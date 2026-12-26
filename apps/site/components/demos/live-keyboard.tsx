@@ -16,7 +16,7 @@ const LINE = 22;
 /**
  * Montessori Keyboard to try, on Overview: the same tray the demos draw, with real buttons. Tap the
  * tiles to type, hold one for its letter teams, tap a rhyme to swap it in, and 123 for the bead
- * keys. QWERTY or ABC and print or cursive switch underneath, as in the companion app.
+ * keys. On a computer's keyboard the up arrow holds a letter and Escape closes its teams. QWERTY or ABC and print or cursive switch underneath, as in the companion app.
  */
 export function LiveKeyboard() {
   const [before, setBefore] = useState("we went to the farm");
@@ -31,6 +31,24 @@ export function LiveKeyboard() {
   const timer = useRef(0);
   const held = useRef(false);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  // Teams opened with the up arrow take the focus, and give it back to their letter when they close.
+  const keyed = useRef<string | null>(null);
+  useEffect(() => {
+    const el = box.current;
+
+    if (!el || keyed.current === null) return;
+
+    if (popup) {
+      el.querySelector<HTMLElement>(".mk-pchip")?.focus();
+    } else {
+      // Only when closing it dropped the focus: someone who tabbed on to another key stays there.
+      if (document.activeElement === document.body) {
+        el.querySelector<HTMLElement>(`[data-key="${keyed.current}"]`)?.focus();
+      }
+      keyed.current = null;
+    }
+  }, [popup]);
 
   // The tray keeps its true size and scales down to fit a narrow column.
   const box = useRef<HTMLDivElement>(null);
@@ -106,6 +124,9 @@ export function LiveKeyboard() {
         <div
           ref={box}
           className="mk-live-fit"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setPopup(null);
+          }}
           style={{ height: trayHeight({ home: false }) * scale }}
         >
           <div style={{ transform: `scale(${scale})`, transformOrigin: "0 0", width: WIDTH }}>
@@ -132,6 +153,10 @@ export function LiveKeyboard() {
                   }, HOLD_MS);
                 },
                 onUp: () => window.clearTimeout(timer.current),
+                onHold: (id) => {
+                  keyed.current = id;
+                  setPopup({ letter: id, choices: [id, ...PHONOGRAMS[id]] });
+                },
                 onWord: (w) => {
                   setPopup(null);
                   setText((t) => t.replace(/\S*$/, w));
