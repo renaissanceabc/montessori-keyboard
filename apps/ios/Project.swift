@@ -6,7 +6,7 @@ let developmentTeam = "6P8L9SND3U"
 // Every bundle id and the App Group come from this prefix, the same way Flourish does it.
 let bundleIdPrefix = "com.renaissance.montessorikeyboard"
 let appGroupId = "group.\(bundleIdPrefix)"
-let marketingVersion = "1.0.0"
+let marketingVersion = "1.0.0"  // x-release-please-version
 
 let baseSettings: SettingsDictionary = [
     "SWIFT_VERSION": "6.0",
