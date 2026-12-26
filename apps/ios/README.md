@@ -23,7 +23,7 @@ The simulator needs no signing. To run on your own iPhone or iPad, set `developm
 
 ## TestFlight
 
-For maintainers: contributors don't need any of this, and the workflow can't run from a fork. The `TestFlight` workflow archives the app and the keyboard, signs them with [match](https://docs.fastlane.tools/actions/match/), and uploads the build. It's manual: run it from the Actions tab, or `gh workflow run testflight.yml --ref develop`. Internal testers get the build once Apple finishes processing it, usually 5 to 15 minutes later. Each build number is the UTC time of the run (`202611171430`); the version is `marketingVersion` in `Project.swift`.
+For maintainers: contributors don't need any of this, and the workflow can't run from a fork. The `TestFlight` workflow archives the app and the keyboard, signs them with [match](https://docs.fastlane.tools/actions/match/), and uploads the build. It's manual: run it from the Actions tab, or `gh workflow run testflight.yml --ref develop`. It only runs from `develop` or `main`. Internal testers get the build once Apple finishes processing it, usually 5 to 15 minutes later. Each build number is the UTC time of the run (`202611171430`); the version is `marketingVersion` in `Project.swift`.
 
 The lanes are in `fastlane/Fastfile`. `mise install` installs the Ruby they run on (the same as CI's), and `bundle install` here installs fastlane into `vendor/bundle`, never a system Ruby folder. Locally, `bundle exec fastlane release` does the same as the workflow, signed with your own keychain.
 
