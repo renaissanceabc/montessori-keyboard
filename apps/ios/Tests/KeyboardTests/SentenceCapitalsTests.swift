@@ -109,4 +109,28 @@ struct SentenceCapitalsTests {
         model.settings.capitalsWithShift = false
         #expect(!model.shifted)
     }
+
+    @Test func `selecting a word mid-sentence doesn't turn shift on`() {
+        let page = ModelTests.Page("The ")
+        var selected = false
+        var settings = ModelTests.settings()
+        settings.sentenceCapitals = true
+        var host = KeyboardHost.page(page)
+        host.hasSelection = { selected }
+        let model = KeyboardModel(settings: settings, host: host)
+        selected = true
+        model.refresh()
+        #expect(!model.shifted)
+        model.open(on: FieldTraits())
+        #expect(!model.shifted)
+    }
+
+    @Test func `the keyboard opens with shift on at the start of a sentence`() {
+        let page = ModelTests.Page("")
+        var settings = ModelTests.settings()
+        settings.sentenceCapitals = true
+        let model = KeyboardModel(settings: settings, host: .page(page))
+        model.open(on: FieldTraits())
+        #expect(model.shifted && !model.capsLock)
+    }
 }
