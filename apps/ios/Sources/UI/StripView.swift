@@ -155,7 +155,7 @@ struct StripView: View {
         ZStack(alignment: .leading) {
             Color.clear
             switch model.settings.strip {
-            case .rhymes: rhymes
+            case .rhymes, .puzzleWords: words
             case .letters: letters
             case .off: EmptyView()
             }
@@ -169,9 +169,9 @@ struct StripView: View {
         }
     }
 
-    /// Three rhymes in three equal slots, like the system suggestion bar. With none, the strip is blank.
-    @ViewBuilder private var rhymes: some View {
-        let words = model.rhymes
+    /// Three rhymes or puzzle words in three equal slots, like the system suggestion bar. With none, the strip is blank.
+    @ViewBuilder private var words: some View {
+        let words = model.stripWords
         if !words.isEmpty {
             HStack(spacing: 0) {
                 ForEach(0..<KeyboardModel.rhymeSlots, id: \.self) { index in
@@ -192,8 +192,13 @@ struct StripView: View {
             }
             .padding(.horizontal, Self.sideRoom)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(model.trailing.map { "Rhymes with \($0.word)" } ?? "Rhymes")
+            .accessibilityLabel(wordsLabel)
         }
+    }
+
+    private var wordsLabel: String {
+        guard !model.rhymes.isEmpty else { return "Puzzle words" }
+        return model.trailing.map { "Rhymes with \($0.word)" } ?? "Rhymes"
     }
 
     @ViewBuilder private var letters: some View {

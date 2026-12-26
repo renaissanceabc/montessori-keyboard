@@ -4,6 +4,8 @@ import Foundation
 public enum StripMode: String, Codable, CaseIterable, Sendable {
     /// Rhyming words to swap in for the word just typed.
     case rhymes
+    /// Puzzle words (the, was, said) that start like the word being typed, and its rhymes once it has some.
+    case puzzleWords
     /// The word just typed, one tile per letter. Tap a letter, then a tile, to change it.
     case letters
     /// Nothing. Just the tiles.

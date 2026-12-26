@@ -9,7 +9,7 @@ An open-source keyboard for iPhone and iPad, for young learners. It looks and wo
 - **It only types.** No grading, quizzes or locked letters. Capitals only if a grown-up turns on shift.
 - **Print or cursive** tiles, in Allo with its learner forms (single-storey a, tailed l) or Playwrite US Trad.
 - **Phonograms:** hold a tile to type its letter teams, like sh, ch, ai and igh.
-- **A strip above the tiles** that offers rhymes from the same word family, shows the last word as tiles to change one letter, or stays out of the way.
+- **A strip above the tiles** that offers rhymes from the same word family or puzzle words like _said_, shows the last word as tiles to change one letter, or stays out of the way.
 - **Bead colors on 123**, from the Montessori bead stair.
 - **Maple in light mode, walnut in dark.**
 - **A companion app** for grown-ups: setup, a live preview of every setting, and a blank pad to try it, behind a grown-ups gate.

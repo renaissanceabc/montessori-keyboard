@@ -191,6 +191,16 @@ public final class KeyboardModel {
         return WordFamilies.rhymes(for: trailing.word, limit: Self.rhymeSlots)
     }
 
+    /// What the strip's slots hold: rhymes, or in Puzzle words the puzzle words that start like the word being typed
+    /// when it has no rhymes. Never a word already finished with a space.
+    public var stripWords: [String] {
+        let rhymes = rhymes
+        guard settings.strip == .puzzleWords, rhymes.isEmpty, let trailing, trailing.trailingSpaces == 0 else {
+            return rhymes
+        }
+        return PuzzleWords.starting(with: trailing.word, limit: Self.rhymeSlots)
+    }
+
     public var family: String? {
         trailing.flatMap { WordFamilies.family(of: $0.word) }
     }
@@ -412,12 +422,13 @@ public final class KeyboardModel {
 
     // MARK: Strip
 
-    /// Swaps the word before the cursor for a rhyme, keeping its spaces and its capitals.
-    public func swap(to rhyme: String) {
+    /// Swaps the word before the cursor for one from the strip, a rhyme or a puzzle word, keeping its spaces and its
+    /// capitals.
+    public func swap(to choice: String) {
         guard let trailing else { return }
         host.click()
         for _ in 0..<trailing.deleteCount { host.deleteBackward() }
-        let word = trailing.matchingCase(rhyme)
+        let word = trailing.matchingCase(choice)
         host.insert(word + String(repeating: " ", count: trailing.trailingSpaces))
         say(word, ipa: false)
         refresh()
