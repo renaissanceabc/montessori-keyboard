@@ -202,6 +202,8 @@ struct SettingsView: View {
                 .opacity(min(max(scrolled / 16, 0), 1))
                 .allowsHitTesting(false)
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Keyboard preview")
             .accessibilitySortPriority(1)
     }
 
@@ -491,18 +493,21 @@ struct KeyboardStatusCard: View {
     private var check: some View {
         TextField(
             "", text: $checkText,
-            prompt: Text("Tap here and type with Montessori Keyboard to check").foregroundStyle(palette.muted)
+            prompt: Text("Tap here and type with Montessori Keyboard to check").foregroundStyle(palette.muted),
+            axis: .vertical
         )
         .font(TileFont.text(14))
         .focused($checking)
         .autocorrectionDisabled()
         .textInputAutocapitalization(.never)
         .padding(.horizontal, 12)
+        .padding(.vertical, 8)
         .frame(minHeight: 40)
         .background(palette.paper, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(palette.line) }
         .padding(.horizontal, 14)
         .padding(.bottom, 12)
         .accessibilityLabel("Check Full Access")
+        .accessibilityHint("Type here with Montessori Keyboard to check")
     }
 }
