@@ -13,9 +13,9 @@ public enum LetterSounds {
     /// IPA for phonograms a child can long-press.
     public static let teams: [String: String] = [
         "sh": "ʃʃʃ", "ch": "tʃ", "th": "θθθ", "wh": "wə", "ck": "kə", "ng": "ŋ", "nk": "ŋk", "qu": "kwə",
-        "ph": "fff", "kn": "nnn", "wr": "rrr", "gh": "gə", "tch": "tʃ",
+        "ph": "fff", "kn": "nnn", "wr": "rrr", "gh": "gə", "tch": "tʃ", "dge": "dʒ",
         "ai": "eɪ", "ay": "eɪ", "ar": "ɑr", "au": "ɔ", "aw": "ɔ", "ee": "iː", "ea": "iː", "er": "ɜr",
-        "ew": "uː", "igh": "aɪ", "ir": "ɜr", "ie": "aɪ", "oa": "oʊ", "oo": "uː", "or": "ɔr", "ou": "aʊ",
+        "ew": "uː", "ey": "iː", "igh": "aɪ", "ir": "ɜr", "ie": "aɪ", "oa": "oʊ", "oo": "uː", "or": "ɔr", "ou": "aʊ",
         "ow": "aʊ", "oi": "ɔɪ", "oy": "ɔɪ", "ur": "ɜr", "ue": "uː",
     ]
 
