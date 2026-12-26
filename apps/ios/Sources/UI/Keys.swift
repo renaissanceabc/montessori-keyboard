@@ -50,10 +50,15 @@ struct KeyPress: Equatable {
 
     private(set) var active = false
     private(set) var held = false
+    /// Already typed because another key went down (`finishEarly`), with the finger still on the key.
+    private(set) var spent = false
+
+    /// Whether the finger is still on the key, as far as the key knows.
+    var down: Bool { active || spent }
 
     /// The finger went down. False if a press is already under way.
     mutating func begin() -> Bool {
-        guard !active else { return false }
+        guard !down else { return false }
         active = true
         held = false
         return true
@@ -66,6 +71,7 @@ struct KeyPress: Equatable {
     }
 
     mutating func end(repeats: Bool) -> Release {
+        spent = false
         guard active else { return .none }
         let release: Release = repeats ? .none : held ? .lift : .tap
         active = false
@@ -73,11 +79,46 @@ struct KeyPress: Equatable {
         return release
     }
 
+    /// Another key went down before this one lifted: type it now, so letters land in the order they were pressed. The
+    /// lift that follows does nothing more. A held key (an open popup) keeps its hold.
+    mutating func finishEarly(repeats: Bool) -> Release {
+        guard active, repeats || !held else { return .none }
+        let release = end(repeats: repeats)
+        spent = true
+        return release
+    }
+
     /// The system cancelled the touch: drop the press without typing.
     mutating func cancel() {
         active = false
         held = false
+        spent = false
     }
+}
+
+/// The key pressed last and not yet lifted. When another key goes down, that one is finished first, as on Apple's
+/// keyboard: "c" then "a" types "ca" even if "a" lifts first, holding shift while tapping a letter capitalizes it, and
+/// delete stops repeating.
+@MainActor
+final class KeyTurn {
+    private var current: (id: UUID, finish: () -> Void)?
+
+    /// A key went down. `finish` types it early; nil for a key that must wait for its own lift.
+    func take(_ id: UUID, finish: (() -> Void)?) {
+        let earlier = current
+        current = finish.map { (id, $0) }
+        if let earlier, earlier.id != id { earlier.finish() }
+    }
+
+    /// The key lifted, was cancelled, or is held, so no other key should finish it.
+    func leave(_ id: UUID) {
+        if current?.id == id { current = nil }
+    }
+}
+
+extension EnvironmentValues {
+    /// Shared by every key of one keyboard. `KeyboardView` sets it.
+    @Entry var keyTurn: KeyTurn?
 }
 
 /// Press handling shared by every key: tap on release (like Apple's keyboard), an optional hold, and an optional
@@ -90,6 +131,9 @@ struct KeyButton<Label: View>: View {
     /// The key is on (shift), which VoiceOver says, since sight has only its paler face.
     var selected = false
     var repeats = false
+    /// Whether another key going down types this one at once (`KeyTurn`). Not 123: changing the layer would take the
+    /// other key away from under its finger.
+    var yields = true
     var onTap: () -> Void
     /// Gets the key's frame in the keyboard's coordinate space, so a popup can sit over it. Returns whether the hold
     /// opened anything: when it didn't (a letter with no teams), lifting still types the key.
@@ -103,6 +147,8 @@ struct KeyButton<Label: View>: View {
     @State private var press = KeyPress()
     @State private var timer: Task<Void, Never>?
     @State private var frame: CGRect = .zero
+    @State private var id = UUID()
+    @Environment(\.keyTurn) private var turn
 
     var body: some View {
         label(pressed)
@@ -116,14 +162,19 @@ struct KeyButton<Label: View>: View {
                 DragGesture(minimumDistance: 0, coordinateSpace: .named(KeyboardView.space))
                     .updating($pressed) { _, pressed, _ in pressed = true }
                     .onChanged { value in
-                        if !press.active { begin() } else if press.held { onSlide?(value.location) }
+                        if !press.down { begin() } else if press.held { onSlide?(value.location) }
                     }
                     .onEnded { _ in end() }
             )
             .onChange(of: pressed) { _, isPressed in
                 // Cancelled by the system without an end: drop the press without typing.
-                if !isPressed, press.active { cancel() }
+                if !isPressed, press.down { cancel() }
             }
+            // The key can go away under the finger (another finger taps 123, or the globe key appears), and then no
+            // end or cancel comes. Without this a held delete went on erasing with nothing pressing it.
+            .onDisappear { cancel() }
+            // Over the keys beside it, where the popout has to overlap its own row (`LiftLayout`).
+            .zIndex(pressed ? 1 : 0)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabel)
             .accessibilityInputLabels(inputLabels ?? [accessibilityLabel])
@@ -134,6 +185,7 @@ struct KeyButton<Label: View>: View {
 
     private func begin() {
         guard press.begin() else { return }
+        turn?.take(id, finish: yields ? { finishEarly() } : nil)
         if repeats {
             onTap()
             timer = Task {
@@ -148,15 +200,26 @@ struct KeyButton<Label: View>: View {
             timer = Task {
                 try? await Task.sleep(for: .milliseconds(400))
                 guard !Task.isCancelled, press.active else { return }
-                if onHold(frame) { press.hold() }
+                if onHold(frame) {
+                    press.hold()
+                    turn?.leave(id)
+                }
             }
         }
     }
 
     private func end() {
-        timer?.cancel()
-        timer = nil
-        switch press.end(repeats: repeats) {
+        stop()
+        release(press.end(repeats: repeats))
+    }
+
+    private func finishEarly() {
+        stop()
+        release(press.finishEarly(repeats: repeats))
+    }
+
+    private func release(_ release: KeyPress.Release) {
+        switch release {
         case .tap: onTap()
         case .lift: onLift?()
         case .none: break
@@ -164,9 +227,14 @@ struct KeyButton<Label: View>: View {
     }
 
     private func cancel() {
+        stop()
+        press.cancel()
+    }
+
+    private func stop() {
         timer?.cancel()
         timer = nil
-        press.cancel()
+        turn?.leave(id)
     }
 }
 
@@ -351,13 +419,17 @@ struct FunctionKey<Icon: View>: View {
     var accessibilityLabel: String
     var repeats = false
     var highlighted = false
+    /// See `KeyButton.yields`.
+    var yields = true
     var onTap: () -> Void
     @ViewBuilder var icon: Icon
     @Environment(\.palette) private var palette
 
     var body: some View {
-        KeyButton(accessibilityLabel: accessibilityLabel, selected: highlighted, repeats: repeats, onTap: onTap) {
-            pressed in
+        KeyButton(
+            accessibilityLabel: accessibilityLabel, selected: highlighted, repeats: repeats, yields: yields,
+            onTap: onTap
+        ) { pressed in
             TileFace(pressed: pressed, function: true, lit: highlighted) {
                 icon
                     .font(.custom(TileFont.medium, fixedSize: 15 * KeyboardView.scale))
@@ -630,8 +702,35 @@ final class GlobeControl: UIControl {
     }
 }
 
+/// How far the finger slid along a held space, in characters.
+struct CursorSlide: Equatable {
+    /// About a letter's width at Apple's pace, so a short slide moves a letter or two.
+    static let step: CGFloat = 9
+
+    /// Where the finger was when the cursor last moved.
+    private var anchor: CGFloat
+    private var finger: CGFloat
+
+    init(at x: CGFloat = 0) {
+        anchor = x
+        finger = x
+    }
+
+    /// The hold landed: count from where the finger is now, so sliding before it never makes the cursor jump.
+    mutating func hold() { anchor = finger }
+
+    /// The finger moved. Returns how many characters the cursor moves; before the hold lands, none.
+    mutating func move(to x: CGFloat, held: Bool) -> Int {
+        finger = x
+        guard held else { return 0 }
+        let steps = Int((x - anchor) / Self.step)
+        anchor += CGFloat(steps) * Self.step
+        return steps
+    }
+}
+
 /// The space bar. A tap types a space on lift. Held still for a moment (`holdDelay`), it lights up and turns into a
-/// trackpad, as on Apple's keyboard: sliding moves the cursor a character for every `step` points, and lifting types
+/// trackpad, as on Apple's keyboard: sliding moves the cursor (`CursorSlide`), and lifting types
 /// nothing. The system cancelling the touch ends it the same way.
 struct SpaceKey: View {
     var onTap: () -> Void
@@ -642,14 +741,13 @@ struct SpaceKey: View {
     var tracking: Bool
 
     static let holdDelay: Duration = .milliseconds(400)
-    /// About a letter's width at Apple's pace, so a short slide moves a letter or two.
-    static let step: CGFloat = 9
 
     @GestureState private var pressed = false
     @State private var press = KeyPress()
     @State private var timer: Task<Void, Never>?
-    /// Where the finger was when the cursor last moved.
-    @State private var anchor: CGFloat = 0
+    @State private var slide = CursorSlide()
+    @State private var id = UUID()
+    @Environment(\.keyTurn) private var turn
 
     var body: some View {
         TileFace(pressed: pressed && !tracking, function: true, lit: tracking) { Color.clear }
@@ -658,21 +756,19 @@ struct SpaceKey: View {
                 DragGesture(minimumDistance: 0)
                     .updating($pressed) { _, pressed, _ in pressed = true }
                     .onChanged { value in
-                        if !press.active {
+                        if !press.down {
                             begin(at: value.location.x)
-                        } else if press.held {
-                            let steps = Int((value.location.x - anchor) / Self.step)
-                            if steps != 0 {
-                                onMove(steps)
-                                anchor += CGFloat(steps) * Self.step
-                            }
+                        } else {
+                            let steps = slide.move(to: value.location.x, held: press.held)
+                            if steps != 0 { onMove(steps) }
                         }
                     }
                     .onEnded { _ in end() }
             )
             .onChange(of: pressed) { _, isPressed in
-                if !isPressed, press.active { cancel() }
+                if !isPressed, press.down { cancel() }
             }
+            .onDisappear { cancel() }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Space")
             .accessibilityInputLabels(["Space", "Space bar"])
@@ -698,20 +794,31 @@ struct SpaceKey: View {
 
     private func begin(at x: CGFloat) {
         guard press.begin() else { return }
-        anchor = x
+        slide = CursorSlide(at: x)
+        turn?.take(id, finish: { finishEarly() })
         guard let onHold else { return }
         timer = Task {
             try? await Task.sleep(for: Self.holdDelay)
             guard !Task.isCancelled, press.active else { return }
             press.hold()
+            slide.hold()
+            turn?.leave(id)
             onHold()
         }
     }
 
     private func end() {
-        timer?.cancel()
-        timer = nil
-        switch press.end(repeats: false) {
+        stop()
+        release(press.end(repeats: false))
+    }
+
+    private func finishEarly() {
+        stop()
+        release(press.finishEarly(repeats: false))
+    }
+
+    private func release(_ release: KeyPress.Release) {
+        switch release {
         case .tap: onTap()
         case .lift: onEnd()
         case .none: break
@@ -719,10 +826,15 @@ struct SpaceKey: View {
     }
 
     private func cancel() {
-        timer?.cancel()
-        timer = nil
+        stop()
         let held = press.held
         press.cancel()
         if held { onEnd() }
+    }
+
+    private func stop() {
+        timer?.cancel()
+        timer = nil
+        turn?.leave(id)
     }
 }

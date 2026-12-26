@@ -82,6 +82,7 @@ public struct KeyboardView: View {
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var width: CGFloat = 375
+    @State private var turn = KeyTurn()
 
     public init(
         model: KeyboardModel, showsGlobe: Bool = false, systemBackdrop: Bool = false, compact: CGFloat = 0,
@@ -175,6 +176,7 @@ public struct KeyboardView: View {
         }
         .background(systemBackdrop ? .clear : palette.systemBand)
         .coordinateSpace(.named(Self.space))
+        .environment(\.keyTurn, turn)
         .environment(\.keyboardWidth, width)
         .onGeometryChange(for: CGFloat.self) {
             $0.size.width
@@ -261,6 +263,7 @@ public struct KeyboardView: View {
         case .layer:
             FunctionKey(
                 accessibilityLabel: model.layer == .letters ? "Numbers" : "Letters",
+                yields: false,
                 onTap: { model.toggleLayer() }
             ) {
                 Text(model.layer == .letters ? "123" : "abc")
@@ -300,7 +303,7 @@ public struct KeyboardView: View {
         )
         .accessibilityActions {
             if model.settings.phonograms {
-                ForEach(Phonograms.teams(for: Character(model.label(for: letter))), id: \.self) { team in
+                ForEach(model.teams(for: letter), id: \.self) { team in
                     Button(team) { model.tap(team: team) }
                 }
             }
