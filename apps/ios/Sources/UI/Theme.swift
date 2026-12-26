@@ -14,12 +14,9 @@ extension Color {
     }
 }
 
-/// The two trays: maple in light mode, walnut in dark. Every color the keyboard and the app use comes from here.
+/// The two woods: maple in light mode, walnut in dark. Every color the keyboard and the app use comes from here.
 public struct Palette: Sendable {
-    public private(set) var tray: Color
-    /// The tray's lip where it meets the system panel.
-    public private(set) var trayEdge: Color
-    /// Stands in for the iOS keyboard panel (and the globe strip) where iOS doesn't draw it: the app's preview and Pad.
+    /// Stands in for the iOS keyboard panel the keys sit on where iOS doesn't draw it: the app's previews and Pad.
     public private(set) var systemBand: Color
     public private(set) var tileTop: Color
     public private(set) var tileBottom: Color
@@ -74,8 +71,6 @@ public struct Palette: Sendable {
     public private(set) var successBackground: Color
 
     public static let maple = Palette(
-        tray: Color(hex: 0xEADBC0),
-        trayEdge: Color(hex: 0xC9A97A),
         systemBand: Color(hex: 0xD2D4DA),
         tileTop: Color(hex: 0xF8E7C9),
         tileBottom: Color(hex: 0xF0D8B0),
@@ -119,8 +114,6 @@ public struct Palette: Sendable {
     )
 
     public static let walnut = Palette(
-        tray: Color(hex: 0x2A1D15),
-        trayEdge: Color(hex: 0x3B2A1E),
         systemBand: Color(hex: 0x202020),
         tileTop: Color(hex: 0x6E4C34),
         tileBottom: Color(hex: 0x5C3F2B),
@@ -166,7 +159,6 @@ public struct Palette: Sendable {
     /// Maple for iOS's Increase Contrast setting: every letter past 7:1 on its tile, and a line around every key.
     public static let mapleContrast: Palette = {
         var p = maple
-        p.trayEdge = Color(hex: 0x7A5A2E)
         p.tileTop = Color(hex: 0xFFF3DC)
         p.tileBottom = Color(hex: 0xFBE8C8)
         p.tileEdge = Color(hex: 0x7A5A2E)
@@ -190,7 +182,6 @@ public struct Palette: Sendable {
     /// Walnut for iOS's Increase Contrast setting, held to the same numbers as `mapleContrast`.
     public static let walnutContrast: Palette = {
         var p = walnut
-        p.trayEdge = Color(hex: 0xB08A66)
         p.tileTop = Color(hex: 0x4A3122)
         p.tileBottom = Color(hex: 0x3D281B)
         p.tileEdge = Color(hex: 0xB08A66)

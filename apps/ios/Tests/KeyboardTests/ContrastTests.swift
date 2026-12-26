@@ -39,12 +39,12 @@ struct ContrastTests {
                 for face in [palette.tileTop, palette.tileBottom, palette.chipTop] {
                     #expect(Self.ratio(ink, face) >= 7)
                 }
-                // Lit under a finger, and the rhymes on iOS's gray panel.
+                // Lit under a finger, and the letters the strip draws straight on iOS's gray panel.
                 #expect(Self.ratio(ink, palette.tilePressed) >= 4.5)
                 #expect(Self.ratio(ink, palette.systemBand) >= 4.5)
             }
             let outline = try #require(palette.outline)
-            #expect(Self.ratio(outline, palette.tray) >= 3)
+            #expect(Self.ratio(outline, palette.systemBand) >= 3)
             for text in [palette.muted, palette.ink2] { #expect(Self.ratio(text, palette.card) >= 7) }
             for part in [palette.switchOff, palette.chevron, palette.line] {
                 #expect(Self.ratio(part, palette.card) >= 3)

@@ -40,8 +40,8 @@ export default function Features() {
             settings.
           </li>
           <li>
-            <strong>Maple and walnut.</strong> Light tiles on a maple tray, or walnut when the
-            iPhone is in dark mode.
+            <strong>Maple and walnut.</strong> Light maple tiles, or walnut when the iPhone is in
+            dark mode.
           </li>
         </ul>
       </section>

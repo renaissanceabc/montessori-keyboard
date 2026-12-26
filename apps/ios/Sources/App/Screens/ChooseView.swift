@@ -85,7 +85,7 @@ struct ChooseView: View {
     }
 }
 
-/// One answer: a few tiles on a tray, and its name with a radio.
+/// One answer: a few tiles on the keyboard's gray, and its name with a radio.
 struct ChoiceTile<Preview: View>: View {
     var title: String
     var selected: Bool
@@ -99,7 +99,7 @@ struct ChoiceTile<Preview: View>: View {
             VStack(alignment: .leading, spacing: 10) {
                 preview
                     .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(palette.tray, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .background(palette.systemBand, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 HStack(spacing: 8) {
                     Radio(selected: selected)
                     Text(title)

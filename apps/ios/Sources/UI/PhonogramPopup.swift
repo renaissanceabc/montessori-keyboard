@@ -5,6 +5,7 @@ import SwiftUI
 /// near the right edge, around it).
 /// A keyboard can't draw above its own frame, so over the top row the popup stops at the keyboard's top edge.
 struct PopupLayout: Equatable {
+    /// A choice's size on iPhone. On iPad it grows with the keys (`KeyboardView.scale`).
     static let chip = CGSize(width: 38, height: 44)
     static let gap: CGFloat = 5
     static let inset: CGFloat = 6
@@ -13,13 +14,14 @@ struct PopupLayout: Equatable {
     let frame: CGRect
     let chips: [CGRect]
 
-    init(anchor: CGRect, count: Int, width: CGFloat) {
+    init(anchor: CGRect, count: Int, width: CGFloat, scale: CGFloat = 1) {
         let n = CGFloat(max(count, 1))
+        let chip = CGSize(width: Self.chip.width * scale, height: Self.chip.height * scale)
         let room = (width - 2 * Self.margin - 2 * Self.inset - (n - 1) * Self.gap) / n
-        let chipWidth = min(Self.chip.width, room)
+        let chipWidth = min(chip.width, room)
         let size = CGSize(
             width: n * chipWidth + (n - 1) * Self.gap + 2 * Self.inset,
-            height: Self.chip.height + 2 * Self.inset + 2
+            height: chip.height + 2 * Self.inset + 2
         )
         let x = min(max(anchor.midX - Self.inset - chipWidth / 2, Self.margin), width - Self.margin - size.width)
         let y = max(anchor.minY - 4 - size.height, 0)
@@ -29,7 +31,7 @@ struct PopupLayout: Equatable {
                 x: x + Self.inset + CGFloat(index) * (chipWidth + Self.gap),
                 y: y + Self.inset,
                 width: chipWidth,
-                height: Self.chip.height
+                height: chip.height
             )
         }
         // Near an edge the popup can't center on the key, so the letter takes whichever slot is nearest it and the
@@ -101,7 +103,7 @@ private struct PopupChip: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
-        ColoredWord(word: text, size: 20, cursive: cursive)
+        ColoredWord(word: text, size: 20 * KeyboardView.scale, cursive: cursive)
             .minimumScaleFactor(0.6)
             .padding(.bottom, 3)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
