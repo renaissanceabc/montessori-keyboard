@@ -513,7 +513,7 @@ export function SettingsScene() {
               <div className="mk-app-title">Settings</div>
               <div className="mk-preview">
                 <Tray
-                  width={SCREEN_W - 24 - 28}
+                  width={SCREEN_W - 24}
                   order={s.order}
                   cursive={s.cursive}
                   noStrip
