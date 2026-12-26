@@ -164,12 +164,13 @@ final class KeyboardViewController: UIInputViewController {
         model?.refresh()
     }
 
-    /// The field's kind, return key and smart quotes: they pick the layer it opens on, the marks beside space,
-    /// return's icon and whether ' curls.
+    /// The field's kind, return key, smart quotes and capitals: they pick the layer it opens on, the marks beside
+    /// space, return's icon, whether ' curls and whether a sentence starts with a capital.
     private var field: FieldTraits {
         FieldTraits(
             keyboardType: textDocumentProxy.keyboardType, returnKeyType: textDocumentProxy.returnKeyType,
-            smartQuotesType: textDocumentProxy.smartQuotesType)
+            smartQuotesType: textDocumentProxy.smartQuotesType,
+            autocapitalizationType: textDocumentProxy.autocapitalizationType)
     }
 
     override func viewWillLayoutSubviews() {

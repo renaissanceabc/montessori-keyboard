@@ -148,6 +148,9 @@ struct SettingsView: View {
                     title: "Letter shapes", selection: $model.settings.cursive,
                     options: [(false, "Print"), (true, "Cursive")])
                 ToggleRow(title: "Capitals with shift", isOn: $model.settings.capitalsWithShift)
+                if model.settings.capitalsWithShift {
+                    ToggleRow(title: "Start sentences with a capital", isOn: $model.settings.sentenceCapitals)
+                }
             }
             SettingsGroup(title: "Learning") {
                 ToggleRow(title: "Phonograms on long press", isOn: $model.settings.phonograms)

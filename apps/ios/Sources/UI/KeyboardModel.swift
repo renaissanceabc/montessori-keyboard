@@ -76,6 +76,11 @@ public final class KeyboardModel {
                 shifted = false
                 capsLock = false
             }
+            if settings.sentenceCapitals != oldValue.sentenceCapitals
+                || settings.capitalsWithShift != oldValue.capitalsWithShift
+            {
+                capitalizeSentence()
+            }
             if !settings.phonograms || settings.order != oldValue.order { closeTray() }
             if settings.strip != .letters { letGoOfLetter() }
         }
@@ -83,6 +88,8 @@ public final class KeyboardModel {
     @ObservationIgnored public var host: KeyboardHost
     public private(set) var layer: KeyLayer = .letters
     public private(set) var shifted = false
+    /// Shift is on because a sentence starts here, not because it was tapped, so it goes off when the cursor leaves.
+    @ObservationIgnored private var autoShifted = false
     /// Shift tapped twice quickly: capitals until shift is tapped again, as on Apple's keyboard.
     public private(set) var capsLock = false
     /// When shift last turned on, so a second tap soon after locks it.
@@ -127,12 +134,32 @@ public final class KeyboardModel {
         guard field != self.field else { return }
         let kindChanged = field.kind != self.field.kind
         self.field = field
-        guard kindChanged else { return }
+        guard kindChanged else {
+            capitalizeSentence()
+            return
+        }
         layer = field.kind == .number ? .numbers : .letters
         closeTray()
         shifted = false
         capsLock = false
         shiftedAt = nil
+        capitalizeSentence()
+    }
+
+    /// Turns shift on where a sentence starts, and back off when the cursor is no longer there. A shift the child
+    /// tapped, and caps lock, stay as they are.
+    private func capitalizeSentence() {
+        let starts =
+            settings.capitalsWithShift && settings.sentenceCapitals && field.sentenceCapitals
+            && SentenceStart.isNext(after: refreshedText ?? "")
+        if starts, !shifted {
+            shifted = true
+            autoShifted = true
+            shiftedAt = nil
+        } else if !starts, autoShifted {
+            if !capsLock { shifted = false }
+            autoShifted = false
+        }
     }
 
     // MARK: What the strip shows
@@ -169,6 +196,7 @@ public final class KeyboardModel {
         pieces = WordPieces.split(trailing?.word ?? "", keeping: pieces, typed: typedTeam)
         typedTeam = nil
         if selectedLetter != nil, trailing?.word != selectedWord { letGoOfLetter() }
+        capitalizeSentence()
     }
 
     // MARK: Keys
@@ -261,6 +289,7 @@ public final class KeyboardModel {
         host.click()
         closeTray()
         guard settings.capitalsWithShift else { return }
+        autoShifted = false
         if capsLock {
             capsLock = false
             shifted = false
@@ -327,8 +356,10 @@ public final class KeyboardModel {
         host.click()
         layer = layer == .letters ? .numbers : .letters
         closeTray()
-        // Caps lock holds across 123 and back, as on Apple's keyboard; a single shift lets go.
+        // Caps lock holds across 123 and back, as on Apple's keyboard; a single shift lets go, unless a sentence
+        // starts here.
         if !capsLock { shifted = false }
+        capitalizeSentence()
     }
 
     /// Digits and punctuation on the 123 layer.

@@ -127,6 +127,17 @@ struct AppleKeyboardTests {
         #expect(FieldTraits(keyboardType: .default, returnKeyType: .default).returnLook == .newline)
     }
 
+    @Test func `sentence capitals read from UIKit`() {
+        #expect(FieldTraits(keyboardType: nil, returnKeyType: nil).sentenceCapitals)
+        #expect(
+            FieldTraits(keyboardType: .default, returnKeyType: .default, autocapitalizationType: .sentences)
+                .sentenceCapitals)
+        let off = UITextAutocapitalizationType.none
+        #expect(
+            !FieldTraits(keyboardType: .default, returnKeyType: .default, autocapitalizationType: off).sentenceCapitals)
+        #expect(!FieldTraits(keyboardType: .emailAddress, returnKeyType: .default).sentenceCapitals)
+    }
+
     // MARK: Smart quotes (ENG-3426)
 
     @Test func `apostrophes and quotes curl like Apple's`() {
