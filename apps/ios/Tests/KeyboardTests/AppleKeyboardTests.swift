@@ -10,6 +10,8 @@ import UIKit
 struct AppleKeyboardTests {
     final class Page {
         var text = ""
+        /// Selected after `text`: the next delete takes it, as in a real field.
+        var selected = ""
     }
 
     static func model(capitals: Bool = true, cursor: ((Int) -> Void)? = nil) -> (KeyboardModel, Page) {
@@ -19,8 +21,15 @@ struct AppleKeyboardTests {
         settings.letterSounds = false
         let host = KeyboardHost(
             insert: { page.text += $0 },
-            deleteBackward: { if !page.text.isEmpty { page.text.removeLast() } },
+            deleteBackward: {
+                if !page.selected.isEmpty {
+                    page.selected = ""
+                } else if !page.text.isEmpty {
+                    page.text.removeLast()
+                }
+            },
             textBeforeCursor: { page.text },
+            hasSelection: { !page.selected.isEmpty },
             moveCursor: cursor,
             canSpeak: false
         )
@@ -82,7 +91,71 @@ struct AppleKeyboardTests {
         #expect(!model.capsLock && !model.shifted)
     }
 
+    @Test func `caps lock holds for teams and rhymes`() {
+        let (model, page) = Self.model()
+        model.tapShift(at: 10)
+        model.tapShift(at: 10.1)
+        for letter in "fi" { model.tap(letter: letter) }
+        model.hold(letter: "s")
+        #expect(model.trayChoices == ["S", "SH"])
+        model.pick(1)
+        #expect(page.text == "FISH")
+        model.swap(to: "dish")
+        #expect(page.text == "DISH")
+    }
+
+    @Test func `one shift still gives a team one capital`() {
+        let (model, page) = Self.model()
+        model.tapShift(at: 10)
+        model.hold(letter: "s")
+        #expect(model.trayChoices == ["S", "Sh"])
+        model.pick(1)
+        for letter in "ip" { model.tap(letter: letter) }
+        model.swap(to: "tip")
+        #expect(page.text == "Tip")
+    }
+
+    @Test func `turning capitals off closes a popup of capitals`() {
+        let (model, _) = Self.model()
+        model.tapShift(at: 10)
+        model.hold(letter: "s")
+        model.settings.capitalsWithShift = false
+        #expect(model.trayLetter == nil)
+    }
+
+    // MARK: Selected text
+
+    @Test func `with text selected the strip lets go of the word before it`() {
+        let (model, page) = Self.model()
+        page.text = "big "
+        model.refresh()
+        #expect(!model.rhymes.isEmpty)
+        page.selected = "cat"
+        model.refresh()
+        #expect(model.rhymes.isEmpty && model.trailing == nil)
+        model.swap(to: "dig")
+        #expect(page.text == "big " && page.selected == "cat")
+        page.selected = ""
+        model.refresh()
+        #expect(model.trailing?.word == "big")
+    }
+
     // MARK: Fitting the field
+
+    @Test func `showing again opens fresh, on the layer the field asks for`() {
+        let (model, _) = Self.model(cursor: { _ in })
+        model.tapShift(at: 10)
+        model.tapShift(at: 10.1)
+        model.hold(letter: "s")
+        model.open(on: FieldTraits())
+        #expect(!model.shifted && !model.capsLock && model.trayLetter == nil)
+        model.toggleLayer()
+        model.beginTrackpad()
+        model.open(on: FieldTraits())
+        #expect(model.layer == .letters && !model.trackpad)
+        model.open(on: FieldTraits(kind: .number))
+        #expect(model.layer == .numbers)
+    }
 
     @Test func `a number field opens on 123 and a text field on the letters`() {
         let (model, _) = Self.model()
@@ -114,6 +187,7 @@ struct AppleKeyboardTests {
         #expect(FieldTraits(keyboardType: .numberPad, returnKeyType: .default).kind == .number)
         #expect(FieldTraits(keyboardType: .decimalPad, returnKeyType: .default).kind == .number)
         #expect(FieldTraits(keyboardType: .phonePad, returnKeyType: .default).kind == .number)
+        #expect(FieldTraits(keyboardType: .numbersAndPunctuation, returnKeyType: .default).kind == .number)
         #expect(FieldTraits(keyboardType: .emailAddress, returnKeyType: .default).kind == .email)
         #expect(FieldTraits(keyboardType: .URL, returnKeyType: .go).kind == .web)
         #expect(FieldTraits(keyboardType: .webSearch, returnKeyType: .default).kind == .web)

@@ -10,7 +10,7 @@ extension FieldTraits {
     ) {
         let kind: FieldKind =
             switch keyboardType ?? .default {
-            case .numberPad, .decimalPad, .phonePad, .asciiCapableNumberPad: .number
+            case .numberPad, .decimalPad, .phonePad, .asciiCapableNumberPad, .numbersAndPunctuation: .number
             case .emailAddress: .email
             case .URL, .webSearch: .web
             default: .text

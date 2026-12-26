@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import MontessoriUI
@@ -6,6 +7,71 @@ import Testing
 /// a lifted or cancelled press is never left down, a cancelled press never types, and a press types at most once.
 struct KeyPressTests {
     enum Event: CaseIterable { case begin, hold, end, cancel }
+
+    @Test func `a key finished early types once, and not again when its finger lifts or moves`() {
+        var press = KeyPress()
+        _ = press.begin()
+        let early = press.finishEarly(repeats: false)
+        #expect(early == .tap && press.down)
+        // The finger is still down: a wobble must not start a new press.
+        let again = press.begin()
+        #expect(!again)
+        let lift = press.end(repeats: false)
+        #expect(lift == .none && !press.down)
+        let next = press.begin()
+        #expect(next)
+    }
+
+    @Test func `finishing early leaves an open popup held and stops a repeating delete`() {
+        var letter = KeyPress()
+        _ = letter.begin()
+        letter.hold()
+        let early = letter.finishEarly(repeats: false)
+        let lift = letter.end(repeats: false)
+        #expect(early == .none && lift == .lift)
+
+        var delete = KeyPress()
+        _ = delete.begin()
+        delete.hold()
+        let stopped = delete.finishEarly(repeats: true)
+        #expect(stopped == .none && !delete.active && !delete.held)
+    }
+
+    @Test func `a cancel after finishing early frees the key`() {
+        var press = KeyPress()
+        _ = press.begin()
+        _ = press.finishEarly(repeats: false)
+        press.cancel()
+        #expect(!press.down)
+    }
+
+    @MainActor
+    @Test func `a key going down finishes the one before it, once`() {
+        let turn = KeyTurn()
+        let (c, a, layer) = (UUID(), UUID(), UUID())
+        var typed = ""
+        turn.take(c) { typed += "c" }
+        turn.take(a) { typed += "a" }
+        #expect(typed == "c")
+        // The first key's late lift must not take the turn from the second.
+        turn.leave(c)
+        turn.take(layer, finish: nil)
+        #expect(typed == "ca")
+        // 123 waits for its own lift.
+        turn.take(c) { typed += "c" }
+        #expect(typed == "ca")
+        turn.leave(c)
+        turn.take(a) { typed += "a" }
+        #expect(typed == "ca")
+    }
+
+    @Test func `the cursor counts from where the finger was when space lit`() {
+        var slide = CursorSlide(at: 100)
+        var steps = [slide.move(to: 160, held: false)]
+        slide.hold()
+        for x in [161, 180, 159] as [CGFloat] { steps.append(slide.move(to: x, held: true)) }
+        #expect(steps == [0, 0, 2, -2])
+    }
 
     @Test func `no run of touches leaves a key down or types twice`() {
         forAll(500) { random, seed in
