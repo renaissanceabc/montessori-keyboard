@@ -28,7 +28,9 @@ struct WordFamiliesTests {
     @Test(arguments: [
         "cow", "bow", "how", "now", "toe", "snow", "grow", "ball", "call", "day", "play", "see", "tree", "boy",
         "fly", "my", "ice", "nice", "cake", "night", "king", "jump", "duck", "book", "moon", "boat", "eat", "car",
-        "down", "go",
+        "down", "go", "he", "we", "me", "to", "do", "who", "one", "green", "sleep", "street", "house", "home", "bear",
+        "pear", "hair", "sand", "hand", "girl", "shirt", "good", "could", "love", "mother", "never", "funny", "kitten",
+        "quick", "quack", "queen", "quit",
     ])
     func `common words a child types have rhymes`(word: String) {
         #expect(WordFamilies.rhymes(for: word, limit: 3).count >= 2, "\(word)")
@@ -46,6 +48,23 @@ struct WordFamiliesTests {
         // "-ea" in great and sweat isn't the "-eat" in seat.
         #expect(WordFamilies.family(of: "great") == nil)
         #expect(WordFamilies.family(of: "sweat") == nil)
+    }
+
+    /// "ing" and "ed" on the end of a word with y for its vowel aren't the "-ing" in king or the "-ed" in bed.
+    @Test(arguments: ["flying", "trying", "crying", "typing", "stylish", "typed", "Ryan", "Dylan"])
+    func `y inside a word is a vowel, so the letters after it are not a family`(word: String) {
+        #expect(WordFamilies.family(of: word) == nil)
+    }
+
+    @Test func `bear and near end alike but rhyme apart`() {
+        #expect(WordFamilies.rhymes(for: "bear", limit: 3) == ["pear", "wear", "swear"])
+        #expect(WordFamilies.rhymes(for: "near", limit: 3) == ["ear", "hear", "dear"])
+        #expect(WordFamilies.rhymes(for: "stone", limit: 3) == ["bone", "cone", "phone"])
+        #expect(WordFamilies.rhymes(for: "one", limit: 3) == ["done", "none"])
+    }
+
+    @Test func `every family has at least two rhymes to offer`() {
+        for (family, words) in WordFamilies.all { #expect(words.count >= 3, "\(family)") }
     }
 
     @Test(arguments: [

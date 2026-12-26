@@ -17,7 +17,7 @@ describe("the keyboard", () => {
     expect(rhymesFor("cat")).toEqual(["bat", "hat", "mat"]);
     expect(rhymesFor("sun")).toEqual(["bun", "fun", "run"]);
     expect(rhymesFor("xyz")).toEqual([]);
-    expect(rhymesFor("at")).toEqual([]);
+    expect(rhymesFor("at")).toEqual(["bat", "cat", "hat"]);
   });
 
   it("has a bead color for 1 to 10", () => {
