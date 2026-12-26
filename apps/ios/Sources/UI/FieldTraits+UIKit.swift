@@ -5,7 +5,8 @@ extension FieldTraits {
     /// Reads a field's traits as the text document proxy reports them. A trait the field doesn't set reads as plain
     /// text with a new line on return.
     public init(
-        keyboardType: UIKeyboardType?, returnKeyType: UIReturnKeyType?, smartQuotesType: UITextSmartQuotesType? = nil
+        keyboardType: UIKeyboardType?, returnKeyType: UIReturnKeyType?, smartQuotesType: UITextSmartQuotesType? = nil,
+        autocapitalizationType: UITextAutocapitalizationType? = nil
     ) {
         let kind: FieldKind =
             switch keyboardType ?? .default {
@@ -22,6 +23,9 @@ extension FieldTraits {
             case .done, .next, .continue, .emergencyCall: .done
             default: .newline
             }
-        self.init(kind: kind, returnLook: look, smartQuotes: smartQuotesType != .no)
+        self.init(
+            kind: kind, returnLook: look, smartQuotes: smartQuotesType != .no,
+            // Spelled out: a bare .none would be the optional's.
+            sentenceCapitals: autocapitalizationType != UITextAutocapitalizationType.none)
     }
 }
