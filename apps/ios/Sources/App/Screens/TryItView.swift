@@ -10,6 +10,34 @@ struct TryItView: View {
     @FocusState private var focused: Bool
 
     var body: some View {
+        // It scrolls, with Done kept at the bottom, so a large Dynamic Type size never pushes the box off the screen.
+        ScrollView {
+            page
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
+                .padding(.bottom, 12)
+                .readableWidth()
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            PrimaryButton("Done", action: done)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 12)
+                .readableWidth()
+                .background(palette.paper)
+        }
+        .pageBackground(palette.paper)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) { StepDots(step: 2, of: 3) }
+        }
+        .onAppear {
+            model.refreshStatus()
+            focused = true
+        }
+    }
+
+    private var page: some View {
         VStack(alignment: .leading, spacing: 18) {
             ScreenHeading(
                 title: "Try it",
@@ -24,7 +52,8 @@ struct TryItView: View {
                     .autocorrectionDisabled()
                     .focused($focused)
                     .padding(.horizontal, 14)
-                    .frame(height: 54)
+                    .padding(.vertical, 6)
+                    .frame(minHeight: 54)
                     .background(palette.field, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -35,21 +64,6 @@ struct TryItView: View {
             if model.keyboardEnabled {
                 OnNotice(text: "It's on. Hand it over whenever you like.")
             }
-            Spacer(minLength: 0)
-            PrimaryButton("Done", action: done)
-        }
-        .padding(.horizontal, 24)
-        .padding(.top, 8)
-        .padding(.bottom, 12)
-        .readableWidth()
-        .pageBackground(palette.paper)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) { StepDots(step: 2, of: 3) }
-        }
-        .onAppear {
-            model.refreshStatus()
-            focused = true
         }
     }
 }
