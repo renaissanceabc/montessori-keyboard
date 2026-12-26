@@ -93,8 +93,8 @@ struct InvariantTests {
     }
 
     @Test(arguments: [
-        "great", "sweat", "bear", "head", "robin", "began", "cabin", "about", "what", "Put", "shall", "wash", "shoe",
-        "scow", "happy",
+        "great", "sweat", "break", "robin", "began", "cabin", "about", "what", "Put", "shall", "wash", "shoe",
+        "scow", "happy", "squat", "quart", "want", "watch", "warm", "broad", "touch", "said",
     ])
     func `a word that only ends in a family's letters gets no rhymes`(word: String) {
         #expect(WordFamilies.family(of: word) == nil)
@@ -104,7 +104,8 @@ struct InvariantTests {
     @Test(arguments: [
         ("chat", "at"), ("flat", "at"), ("Spin", "in"), ("shop", "op"), ("at", "at"), ("yet", "et"), ("rain", "ain"),
         ("boat", "oat"), ("stay", "ay"), ("toy", "oy"), ("cow", "ow_cow"), ("bow", "ow_cow"), ("snow", "ow_snow"),
-        ("toe", "oe"), ("Meat", "eat"), ("fright", "ight"),
+        ("toe", "oe"), ("Meat", "eat"), ("fright", "ight"), ("quick", "ick"), ("squeak", "eak"),
+        ("yard", "ard"), ("wear", "ear_bear"), ("alone", "one_bone"),
     ])
     func `a word built on a family's ending finds it`(word: String, family: String) {
         #expect(WordFamilies.family(of: word) == family)
