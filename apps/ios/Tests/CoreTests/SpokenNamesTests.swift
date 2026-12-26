@@ -54,4 +54,12 @@ struct SpokenNamesTests {
         #expect(TypingEcho.spoken(from: "the cat", to: "the hat") == "hat")
         #expect(TypingEcho.spoken(from: "cat", to: "cat") == nil)
     }
+
+    @Test func `a key is still spoken once a long page drops letters from its front`() {
+        let page = "we went to the farm and saw a red hen"
+        for (typed, spoken) in [("s", "s"), ("sh", "sh"), (" ", "space")] {
+            #expect(TypingEcho.spoken(from: page, to: String((page + typed).suffix(page.count))) == spoken)
+        }
+        #expect(TypingEcho.spoken(from: page, to: page.dropLast(3) + "pen") == "pen")
+    }
 }
