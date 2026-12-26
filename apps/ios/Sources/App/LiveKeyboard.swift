@@ -74,6 +74,7 @@ extension StripMode {
     var title: String {
         switch self {
         case .rhymes: "Rhymes"
+        case .puzzleWords: "Puzzle words"
         case .letters: "Word mat"
         case .off: "Quiet"
         }

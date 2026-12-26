@@ -218,6 +218,13 @@ struct StripOptionsView: View {
                 MiniRhymes(words: ["dig", "wig", "fig"])
             }
             OptionCard(
+                title: StripMode.puzzleWords.title,
+                detail: "Words you can’t sound out that start like yours, and rhymes once it has some.",
+                selected: model.settings.strip == .puzzleWords, action: { pick(.puzzleWords) }
+            ) {
+                MiniRhymes(words: ["was", "we", "what"])
+            }
+            OptionCard(
                 title: StripMode.letters.title, detail: "Tap a letter to change it.",
                 selected: model.settings.strip == .letters, action: { pick(.letters) }
             ) {
