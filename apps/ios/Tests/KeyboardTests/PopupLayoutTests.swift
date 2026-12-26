@@ -7,7 +7,7 @@ import Testing
 /// The phonogram popup's promises (PhonogramPopup.swift), for every letter with teams, at every point of width from
 /// the narrowest iPhone to the widest iPad. `Proofs/layout.py` proves the same over every real width with Z3.
 struct PopupLayoutTests {
-    /// KeyboardView pads the rows 3pt inside a tray inset 4pt from each side.
+    /// KeyboardView.edgeMargin, the room at each side of the rows.
     static let side: Double = 7
     static let tolerance: CGFloat = 0.001
 
@@ -25,13 +25,14 @@ struct PopupLayoutTests {
         return tiles
     }
 
-    @Test(arguments: KeyOrder.allCases)
-    func `the held letter's chip is the one under the finger`(order: KeyOrder) {
+    /// At iPhone's size and at iPad's, where the popup grows with the keys.
+    @Test(arguments: KeyOrder.allCases, [1, 60.0 / 46])
+    func `the held letter's chip is the one under the finger`(order: KeyOrder, scale: Double) {
         for width in stride(from: 320.0, through: 1400.0, by: 1) {
             for (letter, tile) in Self.tiles(order, width: width) {
                 let count = Phonograms.teams(for: letter).count + 1
                 guard count > 1 else { continue }
-                let layout = PopupLayout(anchor: tile, count: count, width: CGFloat(width))
+                let layout = PopupLayout(anchor: tile, count: count, width: CGFloat(width), scale: scale)
                 #expect(layout.chips.count == count)
                 #expect(layout.frame.minX >= PopupLayout.margin - Self.tolerance)
                 #expect(layout.frame.maxX <= CGFloat(width) - PopupLayout.margin + Self.tolerance)

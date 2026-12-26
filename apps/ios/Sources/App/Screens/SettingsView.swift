@@ -3,15 +3,16 @@ import MontessoriUI
 import SwiftUI
 
 /// Settings, with the keyboard pinned at the top so every change shows (and sounds) right away. As the settings
-/// scroll up, the tray settles into a compact keyboard to give them room: it keeps its full width, lined up with
+/// scroll up, the keyboard settles into a compact one to give them room: it keeps its full width, lined up with
 /// the groups below, while its tiles get shorter and its rows and padding tighter. It follows the finger.
 struct SettingsView: View {
-    /// Points of scrolling over which the tray settles.
+    /// Points of scrolling over which the keyboard settles.
     static let settleDistance: CGFloat = 120
-    /// The gap above the tray.
+    /// The gap above the keyboard.
     static let topGap: CGFloat = 8
-    /// A solid band of page color under the tray, so a row passing under it never shows as ghosted half letters.
+    /// A solid band of page color under the keyboard, so a row passing under it never shows as ghosted half letters.
     static let bottomGap: CGFloat = 6
+    static let panelRadius: CGFloat = 14
     /// How far below that band the rows fade out.
     static let fade: CGFloat = 28
 
@@ -26,7 +27,7 @@ struct SettingsView: View {
     static let twoPaneWidth: CGFloat = 1000
     static let settingsPaneWidth: CGFloat = 400
 
-    /// 0 at rest, 1 once the settings have scrolled `settleDistance`, eased at both ends so the tray starts and
+    /// 0 at rest, 1 once the settings have scrolled `settleDistance`, eased at both ends so the keyboard starts and
     /// finishes settling gently rather than at a constant rate.
     private var settle: CGFloat {
         let t = min(max(scrolled / Self.settleDistance, 0), 1)
@@ -50,8 +51,8 @@ struct SettingsView: View {
         }
         .pageBackground(palette.page)
         // The native bar stays up on every page in this stack, so push and pop (and swipe back) are Apple's own.
-        // The title stays inline: the pinned tray is the page's header, and a large title above it showed as an
-        // empty band (the settings scroll under the tray, not under the bar).
+        // The title stays inline: the pinned keyboard is the page's header, and a large title above it showed as an
+        // empty band (the settings scroll under the keyboard, not under the bar).
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -68,11 +69,11 @@ struct SettingsView: View {
     }
 
     /// iPhone, the folded and open Duo, and an iPad in portrait up to 11 inches: the keyboard pinned above the
-    /// settings, settling into a compact tray as they scroll under it.
+    /// settings, settling into a compact one as they scroll under it.
     private var pinned: some View {
         VStack(spacing: 0) {
             // The settings scroll under the pinned preview. Their top margin is the preview's rest height, fixed, so
-            // only the small tray relayouts as it settles.
+            // only the small keyboard relayouts as it settles.
             ZStack(alignment: .top) {
                 ScrollView {
                     groups
@@ -169,18 +170,21 @@ struct SettingsView: View {
 
     }
 
-    /// The pinned tray. The preview never shows the strip: it's there to try the tiles. It's the keyboard's own
-    /// wooden tray set straight on the page, with no gray system panel around it, which only belongs at the bottom of
-    /// the screen. The page color behind it hides the rows passing under, and they fade out just below its edge.
+    /// The pinned keyboard. The preview never shows the strip: it's there to try the tiles. Its keys sit on a rounded
+    /// piece of the gray iOS draws behind them in other apps. The page color behind it hides the rows passing under,
+    /// and they fade out just below its edge.
     private var preview: some View {
         LiveKeyboard(settings: previewSettings, text: previewText, compact: settle, panel: false)
+            .background(
+                palette.systemBand, in: RoundedRectangle(cornerRadius: Self.panelRadius, style: .continuous)
+            )
             .padding(.horizontal, 12)
             .readableWidth()
             .padding(.top, Self.topGap)
             .padding(.bottom, Self.bottomGap)
             .background(palette.page)
-            // Rows fade out as they slide under the tray rather than being cut flat, and the tray's own edge is the
-            // divider, so there's no separate line or empty band below it.
+            // Rows fade out as they slide under the keyboard rather than being cut flat, and the panel's own edge is
+            // the divider, so there's no separate line or empty band below it.
             .overlay(alignment: .bottom) {
                 LinearGradient(
                     stops: [
@@ -190,7 +194,7 @@ struct SettingsView: View {
                     ], startPoint: .top, endPoint: .bottom
                 )
                 .frame(height: Self.fade)
-                // Hangs entirely below the band, so it never covers the tray's own rounded edge and border.
+                // Hangs entirely below the band, so it never covers the panel's own rounded edge.
                 .offset(y: Self.fade)
                 .opacity(min(max(scrolled / 16, 0), 1))
                 .allowsHitTesting(false)
@@ -293,7 +297,7 @@ struct MiniStrip<Content: View>: View {
         HStack(spacing: 5) { content }
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, minHeight: 44, maxHeight: 44, alignment: .leading)
-            .background(palette.tray, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .background(palette.systemBand, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             .accessibilityHidden(true)
     }
 }
@@ -369,7 +373,7 @@ struct MiniNumbers: View {
         }
         .padding(.horizontal, 8)
         .frame(height: 56)
-        .background(palette.tray, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .background(palette.systemBand, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
         .accessibilityHidden(true)
     }
 }

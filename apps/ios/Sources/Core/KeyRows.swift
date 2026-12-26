@@ -5,7 +5,7 @@ public enum KeySlot: Hashable, Sendable {
     case letter(Character)
     /// Shift, on the last letter row when capitals are on.
     case shift
-    /// Bare tray: where shift sits when capitals are off, and under it on the 123 layer.
+    /// An empty space: where shift sits when capitals are off, and under it on the 123 layer.
     case blank
     case delete
     case digit(Int)
@@ -22,7 +22,7 @@ public enum KeySlot: Hashable, Sendable {
 }
 
 extension KeySlot {
-    /// A letter, digit or mark: a tile one unit wide, rather than a function key or bare tray.
+    /// A letter, digit or mark: a tile one unit wide, rather than a function key or an empty space.
     public var isTile: Bool {
         switch self {
         case .letter, .digit, .mark: true
@@ -51,10 +51,10 @@ public struct RowKey: Hashable, Sendable {
 
 /// The keyboard's rows, top to bottom, for each layer. `KeyboardView` draws exactly these.
 public enum KeyboardRows {
-    /// Shift and delete on the letters, and the bare tray and delete on 123, are this many tiles wide.
+    /// Shift and delete on the letters, and the empty space and delete on 123, are this many tiles wide.
     public static func functionWeight(_ order: KeyOrder) -> Double { order == .qwerty ? 1.45 : 1 }
 
-    /// Three rows of letters. The last starts with shift (or bare tray without capitals) and ends with delete, so
+    /// Three rows of letters. The last starts with shift (or an empty space without capitals) and ends with delete, so
     /// the letters and delete never move when capitals change.
     public static func letters(order: KeyOrder, capitals: Bool) -> [[RowKey]] {
         let rows = order.rows
@@ -85,7 +85,7 @@ public enum KeyboardRows {
         return rows
     }
 
-    /// Digits, then the marks. The last row keeps bare tray where shift sits and delete exactly where it is on the
+    /// Digits, then the marks. The last row keeps an empty space where shift sits and delete exactly where it is on the
     /// letters, with the five marks spanning the letters' room between, so switching layers never moves delete.
     public static func numbers(order: KeyOrder) -> [[RowKey]] {
         let side = functionWeight(order)
@@ -110,7 +110,7 @@ public enum KeyboardRows {
 
     /// A row cut in two for the split keyboard (the open iPhone Duo, as Apple's keyboard does there):
     /// the first half of its tiles on the left, the rest on the right, each half on a five-tile grid. A run of marks
-    /// becomes its own keys, so it can be cut; shift (or its bare tray) stays on the left and delete on the right,
+    /// becomes its own keys, so it can be cut; shift (or its empty space) stays on the left and delete on the right,
     /// one tile wide. The bottom row, with no tiles, cuts space in two: 123 and the globe with a space on the left,
     /// a space and return on the right, so either thumb can reach a space.
     public static func split(_ row: [RowKey]) -> (left: [RowKey], right: [RowKey]) {
