@@ -5,7 +5,7 @@ import Testing
 @testable import MontessoriUI
 
 /// The extension asks iOS for `KeyboardView.height(for:)` before it draws. If the view comes out shorter, the hosting
-/// view centers it and leaves blank panel above and below the tray. ENG-3297: an empty strip took no room, so the
+/// view centers it and leaves blank panel above and below the keys. ENG-3297: an empty strip took no room, so the
 /// keyboard sat 22pt down from its window's top and 22pt up from its bottom whenever there was nothing to rhyme.
 @MainActor
 struct KeyboardHeightTests {

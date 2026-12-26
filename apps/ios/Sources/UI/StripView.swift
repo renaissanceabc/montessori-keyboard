@@ -129,7 +129,7 @@ struct StripView: View {
     var body: some View {
         // The clear layer keeps the strip its full height when there's nothing in it. Without it an empty strip had
         // no content for the frame to size, so it took no room: the keyboard came out 44pt shorter than the height
-        // the extension asks iOS for, and the hosting view centered it, leaving a blank band above and below the tray.
+        // the extension asks iOS for, and the hosting view centered it, leaving a blank band above and below the keys.
         ZStack(alignment: .leading) {
             Color.clear
             switch model.settings.strip {

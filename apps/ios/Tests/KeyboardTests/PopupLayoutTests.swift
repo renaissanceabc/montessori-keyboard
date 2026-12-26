@@ -7,7 +7,7 @@ import Testing
 /// The phonogram popup's promises (PhonogramPopup.swift), for every letter with teams, at every point of width from
 /// the narrowest iPhone to the widest iPad. `Proofs/layout.py` proves the same over every real width with Z3.
 struct PopupLayoutTests {
-    /// KeyboardView pads the rows 3pt inside a tray inset 4pt from each side.
+    /// KeyboardView.edgeMargin, the room at each side of the rows.
     static let side: Double = 7
     static let tolerance: CGFloat = 0.001
 

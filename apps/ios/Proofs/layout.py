@@ -12,7 +12,7 @@ import sys
 from z3 import And, If, Not, Or, Real, RealVal, Solver, sat
 
 SPACING = 6  # KeyRow.spacing
-SIDE = 7  # KeyboardView: 4pt tray margin + 3pt row padding, each side
+SIDE = 7  # KeyboardView.edgeMargin, each side
 WIDTHS = (320, 1400)  # narrowest iPhone to widest iPad, in points
 
 failures = 0
@@ -79,7 +79,7 @@ for order, fw in FUNCTION.items():
     # "Letter tiles never fill, so a tile is the same width in every row."
     top = keyrow(W, [1] * TOP_ROWS[order][0], [False] * TOP_ROWS[order][0])
     check(f"{order}: a letter tile is as wide in the last row as the top", letters[1][1] == top[0][1], in_range)
-    # Rows with a key that fills meet both edges of the tray.
+    # Rows with a key that fills meet both edges of the keyboard.
     check(
         f"{order}: the last row runs edge to edge",
         And(letters[0][0] == 0, letters[-1][0] + letters[-1][1] == W),
