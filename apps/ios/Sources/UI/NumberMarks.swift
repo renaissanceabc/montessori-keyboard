@@ -65,8 +65,19 @@ struct DigitKey: View {
                 face(size: fontSize)
             }
             .overlay(alignment: .bottom) {
-                LiftOverlay(pressed: pressed) { face(size: fontSize * 1.42) }
+                LiftOverlay(pressed: pressed) { lifted }
             }
+        }
+    }
+
+    /// The lifted copy is no taller than the key, and two rows of beads need part of that, so with marks the numeral
+    /// grows less than a letter does and sits a little higher. At a letter's size the beads of 6 to 9 hung off the
+    /// tile's bottom edge.
+    @ViewBuilder private var lifted: some View {
+        if style == .plain {
+            face(size: fontSize * 1.42)
+        } else {
+            face(size: fontSize * 1.2).padding(.bottom, 3)
         }
     }
 

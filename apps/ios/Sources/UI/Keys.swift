@@ -287,20 +287,20 @@ struct LiftOverlay<Content: View>: View {
 }
 
 /// The lifted copy of a pressed tile, as Apple's keyboard pops a key out: its own tile just above the key, which shows
-/// lit beneath it. As tall as the key and 1.45 times as wide, so it reaches no higher than the old overlapping copy
-/// (a keyboard can't draw above its frame, and over the top row it covers the strip).
+/// lit beneath it. As tall as the key and 1.45 times as wide. A keyboard can't draw outside its own frame, so where
+/// there's no room above or beside the key the copy moves in and overlaps it instead of being cut off (`LiftLayout`).
 struct LiftedTile<Content: View>: View {
     @ViewBuilder var content: Content
     @Environment(\.palette) private var palette
+    @Environment(\.keyboardWidth) private var keyboardWidth
 
     var body: some View {
         GeometryReader { proxy in
-            let key = proxy.size
-            let size = CGSize(width: key.width * 1.45, height: key.height)
-            let gap = key.height * 0.1
+            let key = proxy.frame(in: .named(KeyboardView.space))
+            let lift = LiftLayout.frame(over: key, keyboardWidth: keyboardWidth)
             let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
             content
-                .frame(width: size.width, height: size.height)
+                .frame(width: lift.width, height: lift.height)
                 .background {
                     shape.fill(
                         LinearGradient(
@@ -311,11 +311,31 @@ struct LiftedTile<Content: View>: View {
                         .offset(y: 2)
                         .shadow(color: palette.liftShadow, radius: 6, y: 4)
                 }
-                .position(x: key.width / 2, y: -gap - size.height / 2)
+                .position(x: lift.midX - key.minX, y: lift.midY - key.minY)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
+}
+
+/// Where a pressed key's lifted copy sits, in the keyboard's coordinate space (`KeyboardView.space`): centered just
+/// above the key, but never past the keyboard's top or sides, where it would be cut off. That happens over the top
+/// row on iPad, over every top row with the strip off, and at the ends of a row wherever the tiles are wide.
+enum LiftLayout {
+    static let widthRatio: CGFloat = 1.45
+    static let gapRatio: CGFloat = 0.1
+
+    static func frame(over key: CGRect, keyboardWidth: CGFloat) -> CGRect {
+        let width = key.width * widthRatio
+        let x = max(min(key.midX - width / 2, keyboardWidth - width), 0)
+        let y = max(key.minY - key.height * (1 + gapRatio), 0)
+        return CGRect(x: x, y: y, width: width, height: key.height)
+    }
+}
+
+extension EnvironmentValues {
+    /// The keyboard's width, so a lifted tile knows where it ends.
+    @Entry var keyboardWidth: CGFloat = .infinity
 }
 
 /// Shift, delete, 123, space and return: darker keys with an icon or a short word.
