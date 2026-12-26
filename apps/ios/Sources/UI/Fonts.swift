@@ -3,7 +3,8 @@ import SwiftUI
 import UIKit
 
 /// Allo for print letters, headings and every other line of text, Playwrite US Trad for cursive. Both are SIL Open
-/// Font License fonts, bundled in the app and the keyboard and listed under UIAppFonts.
+/// Font License fonts, bundled in the app and the keyboard and listed under UIAppFonts. The keyboard carries only what
+/// it draws: Medium, Bold and cursive (`keyboardFonts` in Project.swift, and its Info.plist).
 ///
 /// The Allo files are Allo Learner: Allo with its learner forms baked in by `scripts/learner-fonts.py`, a
 /// single-storey a (ss01), a tailed l (cv03) and a serifed I (cv04), so a child sees the same a on a tile, in the

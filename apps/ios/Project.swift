@@ -26,6 +26,12 @@ let fontList: Plist.Value = .array([
     "PlaywriteUSTrad.ttf",
 ])
 
+// The keyboard draws tiles in Bold (and cursive) and its 123 key in Medium, so it leaves the app's two text weights out.
+let keyboardFonts: [ResourceFileElement] = [
+    "Sources/Shared/Fonts/AlloLearner-Medium.otf", "Sources/Shared/Fonts/AlloLearner-Bold.otf",
+    "Sources/Shared/Fonts/PlaywriteUSTrad.ttf",
+]
+
 let appInfoPlist: InfoPlist = .extendingDefault(with: [
     "CFBundleDisplayName": "Montessori Keyboard",
     "CFBundleShortVersionString": "$(MARKETING_VERSION)",
@@ -83,7 +89,7 @@ let project = Project(
             deploymentTargets: deploymentTarget,
             infoPlist: .file(path: "Sources/Keyboard/Info.plist"),
             sources: ["Sources/Keyboard/**/*.swift"],
-            resources: .resources(fonts + ["Sources/Keyboard/PrivacyInfo.xcprivacy"]),
+            resources: .resources(keyboardFonts + ["Sources/Keyboard/PrivacyInfo.xcprivacy"]),
             entitlements: .file(path: "Sources/Keyboard/Keyboard.entitlements"),
             dependencies: [
                 .target(name: "MontessoriCore"),
