@@ -95,7 +95,7 @@ struct RhymeSlot: View {
     var body: some View {
         // A plain Button, not KeyButton, as with the chips.
         Button(action: onTap) {
-            ColoredWord(word: word, size: 21, cursive: cursive)
+            ColoredWord(word: word, size: 21 * KeyboardView.scale, cursive: cursive)
                 .padding(.bottom, 3)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())

@@ -351,7 +351,7 @@ struct FunctionKey<Icon: View>: View {
         KeyButton(accessibilityLabel: accessibilityLabel, repeats: repeats, onTap: onTap) { pressed in
             TileFace(pressed: pressed, function: true, lit: highlighted) {
                 icon
-                    .font(.custom(TileFont.medium, fixedSize: 15))
+                    .font(.custom(TileFont.medium, fixedSize: 15 * KeyboardView.scale))
                     .foregroundStyle(palette.keyInk)
             }
         }
@@ -376,20 +376,37 @@ public enum KeyIcon {
             }
     }
 
-    @ViewBuilder public var image: some View {
+    /// The icon at its iPhone size.
+    public var image: some View { image(scale: 1) }
+
+    /// The icon, strokes and all, `scale` times its iPhone size: keys on iPad pass `KeyboardView.scale`.
+    @ViewBuilder func image(scale: CGFloat) -> some View {
         switch self {
-        case .shift: KeyGlyph(path: Self.shiftPath).frame(width: 22, height: 22)
-        case .capsLock: KeyGlyph(path: Self.capsLockPath).frame(width: 22, height: 22)
-        case .delete: KeyGlyph(path: Self.deletePath, box: CGSize(width: 26, height: 22)).frame(width: 25, height: 21)
+        case .shift: glyph(Self.shiftPath, size: CGSize(width: 22, height: 22), scale: scale)
+        case .capsLock: glyph(Self.capsLockPath, size: CGSize(width: 22, height: 22), scale: scale)
+        case .delete:
+            glyph(
+                Self.deletePath, box: CGSize(width: 26, height: 22), size: CGSize(width: 25, height: 21), scale: scale)
         case .returnKey:
-            KeyGlyph(path: Self.returnPath, box: CGSize(width: 24, height: 22), lineWidth: 1.9).frame(
-                width: 22, height: 20)
-        case .search: KeyGlyph(path: Self.searchPath, lineWidth: 1.9).frame(width: 21, height: 21)
-        case .send: KeyGlyph(path: Self.sendPath, lineWidth: 1.9).frame(width: 21, height: 21)
-        case .go: KeyGlyph(path: Self.goPath, lineWidth: 1.9).frame(width: 21, height: 21)
-        case .done: KeyGlyph(path: Self.donePath, lineWidth: 1.9).frame(width: 21, height: 21)
-        case .dismiss: KeyGlyph(path: Self.dismissPath, box: CGSize(width: 26, height: 24)).frame(width: 26, height: 24)
+            glyph(
+                Self.returnPath, box: CGSize(width: 24, height: 22), size: CGSize(width: 22, height: 20),
+                lineWidth: 1.9, scale: scale)
+        case .search: glyph(Self.searchPath, size: CGSize(width: 21, height: 21), lineWidth: 1.9, scale: scale)
+        case .send: glyph(Self.sendPath, size: CGSize(width: 21, height: 21), lineWidth: 1.9, scale: scale)
+        case .go: glyph(Self.goPath, size: CGSize(width: 21, height: 21), lineWidth: 1.9, scale: scale)
+        case .done: glyph(Self.donePath, size: CGSize(width: 21, height: 21), lineWidth: 1.9, scale: scale)
+        case .dismiss:
+            glyph(
+                Self.dismissPath, box: CGSize(width: 26, height: 24), size: CGSize(width: 26, height: 24), scale: scale)
         }
+    }
+
+    private func glyph(
+        _ path: @escaping @Sendable (inout Path) -> Void, box: CGSize = CGSize(width: 24, height: 24), size: CGSize,
+        lineWidth: CGFloat = 1.8, scale: CGFloat
+    ) -> some View {
+        KeyGlyph(path: path, box: box, lineWidth: lineWidth * scale)
+            .frame(width: size.width * scale, height: size.height * scale)
     }
 
     /// Shift with a bar under it, as Apple marks caps lock: M12 3 4 11h4.5v6h7v-6H20z, M8.5 21h7
@@ -530,7 +547,7 @@ struct GlobeKey: View {
         if let attach = host.attachGlobe {
             TileFace(pressed: pressed, function: true) {
                 Image(systemName: "globe")
-                    .font(.custom(TileFont.medium, fixedSize: 15))
+                    .font(.custom(TileFont.medium, fixedSize: 15 * KeyboardView.scale))
                     .foregroundStyle(palette.keyInk)
             }
             .accessibilityHidden(true)

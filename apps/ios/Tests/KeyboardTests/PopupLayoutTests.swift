@@ -25,13 +25,14 @@ struct PopupLayoutTests {
         return tiles
     }
 
-    @Test(arguments: KeyOrder.allCases)
-    func `the held letter's chip is the one under the finger`(order: KeyOrder) {
+    /// At iPhone's size and at iPad's, where the popup grows with the keys.
+    @Test(arguments: KeyOrder.allCases, [1, 60.0 / 46])
+    func `the held letter's chip is the one under the finger`(order: KeyOrder, scale: Double) {
         for width in stride(from: 320.0, through: 1400.0, by: 1) {
             for (letter, tile) in Self.tiles(order, width: width) {
                 let count = Phonograms.teams(for: letter).count + 1
                 guard count > 1 else { continue }
-                let layout = PopupLayout(anchor: tile, count: count, width: CGFloat(width))
+                let layout = PopupLayout(anchor: tile, count: count, width: CGFloat(width), scale: scale)
                 #expect(layout.chips.count == count)
                 #expect(layout.frame.minX >= PopupLayout.margin - Self.tolerance)
                 #expect(layout.frame.maxX <= CGFloat(width) - PopupLayout.margin + Self.tolerance)

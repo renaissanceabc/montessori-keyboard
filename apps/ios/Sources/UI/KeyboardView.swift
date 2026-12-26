@@ -31,7 +31,8 @@ public struct KeyboardView: View {
     /// grows by `scale`.
     public static var tileHeight: CGFloat { isPad ? 60 : 43 }
     static var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
-    /// How much larger the letters, numerals and marks are than on iPhone.
+    /// How much larger everything drawn on the keys and the strip is than on iPhone: letters, numerals, marks, icons,
+    /// beads, rhymes and the phonogram popup.
     static var scale: CGFloat { isPad ? 60 / 46 : 1 }
     /// Apple's iPhone rows are 54pt apart; ours are a little closer (52pt), so the strip, which is as tall as
     /// Apple's suggestion bar, and the tray's lip fit in Apple's height.
@@ -195,7 +196,8 @@ public struct KeyboardView: View {
     }
 
     private var popupLayout: PopupLayout {
-        PopupLayout(anchor: model.trayAnchor, count: model.trayChoices.count, width: width)
+        PopupLayout(
+            anchor: model.trayAnchor, count: model.trayChoices.count, width: width, scale: Self.scale)
     }
 
     // MARK: Letters
@@ -278,7 +280,7 @@ public struct KeyboardView: View {
         case .globe: GlobeKey(host: model.host)
         case .dismiss:
             FunctionKey(accessibilityLabel: "Hide keyboard", onTap: { model.host.dismiss?() }) {
-                KeyIcon.dismiss.image
+                KeyIcon.dismiss.image(scale: Self.scale)
             }
         case .space:
             // Blank, like the canvas's space bar. Held, it moves the cursor.
@@ -291,7 +293,7 @@ public struct KeyboardView: View {
             )
         case .returnKey:
             FunctionKey(accessibilityLabel: model.field.returnLook.accessibilityLabel, onTap: { model.tapReturn() }) {
-                KeyIcon(model.field.returnLook).image
+                KeyIcon(model.field.returnLook).image(scale: Self.scale)
             }
         }
     }
@@ -323,13 +325,13 @@ public struct KeyboardView: View {
             highlighted: model.shifted,
             onTap: { model.tapShift() }
         ) {
-            (model.capsLock ? KeyIcon.capsLock : KeyIcon.shift).image
+            (model.capsLock ? KeyIcon.capsLock : KeyIcon.shift).image(scale: Self.scale)
         }
     }
 
     private var deleteKey: some View {
         FunctionKey(accessibilityLabel: "Delete", repeats: true, onTap: { model.tapDelete() }) {
-            KeyIcon.delete.image
+            KeyIcon.delete.image(scale: Self.scale)
         }
     }
 

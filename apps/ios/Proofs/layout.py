@@ -98,7 +98,8 @@ for globe in (False, True):
     )
 
 # The popup (PhonogramPopup.swift). Choices are a letter plus its teams: 2 to 8 with today's phonograms.
-CHIP, GAP, INSET, MARGIN = 38, 5, 6, 4
+# A chip is 38pt wide on iPhone and grows with the keys on iPad (KeyboardView.scale), so any width up to 50pt.
+CHIP, GAP, INSET, MARGIN = Real("chip"), 5, 6, 4
 
 
 def popup(anchor_mid, n, fixed):
@@ -125,7 +126,7 @@ def abs_(v):
 
 mid = Real("key_mid")
 unit = (W - SPACING * 9) / 10
-on_a_tile = And(mid >= SIDE + unit / 2, mid <= width - SIDE - unit / 2)
+on_a_tile = And(CHIP >= 38, CHIP <= 50, mid >= SIDE + unit / 2, mid <= width - SIDE - unit / 2)
 
 print("Phonogram popup")
 for n in (2, 3, 4, 5, 6, 8):

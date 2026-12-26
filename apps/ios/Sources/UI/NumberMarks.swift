@@ -5,10 +5,13 @@ import SwiftUI
 public struct NumberMarks: View {
     public var digit: Int
     public var style: NumberStyle
+    /// How much larger the marks are than on iPhone.
+    public var scale: CGFloat
 
-    public init(digit: Int, style: NumberStyle) {
+    public init(digit: Int, style: NumberStyle, scale: CGFloat = 1) {
         self.digit = digit
         self.style = style
+        self.scale = scale
     }
 
     public var body: some View {
@@ -17,11 +20,12 @@ public struct NumberMarks: View {
             EmptyView()
         case .beads:
             if let hex = BeadStair.color(for: digit) {
-                let size = NumberStyle.beadSize
+                let size = CGFloat(NumberStyle.beadSize) * scale
+                let gap = CGFloat(NumberStyle.beadGap) * scale
                 let columns = Array(
-                    repeating: GridItem(.fixed(size), spacing: NumberStyle.beadGap),
+                    repeating: GridItem(.fixed(size), spacing: gap),
                     count: min(digit, NumberStyle.beadsPerRow))
-                LazyVGrid(columns: columns, spacing: NumberStyle.beadGap) {
+                LazyVGrid(columns: columns, spacing: gap) {
                     ForEach(0..<digit, id: \.self) { _ in
                         Circle()
                             .fill(Color(hex: hex))
@@ -40,7 +44,7 @@ public struct NumberMarks: View {
                     ForEach(0..<digit, id: \.self) { index in
                         Rectangle()
                             .fill(Color(hex: index.isMultiple(of: 2) ? BeadStair.rodRed : BeadStair.rodBlue))
-                            .frame(width: digit > 6 ? 3 : 4, height: NumberStyle.rodHeight)
+                            .frame(width: (digit > 6 ? 3 : 4) * scale, height: NumberStyle.rodHeight * scale)
                     }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 2))
@@ -90,8 +94,10 @@ struct DigitKey: View {
                 // Clear space that's always there, with the marks laid over its top: 0 has none, and a frame
                 // around nothing takes no room, which dropped the 0 below the other numerals (ENG-3306).
                 Color.clear
-                    .frame(width: 1, height: style.roomUnderNumeral)
-                    .overlay(alignment: .top) { NumberMarks(digit: digit, style: style).fixedSize() }
+                    .frame(width: 1, height: style.roomUnderNumeral * KeyboardView.scale)
+                    .overlay(alignment: .top) {
+                        NumberMarks(digit: digit, style: style, scale: KeyboardView.scale).fixedSize()
+                    }
             }
         }
         .padding(.bottom, 3)
