@@ -131,6 +131,25 @@ struct RhymeSlotStyle: ButtonStyle {
     }
 }
 
+/// A number in the Montessori place-value colors: units green, tens blue, hundreds red, and green again for thousands.
+struct PlaceValueNumber: View {
+    var digits: [PlaceValue.Digit]
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(Array(digits.enumerated()), id: \.offset) { _, digit in
+                Text(String(digit.character))
+                    .foregroundStyle(digit.place.map(palette.color(for:)) ?? palette.ink)
+            }
+        }
+        .font(TileFont.tile(size: 26 * KeyboardView.scale, cursive: false))
+        .padding(.bottom, 3)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(digits.map(\.character)))
+    }
+}
+
 /// The strip above the tiles.
 struct StripView: View {
     @Bindable var model: KeyboardModel
@@ -154,10 +173,15 @@ struct StripView: View {
         // the extension asks iOS for, and the hosting view centered it, leaving a blank band above and below the keys.
         ZStack(alignment: .leading) {
             Color.clear
-            switch model.settings.strip {
-            case .rhymes: rhymes
-            case .letters: letters
-            case .off: EmptyView()
+            if model.settings.placeValueColors, !model.number.isEmpty {
+                PlaceValueNumber(digits: model.number)
+                    .frame(maxWidth: .infinity)
+            } else {
+                switch model.settings.strip {
+                case .rhymes, .puzzleWords: words
+                case .letters: letters
+                case .off: EmptyView()
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -169,9 +193,9 @@ struct StripView: View {
         }
     }
 
-    /// Three rhymes in three equal slots, like the system suggestion bar. With none, the strip is blank.
-    @ViewBuilder private var rhymes: some View {
-        let words = model.rhymes
+    /// Three rhymes or puzzle words in three equal slots, like the system suggestion bar. With none, the strip is blank.
+    @ViewBuilder private var words: some View {
+        let words = model.stripWords
         if !words.isEmpty {
             HStack(spacing: 0) {
                 ForEach(0..<KeyboardModel.rhymeSlots, id: \.self) { index in
@@ -192,8 +216,13 @@ struct StripView: View {
             }
             .padding(.horizontal, Self.sideRoom)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(model.trailing.map { "Rhymes with \($0.word)" } ?? "Rhymes")
+            .accessibilityLabel(wordsLabel)
         }
+    }
+
+    private var wordsLabel: String {
+        guard !model.rhymes.isEmpty else { return "Puzzle words" }
+        return model.trailing.map { "Rhymes with \($0.word)" } ?? "Rhymes"
     }
 
     @ViewBuilder private var letters: some View {

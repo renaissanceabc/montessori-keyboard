@@ -149,6 +149,9 @@ struct SettingsView: View {
                     title: "Letter shapes", selection: $model.settings.cursive,
                     options: [(false, "Print"), (true, "Cursive")])
                 ToggleRow(title: "Capitals with shift", isOn: $model.settings.capitalsWithShift)
+                if model.settings.capitalsWithShift {
+                    ToggleRow(title: "Start sentences with a capital", isOn: $model.settings.sentenceCapitals)
+                }
             }
             SettingsGroup(title: "Learning") {
                 ToggleRow(title: "Phonograms on long press", isOn: $model.settings.phonograms)
@@ -224,6 +227,13 @@ struct StripOptionsView: View {
                 MiniRhymes(words: ["dig", "wig", "fig"])
             }
             OptionCard(
+                title: StripMode.puzzleWords.title,
+                detail: "Words you can’t sound out that start like yours, and rhymes once it has some.",
+                selected: model.settings.strip == .puzzleWords, action: { pick(.puzzleWords) }
+            ) {
+                MiniRhymes(words: ["was", "we", "what"])
+            }
+            OptionCard(
                 title: StripMode.letters.title, detail: "Tap a letter to change it.",
                 selected: model.settings.strip == .letters, action: { pick(.letters) }
             ) {
@@ -250,10 +260,18 @@ struct NumbersOptionsView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        OptionsPage(title: "Numbers", subtitle: "How the 123 keys show quantity.") {
+        @Bindable var model = model
+        return OptionsPage(title: "Numbers", subtitle: "How the 123 keys show quantity.") {
             card(.beads, "Each key shows its number as bead-stair beads, so 3 is always three pink beads.")
             card(.rods, "Red and blue stripes, like the number rods. One stripe per unit.")
             card(.plain, "Numerals only.")
+            SettingsGroup(
+                title: "Typed numbers",
+                footer:
+                    "In the strip above the tiles: units green, tens blue, hundreds red. Not when the strip is Quiet."
+            ) {
+                ToggleRow(title: "Place-value colors", isOn: $model.settings.placeValueColors)
+            }
         }
     }
 
