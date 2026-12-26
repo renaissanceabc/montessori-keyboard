@@ -177,6 +177,8 @@ public struct KeyboardView: View {
         .background(systemBackdrop ? .clear : palette.systemBand)
         .coordinateSpace(.named(Self.space))
         .environment(\.keyTurn, turn)
+        .environment(\.keyRowGap, Self.rowGap(at: compact))
+        .environment(\.keyboardModel, model)
         .environment(\.keyboardWidth, width)
         .onGeometryChange(for: CGFloat.self) {
             $0.size.width
@@ -291,7 +293,7 @@ public struct KeyboardView: View {
 
     private func letterKey(_ letter: Character) -> some View {
         LetterKey(
-            label: model.label(for: letter),
+            letter: letter, label: model.label(for: letter),
             color: palette.color(for: LetterKind(letter)),
             cursive: model.settings.cursive,
             fontSize: 26 * Self.scale - 4 * compact,

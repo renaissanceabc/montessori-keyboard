@@ -242,6 +242,21 @@ public final class KeyboardModel {
 
     // MARK: Keys
 
+    // A physical press clicks on contact. Suppress only the synchronous action for that
+    // press, so cancellation cannot consume a later VoiceOver or repeat click.
+    @ObservationIgnored private var alreadyClicked = false
+
+    func afterKeyDown(_ action: () -> Void) {
+        let previous = alreadyClicked
+        alreadyClicked = true
+        defer { alreadyClicked = previous }
+        action()
+    }
+
+    private func click() {
+        if !alreadyClicked { host.click() }
+    }
+
     /// The label a letter tile shows right now.
     public func label(for letter: Character) -> String {
         shifted ? letter.uppercased() : String(letter)
@@ -249,7 +264,7 @@ public final class KeyboardModel {
 
     public func tap(letter: Character) {
         let typed = label(for: letter)
-        host.click()
+        click()
         if let index = selectedLetter, let trailing {
             replaceLetter(at: index, in: trailing, with: typed)
         } else {
@@ -303,7 +318,7 @@ public final class KeyboardModel {
     }
 
     public func tap(team: String) {
-        host.click()
+        click()
         if let index = selectedLetter, let trailing {
             typedTeam = WordPieces.Typed(team: team, offset: pieces.prefix(index).joined().count)
             replaceLetter(at: index, in: trailing, with: team)
@@ -327,7 +342,7 @@ public final class KeyboardModel {
     /// One tap turns shift on for the next letter; a second within `capsLockWindow` locks it; a tap while on (or
     /// locked) turns it off. `time` is seconds on any steady clock, passed in so tests can tap at chosen moments.
     public func tapShift(at time: TimeInterval = ProcessInfo.processInfo.systemUptime) {
-        host.click()
+        click()
         closeTray()
         guard settings.capitalsWithShift else { return }
         autoShifted = false
@@ -348,7 +363,7 @@ public final class KeyboardModel {
     /// `capsLockWindow`. Tapping shift lets go, as ever.
     public func lockCapitals() {
         guard settings.capitalsWithShift, !capsLock else { return }
-        host.click()
+        click()
         closeTray()
         shifted = true
         capsLock = true
@@ -356,14 +371,14 @@ public final class KeyboardModel {
     }
 
     public func tapDelete() {
-        host.click()
+        click()
         closeTray()
         host.deleteBackward()
         refresh()
     }
 
     public func tapSpace() {
-        host.click()
+        click()
         closeTray()
         host.insert(" ")
         letGoOfLetter()
@@ -379,7 +394,7 @@ public final class KeyboardModel {
         closeTray()
         letGoOfLetter()
         trackpad = true
-        host.click()
+        click()
     }
 
     /// The finger slid this many characters' worth along space.
@@ -397,7 +412,7 @@ public final class KeyboardModel {
     }
 
     public func tapReturn() {
-        host.click()
+        click()
         closeTray()
         host.insert("\n")
         letGoOfLetter()
@@ -405,7 +420,7 @@ public final class KeyboardModel {
     }
 
     public func toggleLayer() {
-        host.click()
+        click()
         layer = layer == .letters ? .numbers : .letters
         closeTray()
         // Caps lock holds across 123 and back, as on Apple's keyboard; a single shift lets go, unless a sentence
@@ -416,7 +431,7 @@ public final class KeyboardModel {
 
     /// Digits and punctuation on the 123 layer.
     public func tap(symbol: String) {
-        host.click()
+        click()
         closeTray()
         host.insert(field.smartQuotes ? SmartQuotes.curl(symbol, after: host.textBeforeCursor()) : symbol)
         if let digit = Int(symbol) { say(NumberWords.spell(digit), ipa: false) }
@@ -429,7 +444,7 @@ public final class KeyboardModel {
     /// capitals.
     public func swap(to choice: String) {
         guard let trailing else { return }
-        host.click()
+        click()
         for _ in 0..<trailing.deleteCount { host.deleteBackward() }
         let word = trailing.matchingCase(choice)
         host.insert(word + String(repeating: " ", count: trailing.trailingSpaces))
@@ -439,7 +454,7 @@ public final class KeyboardModel {
 
     /// Picks a letter in the strip's word; the next letter tile replaces it. Tapping it again lets go.
     public func select(letterAt index: Int) {
-        host.click()
+        click()
         guard settings.strip == .letters, selectedLetter != index, let trailing, pieces.indices.contains(index)
         else {
             letGoOfLetter()
