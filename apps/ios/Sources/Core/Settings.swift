@@ -15,6 +15,8 @@ public struct KeyboardSettings: Codable, Equatable, Sendable {
     public var order: KeyOrder = .abc
     public var cursive = false
     public var capitalsWithShift = false
+    /// Turns shift on by itself at the start of a sentence. Only with `capitalsWithShift`.
+    public var sentenceCapitals = false
     public var phonograms = true
     public var strip: StripMode = .rhymes
     public var numbers: NumberStyle = .beads
@@ -30,6 +32,7 @@ public struct KeyboardSettings: Codable, Equatable, Sendable {
         order = (try? c.decode(KeyOrder.self, forKey: .order)) ?? d.order
         cursive = (try? c.decode(Bool.self, forKey: .cursive)) ?? d.cursive
         capitalsWithShift = (try? c.decode(Bool.self, forKey: .capitalsWithShift)) ?? d.capitalsWithShift
+        sentenceCapitals = (try? c.decode(Bool.self, forKey: .sentenceCapitals)) ?? d.sentenceCapitals
         phonograms = (try? c.decode(Bool.self, forKey: .phonograms)) ?? d.phonograms
         strip = (try? c.decode(StripMode.self, forKey: .strip)) ?? d.strip
         numbers = (try? c.decode(NumberStyle.self, forKey: .numbers)) ?? d.numbers
