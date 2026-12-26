@@ -30,6 +30,8 @@ public struct Palette: Sendable {
     public private(set) var hint: Color
     public private(set) var vowel: Color
     public private(set) var consonant: Color
+    /// The green of a number's units, beside the vowels' blue for its tens and the consonants' red for its hundreds.
+    public private(set) var units: Color
     public private(set) var shadow: Color
     /// The lifted tile's shadow, and the phonogram popup's tray and shadow.
     public private(set) var liftShadow: Color
@@ -84,6 +86,7 @@ public struct Palette: Sendable {
         hint: Color(hex: 0x7A6650),
         vowel: Color(hex: 0x1650B0),
         consonant: Color(hex: 0xB3141A),
+        units: Color(hex: 0x1F6B35),
         shadow: Color(hex: 0x543412, opacity: 0.22),
         liftShadow: Color(hex: 0x543412, opacity: 0.28),
         popup: Color(hex: 0xD9BF93),
@@ -127,6 +130,7 @@ public struct Palette: Sendable {
         hint: Color(hex: 0xA8957C),
         vowel: Color(hex: 0x86BEFF),
         consonant: Color(hex: 0xFF8F80),
+        units: Color(hex: 0x7FD197),
         shadow: .black.opacity(0.45),
         liftShadow: .black.opacity(0.5),
         popup: Color(hex: 0x1E140E),
@@ -166,6 +170,7 @@ public struct Palette: Sendable {
         p.keyInk = Color(hex: 0x1F150C)
         p.vowel = Color(hex: 0x0A3A8A)
         p.consonant = Color(hex: 0x8A0A10)
+        p.units = Color(hex: 0x0E4420)
         p.stripLine = Color(hex: 0x7A5A2E)
         p.outline = Color(hex: 0x7A5A2E)
         p.ink2 = Color(hex: 0x2B2118)
@@ -192,6 +197,7 @@ public struct Palette: Sendable {
         p.keyInk = Color(hex: 0xFFF6E6)
         p.vowel = Color(hex: 0xA8D1FF)
         p.consonant = Color(hex: 0xFFB4A8)
+        p.units = Color(hex: 0xA6E5B8)
         p.stripLine = Color(hex: 0xB08A66)
         p.chipTop = Color(hex: 0x4A3122)
         p.chipBottom = Color(hex: 0x3D281B)
@@ -217,6 +223,15 @@ public struct Palette: Sendable {
 
     public func color(for kind: LetterKind) -> Color {
         kind == .vowel ? vowel : consonant
+    }
+
+    /// A digit's color by its place: units green, tens blue, hundreds red.
+    public func color(for place: PlaceValue) -> Color {
+        switch place {
+        case .units: units
+        case .tens: vowel
+        case .hundreds: consonant
+        }
     }
 }
 
