@@ -20,23 +20,17 @@ public struct NumberMarks: View {
             EmptyView()
         case .beads:
             if let hex = BeadStair.color(for: digit) {
-                let size = CGFloat(NumberStyle.beadSize) * scale
-                let gap = CGFloat(NumberStyle.beadGap) * scale
-                let columns = Array(
-                    repeating: GridItem(.fixed(size), spacing: gap),
-                    count: min(digit, NumberStyle.beadsPerRow))
-                LazyVGrid(columns: columns, spacing: gap) {
-                    ForEach(0..<digit, id: \.self) { _ in
-                        Circle()
-                            .fill(Color(hex: hex))
-                            .overlay {
-                                if digit == 7 { Circle().strokeBorder(Color(hex: BeadStair.sevenRim), lineWidth: 1) }
-                            }
-                            .frame(width: size, height: size)
+                Beads(count: digit, scale: scale)
+                    .fill(Color(hex: hex))
+                    .overlay {
+                        // Inside each bead's edge, so the rim doesn't make it bigger.
+                        if digit == 7 {
+                            Beads(count: digit, scale: scale, inset: 0.5)
+                                .stroke(Color(hex: BeadStair.sevenRim), lineWidth: 1)
+                        }
                     }
-                }
-                .fixedSize()
-                .accessibilityHidden(true)
+                    .frame(width: Beads.width(of: digit) * scale, height: style.marksHeight(for: digit) * scale)
+                    .accessibilityHidden(true)
             }
         case .rods:
             if digit > 0 {
@@ -51,6 +45,33 @@ public struct NumberMarks: View {
                 .accessibilityHidden(true)
             }
         }
+    }
+}
+
+/// A digit's beads in rows of five, filled from the left, as one shape: a grid of circles made 45 views on the 123
+/// layer, laid out again each time it opened.
+struct Beads: Shape {
+    var count: Int
+    var scale: CGFloat = 1
+    var inset: CGFloat = 0
+
+    /// The beads' width on iPhone, before `scale`.
+    static func width(of count: Int) -> Double {
+        let columns = Double(min(count, NumberStyle.beadsPerRow))
+        return columns * NumberStyle.beadSize + max(columns - 1, 0) * NumberStyle.beadGap
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let size = NumberStyle.beadSize * scale
+        let step = (NumberStyle.beadSize + NumberStyle.beadGap) * scale
+        var path = Path()
+        for bead in 0..<count {
+            let (row, column) = bead.quotientAndRemainder(dividingBy: NumberStyle.beadsPerRow)
+            let origin = CGPoint(x: rect.minX + CGFloat(column) * step, y: rect.minY + CGFloat(row) * step)
+            path.addEllipse(
+                in: CGRect(origin: origin, size: CGSize(width: size, height: size)).insetBy(dx: inset, dy: inset))
+        }
+        return path
     }
 }
 
