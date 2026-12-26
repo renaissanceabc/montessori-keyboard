@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 import UIKit.UIGestureRecognizerSubclass
 
 /// A key's touch, straight from UIKit. SwiftUI's `DragGesture(minimumDistance: 0)` can report a finger late on a real
