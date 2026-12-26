@@ -19,6 +19,14 @@ public enum Phonograms {
         "w": ["wh", "wr"],
     ]
 
+    /// The phonogram box's three rows: one spelling for each sound a pair of letters makes, as on the double sandpaper
+    /// letters, and three common endings (ng, ck, ph). The rest stay on the long press.
+    public static let box: [[String]] = [
+        ["sh", "ch", "th", "qu", "ng", "ck", "ph"],
+        ["ai", "ee", "ie", "oa", "ue", "oo", "ou"],
+        ["ar", "er", "or", "oi", "au"],
+    ]
+
     /// The teams for a tile, or none. Capitals get capitalized teams.
     public static func teams(for letter: Character) -> [String] {
         let lower = Character(letter.lowercased())

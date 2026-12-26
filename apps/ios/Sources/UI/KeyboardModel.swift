@@ -62,6 +62,8 @@ public struct KeyboardHost {
 public enum KeyLayer: Sendable {
     case letters
     case numbers
+    /// The phonogram box: letter teams, one tile each.
+    case phonograms
 }
 
 /// The keyboard's state: which layer, shift, the phonogram tray and the strip. Views read it; taps go through it.
@@ -77,6 +79,7 @@ public final class KeyboardModel {
                 capsLock = false
             }
             if !settings.phonograms || settings.order != oldValue.order { closeTray() }
+            if !settings.phonogramBox, layer == .phonograms { layer = .letters }
             if settings.strip != .letters { letGoOfLetter() }
         }
     }
@@ -178,6 +181,11 @@ public final class KeyboardModel {
         shifted ? letter.uppercased() : String(letter)
     }
 
+    /// The label a team's tile shows right now: "Sh" with shift on.
+    public func label(for team: String) -> String {
+        shifted ? team.prefix(1).uppercased() + team.dropFirst() : team
+    }
+
     public func tap(letter: Character) {
         let typed = label(for: letter)
         host.click()
@@ -247,6 +255,8 @@ public final class KeyboardModel {
         say(team)
         closeTray()
         if !capsLock { shifted = false }
+        // One team, then back to the letters: a word rarely has two in a row.
+        if layer == .phonograms { layer = .letters }
         refresh()
     }
 
@@ -329,6 +339,14 @@ public final class KeyboardModel {
         closeTray()
         // Caps lock holds across 123 and back, as on Apple's keyboard; a single shift lets go.
         if !capsLock { shifted = false }
+    }
+
+    /// Opens the phonogram box, or goes back to the letters. Shift stays as it is, so a team can start a name.
+    public func togglePhonogramBox() {
+        guard settings.phonogramBox else { return }
+        host.click()
+        layer = layer == .phonograms ? .letters : .phonograms
+        closeTray()
     }
 
     /// Digits and punctuation on the 123 layer.

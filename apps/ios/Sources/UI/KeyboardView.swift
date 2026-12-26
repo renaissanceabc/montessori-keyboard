@@ -136,6 +136,7 @@ public struct KeyboardView: View {
                     switch model.layer {
                     case .letters: letterRows
                     case .numbers: numberRows
+                    case .phonograms: phonogramRows
                     }
                     bottomRow
                 }
@@ -215,9 +216,15 @@ public struct KeyboardView: View {
     private var rows: [[RowKey]] {
         let settings = model.settings
         let layer =
-            model.layer == .letters
-            ? KeyboardRows.letters(order: settings.order, capitals: settings.capitalsWithShift, numberRow: numberRow)
-            : KeyboardRows.numbers(order: settings.order, numberRow: numberRow)
+            switch model.layer {
+            case .letters:
+                KeyboardRows.letters(
+                    order: settings.order, capitals: settings.capitalsWithShift, numberRow: numberRow)
+            case .numbers: KeyboardRows.numbers(order: settings.order, numberRow: numberRow)
+            case .phonograms:
+                KeyboardRows.phonograms(
+                    order: settings.order, capitals: settings.capitalsWithShift, numberRow: numberRow)
+            }
         return layer + [bottomKeys]
     }
 
@@ -266,6 +273,20 @@ public struct KeyboardView: View {
                 ForEach(marks, id: \.self) { mark in
                     symbolKey(mark)
                 }
+            }
+        case .team(let team): teamKey(team)
+        case .teams(let teams):
+            HStack(spacing: RowLayout.spacing) {
+                ForEach(teams, id: \.self) { team in
+                    teamKey(team)
+                }
+            }
+        case .phonograms:
+            FunctionKey(
+                accessibilityLabel: "Phonograms", highlighted: model.layer == .phonograms,
+                onTap: { model.togglePhonogramBox() }
+            ) {
+                Text("sh")
             }
         case .layer:
             FunctionKey(
@@ -332,6 +353,32 @@ public struct KeyboardView: View {
         }
     }
 
+    // MARK: Phonograms
+
+    @ViewBuilder private var phonogramRows: some View {
+        let rows = KeyboardRows.phonograms(
+            order: model.settings.order, capitals: model.settings.capitalsWithShift, numberRow: numberRow)
+        ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+            keyRow(row)
+        }
+    }
+
+    /// A letter team, each letter in its own color as in the long-press popup. It lifts like a letter tile.
+    private func teamKey(_ team: String) -> some View {
+        let label = model.label(for: team)
+        let size = 24 * Self.scale - 4 * compact
+        return KeyButton(accessibilityLabel: label, onTap: { model.tap(team: label) }) { pressed in
+            TileFace(pressed: pressed) {
+                ColoredWord(word: label, size: size, cursive: model.settings.cursive).padding(.bottom, 3)
+            }
+            .overlay(alignment: .bottom) {
+                LiftOverlay(pressed: pressed) {
+                    ColoredWord(word: label, size: size * 1.42, cursive: model.settings.cursive).padding(.bottom, 3)
+                }
+            }
+        }
+    }
+
     // MARK: Numbers
 
     /// Bare tray where shift sits on the letters, then delete exactly where it is on the letters, so switching layers
@@ -378,6 +425,6 @@ public struct KeyboardView: View {
     private var bottomKeys: [RowKey] {
         KeyboardRows.bottom(
             globe: showsGlobe && model.host.nextKeyboard != nil, field: model.field.kind,
-            dismiss: model.host.dismiss != nil && !split)
+            dismiss: model.host.dismiss != nil && !split, phonograms: model.settings.phonogramBox)
     }
 }

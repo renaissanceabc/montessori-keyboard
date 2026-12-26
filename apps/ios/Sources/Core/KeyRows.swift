@@ -12,6 +12,12 @@ public enum KeySlot: Hashable, Sendable {
     case mark(String)
     /// A run of marks that together take the room of as many letter tiles, gaps included.
     case marks([String])
+    /// A letter team, on the phonogram box.
+    case team(String)
+    /// A run of teams that together take the room of the last row's letters, as `marks` does on 123.
+    case teams([String])
+    /// Opens and closes the phonogram box.
+    case phonograms
     /// 123 on the letters, abc on the numbers.
     case layer
     case globe
@@ -22,10 +28,10 @@ public enum KeySlot: Hashable, Sendable {
 }
 
 extension KeySlot {
-    /// A letter, digit or mark: a tile one unit wide, rather than a function key or bare tray.
+    /// A letter, digit, mark or letter team: a wooden tile, rather than a function key or bare tray.
     public var isTile: Bool {
         switch self {
-        case .letter, .digit, .mark: true
+        case .letter, .digit, .mark, .team: true
         default: false
         }
     }
@@ -101,6 +107,24 @@ public enum KeyboardRows {
         ]
     }
 
+    /// The phonogram box: seven teams on each of the first two rows, edge to edge, and five between shift (or its bare
+    /// tray) and delete, which sit exactly where they do on the letters.
+    public static func phonograms(order: KeyOrder, capitals: Bool, numberRow: Bool = false) -> [[RowKey]] {
+        let side = functionWeight(order)
+        let lastLetters = order.rows.last?.count ?? 7
+        let rows = Phonograms.box.enumerated().map { index, teams -> [RowKey] in
+            guard index == Phonograms.box.count - 1 else {
+                return teams.map { RowKey(.team($0), weight: 10 / Double(teams.count), fills: true) }
+            }
+            return [
+                RowKey(capitals ? .shift : .blank, weight: side, fills: true),
+                RowKey(.teams(teams), weight: Double(lastLetters), spans: true),
+                RowKey(.delete, weight: side, fills: true),
+            ]
+        }
+        return (numberRow ? [digits] : []) + rows
+    }
+
     /// Whether the keys split: on a phone at least 600pt across its shorter side, in either orientation. That's the
     /// iPhone Duo open, using both screens as one (669 × 951pt); folded (466 × 678pt) it keeps one keyboard, and so
     /// does every iPhone. iPads never split: children type there with one finger and the iPad flat.
@@ -116,6 +140,7 @@ public enum KeyboardRows {
     public static func split(_ row: [RowKey]) -> (left: [RowKey], right: [RowKey]) {
         let keys = row.flatMap { key -> [RowKey] in
             if case .marks(let marks) = key.slot { return marks.map { RowKey(.mark($0)) } }
+            if case .teams(let teams) = key.slot { return teams.map { RowKey(.team($0)) } }
             if key.slot.isTile { return [key] }
             return [RowKey(key.slot, weight: halfWeight(key.slot), fills: true)]
         }
@@ -148,17 +173,22 @@ public enum KeyboardRows {
     /// 123, the globe when the system wants one, space and return. Every function key fills, so the row runs edge to
     /// edge. An email or web field puts its marks (@ and ., or / and .) between space and return, one tile each, and
     /// on iPad the hide-keyboard key ends the row. With either, 123 and return narrow a little and space takes what's
-    /// left of the ten-tile grid, so the marks keep a letter tile's width and space stays the widest key.
-    public static func bottom(globe: Bool, field: FieldKind = .text, dismiss: Bool = false) -> [RowKey] {
+    /// left of the ten-tile grid, so the marks keep a letter tile's width and space stays the widest key. The phonogram
+    /// box's key sits before space, in plain text fields only: nobody spells with teams in an email address.
+    public static func bottom(
+        globe: Bool, field: FieldKind = .text, dismiss: Bool = false, phonograms: Bool = false
+    ) -> [RowKey] {
         let marks = field.bottomMarks
-        let extras = !marks.isEmpty || dismiss
+        let box = phonograms && field == .text
+        let extras = !marks.isEmpty || dismiss || box
         let layer = extras ? min(globe ? 1.5 : 2.3, 1.6) : globe ? 1.5 : 2.3
         let back = extras ? 1.6 : globe ? 2 : 2.3
-        let others = layer + (globe ? 1.2 : 0) + Double(marks.count) + back + (dismiss ? 1.2 : 0)
+        let others = layer + (globe ? 1.2 : 0) + Double(marks.count) + back + (dismiss ? 1.2 : 0) + (box ? 1.2 : 0)
         // Just under the grid's ten tiles, so rounding never tips the row over it.
         let space = extras ? 9.9 - others : globe ? 4.6 : 5
         var keys = [RowKey(.layer, weight: layer, fills: true)]
         if globe { keys.append(RowKey(.globe, weight: 1.2, fills: true)) }
+        if box { keys.append(RowKey(.phonograms, weight: 1.2, fills: true)) }
         keys.append(RowKey(.space, weight: space, fills: true))
         keys += marks.map { RowKey(.mark($0)) }
         keys.append(RowKey(.returnKey, weight: back, fills: true))

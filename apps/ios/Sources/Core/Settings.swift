@@ -16,6 +16,8 @@ public struct KeyboardSettings: Codable, Equatable, Sendable {
     public var cursive = false
     public var capitalsWithShift = false
     public var phonograms = true
+    /// A key beside space that opens the phonogram box: a tile for each letter team.
+    public var phonogramBox = false
     public var strip: StripMode = .rhymes
     public var numbers: NumberStyle = .beads
     public var letterSounds = true
@@ -31,6 +33,7 @@ public struct KeyboardSettings: Codable, Equatable, Sendable {
         cursive = (try? c.decode(Bool.self, forKey: .cursive)) ?? d.cursive
         capitalsWithShift = (try? c.decode(Bool.self, forKey: .capitalsWithShift)) ?? d.capitalsWithShift
         phonograms = (try? c.decode(Bool.self, forKey: .phonograms)) ?? d.phonograms
+        phonogramBox = (try? c.decode(Bool.self, forKey: .phonogramBox)) ?? d.phonogramBox
         strip = (try? c.decode(StripMode.self, forKey: .strip)) ?? d.strip
         numbers = (try? c.decode(NumberStyle.self, forKey: .numbers)) ?? d.numbers
         letterSounds = (try? c.decode(Bool.self, forKey: .letterSounds)) ?? d.letterSounds

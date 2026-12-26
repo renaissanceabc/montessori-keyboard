@@ -151,6 +151,7 @@ struct SettingsView: View {
             }
             SettingsGroup(title: "Learning") {
                 ToggleRow(title: "Phonograms on long press", isOn: $model.settings.phonograms)
+                ToggleRow(title: "Phonogram key", isOn: $model.settings.phonogramBox)
                 LinkRow(title: "Strip", value: model.settings.strip.title) { StripOptionsView() }
                 LinkRow(title: "Numbers", value: model.settings.numbers.title) { NumbersOptionsView() }
             }
