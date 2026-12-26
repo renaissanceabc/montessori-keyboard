@@ -32,6 +32,23 @@ struct PhonogramBoxTests {
         #expect(page.text == "Ch" && !model.shifted)
     }
 
+    @Test func `under caps lock a team is all capitals, and stays so`() {
+        let (model, page) = Self.model()
+        model.tapShift(at: 10)
+        model.tapShift(at: 10.1)
+        model.togglePhonogramBox()
+        #expect(model.label(for: "sh") == "SH")
+        model.tap(team: model.label(for: "sh"))
+        #expect(page.text == "SH" && model.capsLock)
+    }
+
+    @Test func `the keyboard opens on the letters, even if it was left on the box`() {
+        let (model, _) = Self.model()
+        model.togglePhonogramBox()
+        model.open(on: FieldTraits())
+        #expect(model.layer == .letters)
+    }
+
     @Test func `the box closes from its own key, from abc, and when it's turned off`() {
         let (model, _) = Self.model()
         model.togglePhonogramBox()
