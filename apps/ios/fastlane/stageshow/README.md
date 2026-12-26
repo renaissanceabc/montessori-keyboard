@@ -1,6 +1,6 @@
 # App Store screenshots
 
-The six screenshots in `../screenshots/en-US` are built here with [Stageshow](../../../../.claude/skills/stageshow/SKILL.md): a caption in Allo Learner Bold over a real simulator capture, in the kit's iPhone or an iPad built the same way, on a maple ground. Colors are `Palette`'s maple page, tray and ink (`Theme.swift`).
+The six screenshots in `../screenshots/en-US` are built here with [Stageshow](../../../../.claude/skills/stageshow/SKILL.md): a caption in Allo Learner Bold over a real simulator capture, in the kit's iPhone or an iPad built the same way, on a maple ground. Colors are `Palette`'s maple page and ink (`Theme.swift`), with the ground fading to a deeper maple.
 
 - `index.tsx`: the scene, one Stageshow example for all six (`?shot=iphone-pad`, `ipad-settings` and so on).
 - `shot.css`: the ground, caption, device shadow and the iPad frame.
