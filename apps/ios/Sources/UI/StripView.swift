@@ -73,6 +73,7 @@ struct ChipStyle: ButtonStyle {
                 shape.fill(
                     LinearGradient(colors: [palette.chipTop, palette.chipBottom], startPoint: .top, endPoint: .bottom))
             )
+            .tileOutline(palette, cornerRadius: cornerRadius)
             .background(shape.fill(palette.tileEdge).offset(y: pressed ? 0 : palette.chipDepth))
             .offset(y: pressed ? palette.chipDepth : 0)
             .fixedSize(horizontal: true, vertical: false)

@@ -16,59 +16,62 @@ extension Color {
 
 /// The two trays: maple in light mode, walnut in dark. Every color the keyboard and the app use comes from here.
 public struct Palette: Sendable {
-    public let tray: Color
+    public private(set) var tray: Color
     /// The tray's lip where it meets the system panel.
-    public let trayEdge: Color
+    public private(set) var trayEdge: Color
     /// Stands in for the iOS keyboard panel (and the globe strip) where iOS doesn't draw it: the app's preview and Pad.
-    public let systemBand: Color
-    public let tileTop: Color
-    public let tileBottom: Color
-    public let tileEdge: Color
-    public let tileHighlight: Color
-    public let tilePressed: Color
-    public let keyTop: Color
-    public let keyBottom: Color
-    public let keyEdge: Color
-    public let keyInk: Color
-    public let hint: Color
-    public let vowel: Color
-    public let consonant: Color
-    public let shadow: Color
+    public private(set) var systemBand: Color
+    public private(set) var tileTop: Color
+    public private(set) var tileBottom: Color
+    public private(set) var tileEdge: Color
+    public private(set) var tileHighlight: Color
+    public private(set) var tilePressed: Color
+    public private(set) var keyTop: Color
+    public private(set) var keyBottom: Color
+    public private(set) var keyEdge: Color
+    public private(set) var keyInk: Color
+    public private(set) var hint: Color
+    public private(set) var vowel: Color
+    public private(set) var consonant: Color
+    public private(set) var shadow: Color
     /// The lifted tile's shadow, and the phonogram popup's tray and shadow.
-    public let liftShadow: Color
-    public let popup: Color
-    public let popupShadow: Color
+    public private(set) var liftShadow: Color
+    public private(set) var popup: Color
+    public private(set) var popupShadow: Color
     /// The line under the strip, and the strip's chips: flat paper on a 1pt edge in maple, small tiles in walnut.
-    public let stripLine: Color
-    public let chipTop: Color
-    public let chipBottom: Color
-    public let chipDepth: CGFloat
+    public private(set) var stripLine: Color
+    public private(set) var chipTop: Color
+    public private(set) var chipBottom: Color
+    public private(set) var chipDepth: CGFloat
+
+    /// A line around every tile, key and chip, only in the high-contrast looks.
+    public private(set) var outline: Color?
 
     /// App surfaces.
-    public let page: Color
-    public let card: Color
-    public let ink: Color
-    public let ink2: Color
-    public let muted: Color
-    public let line: Color
+    public private(set) var page: Color
+    public private(set) var card: Color
+    public private(set) var ink: Color
+    public private(set) var ink2: Color
+    public private(set) var muted: Color
+    public private(set) var line: Color
     /// Lines between rows in a group.
-    public let separator: Color
+    public private(set) var separator: Color
     /// Setup pages, the gate, and labels on primary buttons.
-    public let paper: Color
+    public private(set) var paper: Color
     /// Text boxes and mock rows.
-    public let field: Color
-    public let chevron: Color
-    public let switchOff: Color
-    public let segmentTrack: Color
-    public let segmentSelected: Color
+    public private(set) var field: Color
+    public private(set) var chevron: Color
+    public private(set) var switchOff: Color
+    public private(set) var segmentTrack: Color
+    public private(set) var segmentSelected: Color
     /// Step dots and the gate's empty boxes.
-    public let dot: Color
+    public private(set) var dot: Color
     /// The welcome screen's icon squares and their line icons.
-    public let iconBackground: Color
-    public let icon: Color
-    public let success: Color
-    public let successInk: Color
-    public let successBackground: Color
+    public private(set) var iconBackground: Color
+    public private(set) var icon: Color
+    public private(set) var success: Color
+    public private(set) var successInk: Color
+    public private(set) var successBackground: Color
 
     public static let maple = Palette(
         tray: Color(hex: 0xEADBC0),
@@ -160,8 +163,65 @@ public struct Palette: Sendable {
         successBackground: Color(hex: 0x1C2E20)
     )
 
-    public static func `for`(_ scheme: ColorScheme) -> Palette {
-        scheme == .dark ? .walnut : .maple
+    /// Maple for iOS's Increase Contrast setting: every letter past 7:1 on its tile, and a line around every key.
+    public static let mapleContrast: Palette = {
+        var p = maple
+        p.trayEdge = Color(hex: 0x7A5A2E)
+        p.tileTop = Color(hex: 0xFFF3DC)
+        p.tileBottom = Color(hex: 0xFBE8C8)
+        p.tileEdge = Color(hex: 0x7A5A2E)
+        p.keyEdge = Color(hex: 0x6B4C22)
+        p.keyInk = Color(hex: 0x1F150C)
+        p.vowel = Color(hex: 0x0A3A8A)
+        p.consonant = Color(hex: 0x8A0A10)
+        p.stripLine = Color(hex: 0x7A5A2E)
+        p.outline = Color(hex: 0x7A5A2E)
+        p.ink2 = Color(hex: 0x2B2118)
+        p.muted = Color(hex: 0x4A3C2E)
+        p.line = Color(hex: 0x7A6650)
+        p.separator = Color(hex: 0x7A6650)
+        p.chevron = Color(hex: 0x7A6650)
+        p.switchOff = Color(hex: 0x85745E)
+        p.dot = Color(hex: 0x85745E)
+        p.success = Color(hex: 0x1F6B37)
+        return p
+    }()
+
+    /// Walnut for iOS's Increase Contrast setting, held to the same numbers as `mapleContrast`.
+    public static let walnutContrast: Palette = {
+        var p = walnut
+        p.trayEdge = Color(hex: 0xB08A66)
+        p.tileTop = Color(hex: 0x4A3122)
+        p.tileBottom = Color(hex: 0x3D281B)
+        p.tileEdge = Color(hex: 0xB08A66)
+        p.tilePressed = Color(hex: 0x553828)
+        p.keyTop = Color(hex: 0x33231A)
+        p.keyBottom = Color(hex: 0x2C1D14)
+        p.keyEdge = Color(hex: 0xB08A66)
+        p.keyInk = Color(hex: 0xFFF6E6)
+        p.vowel = Color(hex: 0xA8D1FF)
+        p.consonant = Color(hex: 0xFFB4A8)
+        p.stripLine = Color(hex: 0xB08A66)
+        p.chipTop = Color(hex: 0x4A3122)
+        p.chipBottom = Color(hex: 0x3D281B)
+        p.outline = Color(hex: 0xB08A66)
+        p.ink2 = Color(hex: 0xF1E6D4)
+        p.muted = Color(hex: 0xD9CBB4)
+        p.line = Color(hex: 0x9A8871)
+        p.separator = Color(hex: 0x9A8871)
+        p.chevron = Color(hex: 0xB8A88F)
+        p.switchOff = Color(hex: 0x85745E)
+        p.dot = Color(hex: 0x85745E)
+        return p
+    }()
+
+    public static func `for`(_ scheme: ColorScheme, contrast: ColorSchemeContrast = .standard) -> Palette {
+        switch (scheme, contrast) {
+        case (.dark, .increased): .walnutContrast
+        case (.dark, _): .walnut
+        case (_, .increased): .mapleContrast
+        default: .maple
+        }
     }
 
     public func color(for kind: LetterKind) -> Color {
@@ -177,12 +237,22 @@ extension EnvironmentValues {
 /// Sets the palette from the color scheme, for a view tree that doesn't choose its own.
 public struct SchemePalette: ViewModifier {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
     public init() {}
     public func body(content: Content) -> some View {
-        content.environment(\.palette, Palette.for(scheme))
+        content.environment(\.palette, Palette.for(scheme, contrast: contrast))
     }
 }
 
 extension View {
+    /// The high-contrast looks' line around a tile, key or chip. Nothing in the everyday ones.
+    public func tileOutline(_ palette: Palette, cornerRadius: CGFloat) -> some View {
+        overlay {
+            if let outline = palette.outline {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).strokeBorder(outline, lineWidth: 1)
+            }
+        }
+    }
+
     public func schemePalette() -> some View { modifier(SchemePalette()) }
 }

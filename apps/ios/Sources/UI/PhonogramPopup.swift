@@ -114,6 +114,7 @@ private struct PopupChip: View {
                             colors: [palette.tileTop, palette.tileBottom], startPoint: .top, endPoint: .bottom))
                 }
             }
+            .tileOutline(palette, cornerRadius: 7)
             .background {
                 if !chosen { shape.fill(palette.tileEdge).offset(y: 2) }
             }

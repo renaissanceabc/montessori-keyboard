@@ -207,6 +207,7 @@ struct TileFace<Content: View>: View {
                         }
                     }
             }
+            .tileOutline(palette, cornerRadius: cornerRadius)
             .background {
                 // The edge, 2pt under the face, then the soft shadow, 3pt under the face.
                 shape.fill(function ? palette.keyEdge : palette.tileEdge)
@@ -312,6 +313,7 @@ struct LiftedTile<Content: View>: View {
                         LinearGradient(
                             colors: [palette.tileTop, palette.tileBottom], startPoint: .top, endPoint: .bottom))
                 }
+                .tileOutline(palette, cornerRadius: 9)
                 .background {
                     shape.fill(palette.tileEdge)
                         .offset(y: 2)

@@ -314,6 +314,7 @@ struct Segments<Value: Hashable>: View {
                                 RoundedRectangle(cornerRadius: 6, style: .continuous)
                                     .fill(palette.segmentSelected)
                                     .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
+                                    .tileOutline(palette, cornerRadius: 6)
                             }
                         }
                         .tallTouchArea()

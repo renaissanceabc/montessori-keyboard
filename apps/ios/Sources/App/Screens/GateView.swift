@@ -170,6 +170,7 @@ struct PadKeyStyle: ButtonStyle {
                 shape.fill(
                     LinearGradient(colors: [palette.tileTop, palette.tileBottom], startPoint: .top, endPoint: .bottom))
             )
+            .tileOutline(palette, cornerRadius: 10)
             .background(shape.fill(palette.tileEdge).offset(y: pressed ? 0 : 2))
             .background(
                 shape.fill(palette.tileEdge).shadow(

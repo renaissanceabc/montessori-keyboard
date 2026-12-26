@@ -75,8 +75,10 @@ final class KeyboardViewController: UIInputViewController {
             }
         }
 
-        // Redraw in walnut or maple as soon as the host switches between dark and light.
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: KeyboardViewController, _) in
+        // Redraw in walnut or maple as soon as the host switches between dark and light, and in their high-contrast
+        // looks when Increase Contrast is turned on.
+        let looks: [UITrait] = [UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]
+        registerForTraitChanges(looks) { (controller: KeyboardViewController, _) in
             controller.redrawIfNeeded()
         }
     }
@@ -189,12 +191,13 @@ final class KeyboardViewController: UIInputViewController {
         var split: Bool
         var stripInsets: EdgeInsets
         var scheme: ColorScheme
+        var contrast: ColorSchemeContrast
     }
 
     private var frame: Frame {
         Frame(
             globe: needsInputModeSwitchKey, compact: compact, numberRow: numberRow, split: split,
-            stripInsets: stripInsets, scheme: appearanceScheme)
+            stripInsets: stripInsets, scheme: appearanceScheme, contrast: contrast)
     }
 
     /// The frame the view was last built with.
@@ -251,7 +254,7 @@ final class KeyboardViewController: UIInputViewController {
         // Never vertically: a top inset iOS hands the keyboard (seen after the host app comes back from the
         // background) would push the tray down and leave blank panel above it.
         .ignoresSafeArea(.container, edges: underSideInsets ? .all : .vertical)
-        .environment(\.palette, Palette.for(appearanceScheme))
+        .environment(\.palette, Palette.for(appearanceScheme, contrast: contrast))
         .environment(\.colorScheme, appearanceScheme)
     }
 
@@ -267,6 +270,10 @@ final class KeyboardViewController: UIInputViewController {
             }
         let look = TrayLook.keyboard(field: field, hostIsDark: view.traitCollection.userInterfaceStyle == .dark)
         return look == .walnut ? .dark : .light
+    }
+
+    private var contrast: ColorSchemeContrast {
+        view.traitCollection.accessibilityContrast == .high ? .increased : .standard
     }
 
     private func makeHost() -> KeyboardHost {
