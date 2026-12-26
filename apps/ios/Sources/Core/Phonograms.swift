@@ -20,11 +20,12 @@ public enum Phonograms {
         "w": ["wh", "wr"],
     ]
 
-    /// The teams for a tile, or none. Capitals get capitalized teams.
-    public static func teams(for letter: Character) -> [String] {
+    /// The teams for a tile, or none. Capitals get capitalized teams (Sh), or all capitals (SH) under caps lock.
+    public static func teams(for letter: Character, allCapitals: Bool = false) -> [String] {
         let lower = Character(letter.lowercased())
         let teams = byLetter[lower] ?? []
         guard letter.isUppercase else { return teams }
+        if allCapitals { return teams.map { $0.uppercased() } }
         return teams.map { $0.prefix(1).uppercased() + $0.dropFirst() }
     }
 }

@@ -285,4 +285,11 @@ public struct TrailingWord: Equatable, Sendable {
 
     /// How many characters to delete to remove the word (and the spaces after it).
     public var deleteCount: Int { word.count + trailingSpaces }
+
+    /// `other` with this word's capitals: Cat gives Bat, and CAT, typed with caps lock, gives BAT.
+    public func matchingCase(_ other: String) -> String {
+        if word.count > 1, word.allSatisfy(\.isUppercase) { return other.uppercased() }
+        guard word.first?.isUppercase == true else { return other }
+        return other.prefix(1).uppercased() + other.dropFirst()
+    }
 }
