@@ -44,7 +44,7 @@ struct LiveKeyboard: View {
     /// See `KeyboardView.split` and `KeyboardView.stripInsets`.
     var split = false
     var stripInsets = EdgeInsets()
-    /// The gray system panel around the tray, as at the bottom of the screen. Off where the keyboard sits on the page.
+    /// The gray system panel behind the keys, as at the bottom of the screen. Off where the page draws its own.
     var panel = true
     @State private var model: KeyboardModel?
 

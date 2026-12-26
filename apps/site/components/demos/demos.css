@@ -11,7 +11,7 @@
   --mk-ink: #2b2118;
   --mk-muted: #6b5b49;
   --mk-line: rgba(43, 33, 24, 0.1);
-  --mk-tray: #eadbc0;
+  --mk-panel: #d2d4da;
   --mk-tile-top: #f8e7c9;
   --mk-tile-bottom: #f0d8b0;
   --mk-tile-edge: #cdaa78;
@@ -40,7 +40,7 @@
   --mk-ink: #f1e6d4;
   --mk-muted: #b8a88f;
   --mk-line: rgba(241, 230, 212, 0.1);
-  --mk-tray: #2a1d15;
+  --mk-panel: #202020;
   --mk-tile-top: #6e4c34;
   --mk-tile-bottom: #5c3f2b;
   --mk-tile-edge: #36241a;
@@ -69,7 +69,7 @@
     --mk-ink: #f1e6d4;
     --mk-muted: #b8a88f;
     --mk-line: rgba(241, 230, 212, 0.1);
-    --mk-tray: #2a1d15;
+    --mk-panel: #202020;
     --mk-tile-top: #6e4c34;
     --mk-tile-bottom: #5c3f2b;
     --mk-tile-edge: #36241a;
@@ -236,7 +236,7 @@
   }
 }
 
-/* The tray: the strip, then the tiles. */
+/* The keyboard: the strip, then the tiles, on the gray panel iOS draws behind a keyboard. */
 /* The keyboard to try, on Overview: a phone's width of page and tray, and the settings under it. */
 .mk-live {
   max-width: 402px;
@@ -290,7 +290,7 @@
 
 .mk-tray {
   position: relative;
-  background: var(--mk-tray);
+  background: var(--mk-panel);
   font-family: var(--font);
   font-feature-settings: "ss01", "cv03", "cv04";
 }
@@ -515,9 +515,9 @@
 }
 .mk-preview {
   margin: 0 12px;
-  padding: 14px;
+  padding: 0;
   border-radius: 18px;
-  background: var(--mk-tray);
+  background: var(--mk-panel);
 }
 .mk-preview .mk-tray {
   background: none;
