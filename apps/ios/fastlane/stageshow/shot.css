@@ -4,7 +4,7 @@
   src: url("./assets/AlloLearner-Bold.otf") format("opentype");
 }
 
-/* Colors from Palette (Theme.swift), maple: page, tray and ink */
+/* Colors from Palette (Theme.swift), maple: page and ink. The ground fades to a deeper maple */
 .mk-shot {
   & .ss-stage {
     overflow: hidden;
