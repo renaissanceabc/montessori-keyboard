@@ -81,6 +81,11 @@ public final class KeyboardModel {
                 shifted = false
                 capsLock = false
             }
+            if settings.sentenceCapitals != oldValue.sentenceCapitals
+                || settings.capitalsWithShift != oldValue.capitalsWithShift
+            {
+                capitalizeSentence()
+            }
             // An open popup may hold capitals, so it goes with them.
             let capitalsWentOff = oldValue.capitalsWithShift && !settings.capitalsWithShift
             if !settings.phonograms || settings.order != oldValue.order || capitalsWentOff { closeTray() }
@@ -90,6 +95,8 @@ public final class KeyboardModel {
     @ObservationIgnored public var host: KeyboardHost
     public private(set) var layer: KeyLayer = .letters
     public private(set) var shifted = false
+    /// Shift is on because a sentence starts here, not because it was tapped, so it goes off when the cursor leaves.
+    @ObservationIgnored private var autoShifted = false
     /// Shift tapped twice quickly: capitals until shift is tapped again, as on Apple's keyboard.
     public private(set) var capsLock = false
     /// When shift last turned on, so a second tap soon after locks it.
@@ -119,6 +126,8 @@ public final class KeyboardModel {
     @ObservationIgnored private var typedTeam: WordPieces.Typed?
     /// The text before the cursor at the last refresh.
     @ObservationIgnored private var refreshedText: String?
+    /// The same, but not blank while text is selected: what is typed next replaces the selection and follows this.
+    @ObservationIgnored private var textBefore: String?
 
     @ObservationIgnored private let speech = LetterSpeech.shared
 
@@ -135,6 +144,7 @@ public final class KeyboardModel {
         let kindChanged = field.kind != self.field.kind
         self.field = field
         if kindChanged { startOver() }
+        capitalizeSentence()
     }
 
     /// The keyboard is about to show. iOS can show the same keyboard again (the child closed it and tapped back into
@@ -142,6 +152,7 @@ public final class KeyboardModel {
     public func open(on field: FieldTraits) {
         self.field = field
         startOver()
+        capitalizeSentence()
         letGoOfLetter()
         trackpad = false
     }
@@ -154,6 +165,22 @@ public final class KeyboardModel {
         shiftedAt = nil
     }
 
+    /// Turns shift on where a sentence starts, and back off when the cursor is no longer there. A shift the child
+    /// tapped, and caps lock, stay as they are.
+    private func capitalizeSentence() {
+        let starts =
+            settings.capitalsWithShift && settings.sentenceCapitals && field.sentenceCapitals
+            && SentenceStart.isNext(after: textBefore ?? "")
+        if starts, !shifted {
+            shifted = true
+            autoShifted = true
+            shiftedAt = nil
+        } else if !starts, autoShifted {
+            if !capsLock { shifted = false }
+            autoShifted = false
+        }
+    }
+
     // MARK: What the strip shows
 
     /// The strip offers three rhymes at a time, each in its own slot.
@@ -162,6 +189,16 @@ public final class KeyboardModel {
     public var rhymes: [String] {
         guard let trailing else { return [] }
         return WordFamilies.rhymes(for: trailing.word, limit: Self.rhymeSlots)
+    }
+
+    /// What the strip's slots hold: rhymes, or in Puzzle words the puzzle words that start like the word being typed
+    /// when it has no rhymes. Never a word already finished with a space.
+    public var stripWords: [String] {
+        let rhymes = rhymes
+        guard settings.strip == .puzzleWords, rhymes.isEmpty, let trailing, trailing.trailingSpaces == 0 else {
+            return rhymes
+        }
+        return PuzzleWords.starting(with: trailing.word, limit: Self.rhymeSlots)
     }
 
     public var family: String? {
@@ -185,7 +222,12 @@ public final class KeyboardModel {
 
     /// Re-reads the text before the cursor. Call when the host's text changes from outside the keyboard.
     public func refresh() {
-        let text = host.hasSelection() ? "" : host.textBeforeCursor()
+        let before = host.textBeforeCursor()
+        if before != textBefore {
+            textBefore = before
+            capitalizeSentence()
+        }
+        let text = host.hasSelection() ? "" : before
         // Each key refreshes, and so does the host's text change it causes: the second finds nothing new.
         guard text != refreshedText || typedTeam != nil else { return }
         refreshedText = text
@@ -285,6 +327,7 @@ public final class KeyboardModel {
         host.click()
         closeTray()
         guard settings.capitalsWithShift else { return }
+        autoShifted = false
         if capsLock {
             capsLock = false
             shifted = false
@@ -362,8 +405,10 @@ public final class KeyboardModel {
         host.click()
         layer = layer == .letters ? .numbers : .letters
         closeTray()
-        // Caps lock holds across 123 and back, as on Apple's keyboard; a single shift lets go.
+        // Caps lock holds across 123 and back, as on Apple's keyboard; a single shift lets go, unless a sentence
+        // starts here.
         if !capsLock { shifted = false }
+        capitalizeSentence()
     }
 
     /// Digits and punctuation on the 123 layer.
@@ -377,12 +422,13 @@ public final class KeyboardModel {
 
     // MARK: Strip
 
-    /// Swaps the word before the cursor for a rhyme, keeping its spaces and its capitals.
-    public func swap(to rhyme: String) {
+    /// Swaps the word before the cursor for one from the strip, a rhyme or a puzzle word, keeping its spaces and its
+    /// capitals.
+    public func swap(to choice: String) {
         guard let trailing else { return }
         host.click()
         for _ in 0..<trailing.deleteCount { host.deleteBackward() }
-        let word = trailing.matchingCase(rhyme)
+        let word = trailing.matchingCase(choice)
         host.insert(word + String(repeating: " ", count: trailing.trailingSpaces))
         say(word, ipa: false)
         refresh()
