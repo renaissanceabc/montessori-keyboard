@@ -1,3 +1,4 @@
+import Accessibility
 import AudioToolbox
 import MontessoriCore
 import MontessoriUI
@@ -20,7 +21,7 @@ struct PrimaryButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                if let systemImage { Image(systemName: systemImage) }
+                if let systemImage { Image(systemName: systemImage).accessibilityHidden(true) }
                 Text(title)
             }
             .font(TileFont.text(17, weight: .semibold))
@@ -131,18 +132,27 @@ struct SettingsGroup<Content: View>: View {
     }
 }
 
-/// A settings row: a label and whatever control sits on the right.
+/// A settings row: a label and whatever control sits on the right. At the accessibility text sizes the control goes
+/// under the label, where both have the row's width, unless it's small enough to stay beside it (a switch).
 struct SettingsRow<Trailing: View>: View {
     var title: String
+    var stacks = true
+    /// The control carries the title itself, so VoiceOver doesn't read it twice.
+    var titleHidden = false
     @ViewBuilder var trailing: Trailing
     @Environment(\.palette) private var palette
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack {
-            Text(title).foregroundStyle(palette.ink)
-            Spacer(minLength: 12)
+        let stacked = stacks && typeSize.isAccessibilitySize
+        let layout =
+            stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout())
+        layout {
+            Text(title).foregroundStyle(palette.ink).accessibilityHidden(titleHidden)
+            if !stacked { Spacer(minLength: 12) }
             trailing
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .font(TileFont.text(15.5))
         .padding(.horizontal, 14)
         .padding(.vertical, 6)
@@ -156,7 +166,7 @@ struct ToggleRow: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        SettingsRow(title: title) {
+        SettingsRow(title: title, stacks: false, titleHidden: true) {
             Toggle(title, isOn: $isOn).labelsHidden().toggleStyle(WoodSwitch())
         }
     }
@@ -168,7 +178,7 @@ struct SegmentRow<Value: Hashable>: View {
     var options: [(Value, String)]
 
     var body: some View {
-        SettingsRow(title: title) {
+        SettingsRow(title: title, titleHidden: true) {
             Segments(title: title, selection: $selection, options: options)
         }
     }
@@ -194,6 +204,7 @@ struct LinkRow<Destination: View>: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityInputLabels([title])
     }
 }
 
@@ -268,6 +279,7 @@ struct WoodSwitch: ToggleStyle {
                         .padding(2)
                 }
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: configuration.isOn)
+                .tallTouchArea()
         }
         .buttonStyle(.plain)
         .accessibilityRepresentation {
@@ -304,7 +316,7 @@ struct Segments<Value: Hashable>: View {
                                     .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
                             }
                         }
-                        .contentShape(Rectangle())
+                        .tallTouchArea()
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(chosen ? .isSelected : [])
@@ -352,6 +364,7 @@ struct OptionCard<Preview: View>: View {
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(PressScale())
+        .accessibilityInputLabels([title])
         .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 }
@@ -374,6 +387,18 @@ enum AppClick {
     static func play() { AudioServicesPlaySystemSound(1104) }
 }
 
+/// Lines VoiceOver says when something changes that it wouldn't notice. Silent when VoiceOver is off.
+@MainActor
+enum Spoken {
+    static func say(_ text: String) {
+        guard UIAccessibility.isVoiceOverRunning else { return }
+        var line = AttributedString(text)
+        // Said over the name of the key just pressed, rather than dropped for it.
+        line.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(line).post()
+    }
+}
+
 /// The device's name for copy that names it, so an iPad never reads "iPhone".
 @MainActor
 enum Device {
@@ -385,6 +410,12 @@ extension View {
     /// stretch across the whole screen. No change on iPhone, which is narrower.
     func readableWidth() -> some View {
         frame(maxWidth: 600).frame(maxWidth: .infinity)
+    }
+
+    /// Lets a small control take touches 8pt above and below it, so it's about as tall as a finger needs, without
+    /// moving anything.
+    func tallTouchArea() -> some View {
+        padding(.vertical, 8).contentShape(Rectangle()).padding(.vertical, -8)
     }
 
     /// The page background, edge to edge.

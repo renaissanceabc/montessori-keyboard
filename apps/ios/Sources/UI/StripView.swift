@@ -52,6 +52,7 @@ struct Chip: View {
         }
         .buttonStyle(ChipStyle(selected: selected, cornerRadius: letter ? 5 : 7))
         .accessibilityLabel(text)
+        .accessibilityHint(selected ? "Type a letter to replace it" : "Picks this letter to change")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -89,6 +90,8 @@ struct ChipStyle: ButtonStyle {
 /// It has no chip; pressing it shows a soft paper patch behind the word.
 struct RhymeSlot: View {
     var word: String
+    /// The word it swaps out, for VoiceOver's hint.
+    var replaces: String
     var cursive: Bool
     var onTap: () -> Void
 
@@ -102,6 +105,7 @@ struct RhymeSlot: View {
         }
         .buttonStyle(RhymeSlotStyle())
         .accessibilityLabel(word)
+        .accessibilityHint("Replaces \(replaces)")
     }
 }
 
@@ -152,7 +156,9 @@ struct StripView: View {
                         Rectangle().fill(palette.stripLine).frame(width: 1, height: 24)
                     }
                     if index < words.count {
-                        RhymeSlot(word: words[index], cursive: model.settings.cursive) {
+                        RhymeSlot(
+                            word: words[index], replaces: model.trailing?.word ?? "", cursive: model.settings.cursive
+                        ) {
                             model.swap(to: words[index])
                         }
                     } else {
@@ -167,7 +173,7 @@ struct StripView: View {
     }
 
     @ViewBuilder private var letters: some View {
-        if model.trailing != nil {
+        if let trailing = model.trailing {
             HStack(spacing: 6) {
                 ForEach(Array(model.pieces.enumerated()), id: \.offset) { index, piece in
                     Chip(
@@ -179,6 +185,8 @@ struct StripView: View {
                 }
             }
             .padding(.horizontal, 12)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Letters in \(trailing.word)")
         }
     }
 }

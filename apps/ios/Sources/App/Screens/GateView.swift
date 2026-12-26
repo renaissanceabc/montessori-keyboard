@@ -10,8 +10,20 @@ struct GateView: View {
     @State private var challenge = NumberWords.randomChallenge()
     @State private var typed: [Int] = []
     @State private var shake = 0
+    /// With Reduce Motion the boxes turn red for a moment instead of shaking.
+    @State private var wrong = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        // Fills the screen while it fits; at a large Dynamic Type size it scrolls, so no key is ever out of reach.
+        ViewThatFits(in: .vertical) {
+            page
+            ScrollView { page }
+        }
+        .pageBackground(palette.paper)
+    }
+
+    private var page: some View {
         VStack(spacing: 24) {
             VStack(spacing: 10) {
                 Image(systemName: "lock")
@@ -36,7 +48,7 @@ struct GateView: View {
                         .background(palette.field, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .overlay {
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .strokeBorder(index == typed.count ? palette.vowel : palette.dot, lineWidth: 2)
+                                .strokeBorder(outline(ofBox: index), lineWidth: 2)
                         }
                 }
             }
@@ -72,7 +84,11 @@ struct GateView: View {
         .padding(.horizontal, 24)
         .padding(.bottom, 12)
         .readableWidth()
-        .pageBackground(palette.paper)
+    }
+
+    private func outline(ofBox index: Int) -> Color {
+        if wrong { return palette.consonant }
+        return index == typed.count ? palette.vowel : palette.dot
     }
 
     private func padKey(_ digit: Int) -> some View {
@@ -98,11 +114,17 @@ struct GateView: View {
         if number == challenge {
             unlock()
         } else {
-            withAnimation(.easeOut(duration: 0.35)) { shake += 1 }
+            if reduceMotion {
+                wrong = true
+            } else {
+                withAnimation(.easeOut(duration: 0.35)) { shake += 1 }
+            }
             Task {
-                try? await Task.sleep(for: .milliseconds(400))
+                try? await Task.sleep(for: .milliseconds(reduceMotion ? 700 : 400))
+                wrong = false
                 typed = []
                 challenge = NumberWords.randomChallenge()
+                Spoken.say("That's not the number. Now type \(NumberWords.spell(challenge)).")
             }
         }
     }

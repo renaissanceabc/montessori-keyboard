@@ -85,6 +85,10 @@ struct KeyPress: Equatable {
 /// sliding: `onSlide` and `onLift` get its point in the keyboard's coordinate space (`KeyboardView.space`).
 struct KeyButton<Label: View>: View {
     var accessibilityLabel: String
+    /// Other names Voice Control answers to, the label's own first. Nil for just the label.
+    var inputLabels: [String]?
+    /// The key is on (shift), which VoiceOver says, since sight has only its paler face.
+    var selected = false
     var repeats = false
     var onTap: () -> Void
     /// Gets the key's frame in the keyboard's coordinate space, so a popup can sit over it. Returns whether the hold
@@ -122,7 +126,9 @@ struct KeyButton<Label: View>: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabel)
-            .accessibilityAddTraits(.isKeyboardKey)
+            .accessibilityInputLabels(inputLabels ?? [accessibilityLabel])
+            .accessibilityAddTraits(selected ? [.isKeyboardKey, .isSelected] : .isKeyboardKey)
+            .accessibilityRespondsToUserInteraction()
             .accessibilityAction { onTap() }
     }
 
@@ -328,7 +334,8 @@ struct FunctionKey<Icon: View>: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        KeyButton(accessibilityLabel: accessibilityLabel, repeats: repeats, onTap: onTap) { pressed in
+        KeyButton(accessibilityLabel: accessibilityLabel, selected: highlighted, repeats: repeats, onTap: onTap) {
+            pressed in
             TileFace(pressed: pressed, function: true, lit: highlighted) {
                 icon
                     .font(.custom(TileFont.medium, fixedSize: 15))
@@ -541,6 +548,7 @@ struct GlobeTouchArea: UIViewRepresentable {
         control.isAccessibilityElement = true
         control.accessibilityLabel = "Next keyboard"
         control.accessibilityTraits = .keyboardKey
+        control.accessibilityRespondsToUserInteraction = true
         let coordinator = context.coordinator
         control.addAction(UIAction { _ in coordinator.click() }, for: .touchDown)
         attach(control)
@@ -628,8 +636,25 @@ struct SpaceKey: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Space")
+            .accessibilityInputLabels(["Space", "Space bar"])
             .accessibilityAddTraits(.isKeyboardKey)
+            .accessibilityRespondsToUserInteraction()
             .accessibilityAction { onTap() }
+            // Holding and sliding takes a finger on the glass, so VoiceOver, Voice Control and Switch Control get the
+            // cursor as actions.
+            .accessibilityActions {
+                if onHold != nil {
+                    Button("Move cursor left") { nudge(-1) }
+                    Button("Move cursor right") { nudge(1) }
+                }
+            }
+    }
+
+    /// Moves the cursor one character, as a whole hold, slide and lift.
+    private func nudge(_ offset: Int) {
+        onHold?()
+        onMove(offset)
+        onEnd()
     }
 
     private func begin(at x: CGFloat) {
