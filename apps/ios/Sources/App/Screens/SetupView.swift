@@ -57,6 +57,7 @@ struct SetupSteps: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -76,6 +77,7 @@ struct NumberBadge: View {
             in: RoundedRectangle(cornerRadius: 7, style: .continuous)
         )
         .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(palette.tileEdge).offset(y: 2))
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("Step \(n)")
     }
 }

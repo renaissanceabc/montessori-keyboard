@@ -66,7 +66,10 @@ struct LiveKeyboard: View {
             text.clicks = new.keyClicks
             model?.settings = new
         }
-        .onChange(of: text.text) { _, _ in model?.refresh() }
+        .onChange(of: text.text) { old, new in
+            model?.refresh()
+            if let line = TypingEcho.spoken(from: old, to: new) { Spoken.say(line) }
+        }
     }
 }
 
