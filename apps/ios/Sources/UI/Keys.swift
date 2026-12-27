@@ -29,8 +29,8 @@ struct KeyRow: Layout {
             columns: columns)
         for (subview, span) in zip(subviews, spans) {
             subview.place(
-                at: CGPoint(x: bounds.minX + span.x, y: bounds.minY),
-                proposal: ProposedViewSize(width: span.width, height: height))
+                at: CGPoint(x: bounds.minX + span.x - spacing / 2, y: bounds.minY),
+                proposal: ProposedViewSize(width: span.width + spacing, height: height))
         }
     }
 }
@@ -167,7 +167,7 @@ struct KeyButton<Label: View>: View {
                 frame = geometry.rect
                 turn?.letters.update(id, geometry: geometry, target: target)
             }
-            .modifier(KeyHitArea())
+            .modifier(KeyFaceInsets())
             .gesture(
                 KeyTouch(
                     onDown: { begin() },
@@ -676,6 +676,7 @@ struct GlobeKey: View {
                     .font(.custom(TileFont.medium, fixedSize: 15 * KeyboardView.scale))
                     .foregroundStyle(palette.keyInk)
             }
+            .modifier(KeyFaceInsets())
             .accessibilityHidden(true)
             .overlay {
                 GlobeTouchArea(
@@ -797,7 +798,7 @@ struct SpaceKey: View {
 
     var body: some View {
         TileFace(pressed: pressed && !tracking, function: true, lit: tracking) { Color.clear }
-            .modifier(KeyHitArea())
+            .modifier(KeyFaceInsets())
             .gesture(
                 KeyTouch(
                     onDown: { begin() },

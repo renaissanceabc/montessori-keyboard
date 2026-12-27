@@ -90,9 +90,10 @@ struct KeyTouchTests {
         letters.update(b, geometry: LetterFrame(letter: "b", rect: right), target: second)
         #expect(letters.letter(at: CGPoint(x: 10, y: 20))?.letter == "a")
         #expect(letters.letter(at: CGPoint(x: 33, y: 20)) == nil)
-        #expect(letters.letter(at: CGPoint(x: 38, y: 20))?.target === second)
-        letters.update(b, geometry: LetterFrame(letter: nil, rect: right), target: second)
         #expect(letters.letter(at: CGPoint(x: 38, y: 20)) == nil)
+        #expect(letters.letter(at: CGPoint(x: 42, y: 20))?.target === second)
+        letters.update(b, geometry: LetterFrame(letter: nil, rect: right), target: second)
+        #expect(letters.letter(at: CGPoint(x: 42, y: 20)) == nil)
         letters.remove(a)
         #expect(letters.letter(at: .zero) == nil)
     }

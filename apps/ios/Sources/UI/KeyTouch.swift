@@ -99,15 +99,14 @@ final class KeyTouchRecognizer: UIGestureRecognizer {
 }
 
 /// The painted tiles keep their spacing. Adjacent touch targets meet halfway across each gap.
-struct KeyHitArea: ViewModifier {
+struct KeyFaceInsets: ViewModifier {
     @Environment(\.keyRowGap) private var gap
 
     func body(content: Content) -> some View {
-        let x = CGFloat(RowLayout.spacing) / 2
-        let y = gap / 2
-        content.padding(.horizontal, x).padding(.vertical, y)
+        content
+            .padding(.horizontal, RowLayout.spacing / 2)
+            .padding(.vertical, gap / 2)
             .contentShape(Rectangle())
-            .padding(.horizontal, -x).padding(.vertical, -y)
     }
 }
 
@@ -143,8 +142,9 @@ final class LetterMap {
 
     func remove(_ id: UUID) { keys[id] = nil }
 
-    /// Stay on the last letter while crossing a gap or drifting over a function key.
+    /// A slide must enter the next tile by a few points. A thumb rolling across
+    /// the edge or into the gutter should keep the previous letter.
     func letter(at point: CGPoint) -> Entry? {
-        keys.values.first { $0.frame.contains(point) }
+        keys.values.first { $0.frame.insetBy(dx: 3, dy: 4).contains(point) }
     }
 }

@@ -110,6 +110,9 @@ public struct KeyboardView: View {
     /// about a fifth shorter, and as wide as ever.
     static func tile(at c: CGFloat) -> CGFloat { tileHeight - 10 * c }
     static func rowGap(at c: CGFloat) -> CGFloat { rowSpacing - 4 * c }
+    // Adjacent cells share a boundary. Each face draws half the gap inside its cell,
+    // so take those outer halves out of the stack's padding to keep the same height.
+    private var halfGap: CGFloat { Self.rowGap(at: compact) / 2 }
     private var tile: CGFloat { Self.tile(at: compact) }
 
     public var body: some View {
@@ -133,7 +136,7 @@ public struct KeyboardView: View {
                 .padding(.horizontal, Self.edgeMargin)
                 .padding(.bottom, Self.bottomMargin)
             } else {
-                VStack(spacing: Self.rowGap(at: compact)) {
+                VStack(spacing: 0) {
                     switch model.layer {
                     case .letters: letterRows
                     case .numbers: numberRows
@@ -141,8 +144,8 @@ public struct KeyboardView: View {
                     bottomRow
                 }
                 .padding(.horizontal, Self.edgeMargin)
-                .padding(.top, Self.topInset)
-                .padding(.bottom, Self.bottomInset + Self.bottomMargin)
+                .padding(.top, Self.topInset - halfGap)
+                .padding(.bottom, Self.bottomInset + Self.bottomMargin - halfGap)
             }
         }
         .overlay(alignment: .topLeading) {
@@ -174,7 +177,9 @@ public struct KeyboardView: View {
                 )
             }
         }
-        .background(systemBackdrop ? .clear : palette.systemBand)
+        // iOS passes touches through fully transparent gaps in the extension before UIKit
+        // can hit-test the keys. Keep the system panel visible under a faint tint.
+        .background(systemBackdrop ? palette.panelTint : palette.systemBand)
         .coordinateSpace(.named(Self.space))
         .environment(\.keyTurn, turn)
         .environment(\.keyRowGap, Self.rowGap(at: compact))
@@ -225,20 +230,20 @@ public struct KeyboardView: View {
 
     /// One half of the split keyboard, on a five-tile grid.
     private func half(left: Bool) -> some View {
-        VStack(spacing: Self.rowGap(at: compact)) {
+        VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 let halves = KeyboardRows.split(row)
                 keyRow(left ? halves.left : halves.right, columns: 5)
             }
         }
-        .padding(.top, Self.topInset)
-        .padding(.bottom, Self.bottomInset)
+        .padding(.top, Self.topInset - halfGap)
+        .padding(.bottom, Self.bottomInset - halfGap)
         .frame(width: halfWidth)
     }
 
     /// One row of the plan in `KeyboardRows`, laid out by `RowLayout`.
     private func keyRow(_ keys: [RowKey], columns: Int = 10) -> some View {
-        KeyRow(height: tile, columns: columns) {
+        KeyRow(height: tile + Self.rowGap(at: compact), columns: columns) {
             ForEach(Array(keys.enumerated()), id: \.offset) { _, key in
                 slot(key.slot).rowKey(key)
             }
@@ -257,7 +262,7 @@ public struct KeyboardView: View {
             }
         case .mark(let mark): symbolKey(mark)
         case .marks(let marks):
-            HStack(spacing: RowLayout.spacing) {
+            HStack(spacing: 0) {
                 ForEach(marks, id: \.self) { mark in
                     symbolKey(mark)
                 }
