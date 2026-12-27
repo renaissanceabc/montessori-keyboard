@@ -131,9 +131,6 @@ public final class KeyboardModel {
     /// The same, but not blank while text is selected: what is typed next replaces the selection and follows this.
     @ObservationIgnored private var textBefore: String?
 
-    /// The key now down has clicked, so typing it doesn't click again.
-    @ObservationIgnored private var clicked = false
-
     @ObservationIgnored private let speech = LetterSpeech.shared
 
     public init(settings: KeyboardSettings, host: KeyboardHost) {
@@ -160,7 +157,6 @@ public final class KeyboardModel {
         capitalizeSentence()
         letGoOfLetter()
         trackpad = false
-        clicked = false
     }
 
     private func startOver() {
@@ -246,16 +242,19 @@ public final class KeyboardModel {
 
     // MARK: Keys
 
-    /// A finger landed on a key: it clicks now, as Apple's keys do, not when the finger lifts and the key types.
-    public func keyDown() {
-        host.click()
-        clicked = true
+    // A physical press clicks on contact. Suppress only the synchronous action for that
+    // press, so cancellation cannot consume a later VoiceOver or repeat click.
+    @ObservationIgnored private var alreadyClicked = false
+
+    func afterKeyDown(_ action: () -> Void) {
+        let previous = alreadyClicked
+        alreadyClicked = true
+        defer { alreadyClicked = previous }
+        action()
     }
 
-    /// The click of whatever is being typed, unless its key clicked as the finger landed. What has no key under a
-    /// finger (a popup choice, VoiceOver, a repeating delete) clicks here.
     private func click() {
-        if clicked { clicked = false } else { host.click() }
+        if !alreadyClicked { host.click() }
     }
 
     /// The label a letter tile shows right now.
@@ -287,7 +286,6 @@ public final class KeyboardModel {
         trayLetter = key
         trayAnchor = anchor
         trayChoice = 0
-        clicked = false
         say(String(key))
         return true
     }
@@ -396,9 +394,7 @@ public final class KeyboardModel {
         closeTray()
         letGoOfLetter()
         trackpad = true
-        // Space clicked as the finger landed; this one says the hold took.
-        clicked = false
-        host.click()
+        click()
     }
 
     /// The finger slid this many characters' worth along space.
@@ -448,7 +444,7 @@ public final class KeyboardModel {
     /// capitals.
     public func swap(to choice: String) {
         guard let trailing else { return }
-        host.click()
+        click()
         for _ in 0..<trailing.deleteCount { host.deleteBackward() }
         let word = trailing.matchingCase(choice)
         host.insert(word + String(repeating: " ", count: trailing.trailingSpaces))
@@ -458,7 +454,7 @@ public final class KeyboardModel {
 
     /// Picks a letter in the strip's word; the next letter tile replaces it. Tapping it again lets go.
     public func select(letterAt index: Int) {
-        host.click()
+        click()
         guard settings.strip == .letters, selectedLetter != index, let trailing, pieces.indices.contains(index)
         else {
             letGoOfLetter()

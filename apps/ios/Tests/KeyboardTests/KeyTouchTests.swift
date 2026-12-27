@@ -61,14 +61,14 @@ struct KeyTouchTests {
             insert: { events.append($0) }, deleteBackward: { events.append("delete") }, textBeforeCursor: { "" },
             click: { events.append("click") }, canSpeak: false)
         let model = KeyboardModel(settings: KeyboardSettings(), host: host)
-        model.keyDown()
-        model.tap(letter: "a")
+        model.host.click()
+        model.afterKeyDown { model.tap(letter: "a") }
         #expect(events == ["click", "a"])
 
         // Held, delete clicks for every letter it takes.
         events = []
-        model.keyDown()
-        model.tapDelete()
+        model.host.click()
+        model.afterKeyDown { model.tapDelete() }
         model.tapDelete()
         #expect(events == ["click", "delete", "click", "delete"])
 
@@ -76,5 +76,25 @@ struct KeyTouchTests {
         events = []
         model.tapSpace()
         #expect(events == ["click", " "])
+    }
+
+    @Test func `sliding uses the current letter frames and never crosses into a function key`() {
+        let letters = LetterMap()
+        let a = UUID()
+        let b = UUID()
+        let first = LetterTarget()
+        let second = LetterTarget()
+        let left = CGRect(x: 0, y: 0, width: 30, height: 40)
+        let right = left.offsetBy(dx: 36, dy: 0)
+        letters.update(a, geometry: LetterFrame(letter: "a", rect: left), target: first)
+        letters.update(b, geometry: LetterFrame(letter: "b", rect: right), target: second)
+        #expect(letters.letter(at: CGPoint(x: 10, y: 20))?.letter == "a")
+        #expect(letters.letter(at: CGPoint(x: 33, y: 20)) == nil)
+        #expect(letters.letter(at: CGPoint(x: 38, y: 20)) == nil)
+        #expect(letters.letter(at: CGPoint(x: 42, y: 20))?.target === second)
+        letters.update(b, geometry: LetterFrame(letter: nil, rect: right), target: second)
+        #expect(letters.letter(at: CGPoint(x: 42, y: 20)) == nil)
+        letters.remove(a)
+        #expect(letters.letter(at: .zero) == nil)
     }
 }

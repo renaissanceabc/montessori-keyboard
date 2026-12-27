@@ -101,33 +101,44 @@ struct RhymeSlot: View {
     var maxWidth: CGFloat
     var onTap: () -> Void
 
-    var body: some View {
-        // A plain Button, not KeyButton, as with the chips.
-        Button(action: onTap) {
-            ColoredWord(word: word, size: 21 * KeyboardView.scale, cursive: cursive, maxWidth: maxWidth)
-                .padding(.bottom, 3)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(RhymeSlotStyle())
-        .accessibilityLabel(word)
-        .accessibilityHint("Replaces \(replaces)")
-    }
-}
-
-struct RhymeSlotStyle: ButtonStyle {
     @Environment(\.palette) private var palette
+    // Match the letter keys' touch handling. A SwiftUI Button here can win a touch
+    // in the row below when the first set of suggestions appears.
+    @State private var pressed = false
+    @State private var frame: CGRect = .zero
 
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+    var body: some View {
+        ColoredWord(word: word, size: 21 * KeyboardView.scale, cursive: cursive, maxWidth: maxWidth)
+            .padding(.bottom, 3)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(palette.chipTop)
                     .padding(.vertical, 6)
                     .padding(.horizontal, 4)
-                    .opacity(configuration.isPressed ? 1 : 0)
+                    .opacity(pressed ? 1 : 0)
             )
-            .animation(configuration.isPressed ? nil : .easeOut(duration: 0.08), value: configuration.isPressed)
+            .animation(pressed ? nil : .easeOut(duration: 0.08), value: pressed)
+            .onGeometryChange(for: CGRect.self) {
+                $0.frame(in: .named(KeyboardView.space))
+            } action: {
+                frame = $0
+            }
+            .gesture(
+                KeyTouch(
+                    onDown: { pressed = true },
+                    onMove: { pressed = frame.contains($0) },
+                    onUp: {
+                        if pressed { onTap() }
+                        pressed = false
+                    },
+                    onCancel: { pressed = false })
+            )
+            .accessibilityLabel(word)
+            .accessibilityHint("Replaces \(replaces)")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { onTap() }
     }
 }
 
@@ -186,6 +197,7 @@ struct StripView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: KeyboardView.stripHeight)
+        .contentShape(Rectangle())
         .onGeometryChange(for: CGFloat.self) {
             $0.size.width
         } action: {

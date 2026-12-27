@@ -1,10 +1,8 @@
+import MontessoriCore
 import SwiftUI
 import UIKit.UIGestureRecognizerSubclass
 
-/// A key's touch, straight from UIKit. SwiftUI's `DragGesture(minimumDistance: 0)` can report a finger late on a real
-/// iPhone with iOS 27, most of all near the bottom of the screen (developer.apple.com/forums/thread/846105 and 861647),
-/// and never in the simulator. This recognizer hears of the finger first, before any other gesture has to give way, and
-/// tells the key at once.
+/// UIKit delivers the press and release directly. SwiftUI still draws and exposes each key.
 struct KeyTouch: UIGestureRecognizerRepresentable {
     var onDown: () -> Void
     /// The finger moved, in the keyboard's coordinate space (`KeyboardView.space`).
@@ -97,5 +95,56 @@ final class KeyTouchRecognizer: UIGestureRecognizer {
 
     private func follows(_ touches: Set<UITouch>) -> Bool {
         finger.map(touches.contains) ?? false
+    }
+}
+
+/// The painted tiles keep their spacing. Adjacent touch targets meet halfway across each gap.
+struct KeyFaceInsets: ViewModifier {
+    @Environment(\.keyRowGap) private var gap
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, RowLayout.spacing / 2)
+            .padding(.vertical, gap / 2)
+            .contentShape(Rectangle())
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var keyRowGap: CGFloat = 0
+}
+
+/// Only the original key owns the finger. A slide can light another letter without transferring
+/// its recognizer, starting a second hold timer or clicking again.
+@MainActor @Observable
+final class LetterTarget {
+    var highlighted = false
+}
+
+struct LetterFrame: Equatable {
+    var letter: Character?
+    var rect: CGRect
+}
+
+@MainActor
+final class LetterMap {
+    struct Entry {
+        let letter: Character
+        let frame: CGRect
+        let target: LetterTarget
+    }
+
+    private var keys: [UUID: Entry] = [:]
+
+    func update(_ id: UUID, geometry: LetterFrame, target: LetterTarget) {
+        keys[id] = geometry.letter.map { Entry(letter: $0, frame: geometry.rect, target: target) }
+    }
+
+    func remove(_ id: UUID) { keys[id] = nil }
+
+    /// A slide must enter the next tile by a few points. A thumb rolling across
+    /// the edge or into the gutter should keep the previous letter.
+    func letter(at point: CGPoint) -> Entry? {
+        keys.values.first { $0.frame.insetBy(dx: 3, dy: 4).contains(point) }
     }
 }

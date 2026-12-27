@@ -18,6 +18,7 @@ extension Color {
 public struct Palette: Sendable {
     /// Stands in for the iOS keyboard panel the keys sit on where iOS doesn't draw it: the app's previews and Pad.
     public private(set) var systemBand: Color
+    var panelTint: Color { .black.opacity(0.02) }
     public private(set) var tileTop: Color
     public private(set) var tileBottom: Color
     public private(set) var tileEdge: Color

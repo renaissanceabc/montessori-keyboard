@@ -29,8 +29,8 @@ struct KeyRow: Layout {
             columns: columns)
         for (subview, span) in zip(subviews, spans) {
             subview.place(
-                at: CGPoint(x: bounds.minX + span.x, y: bounds.minY),
-                proposal: ProposedViewSize(width: span.width, height: height))
+                at: CGPoint(x: bounds.minX + span.x - spacing / 2, y: bounds.minY),
+                proposal: ProposedViewSize(width: span.width + spacing, height: height))
         }
     }
 }
@@ -101,6 +101,7 @@ struct KeyPress: Equatable {
 /// delete stops repeating.
 @MainActor
 final class KeyTurn {
+    let letters = LetterMap()
     private var current: (id: UUID, finish: () -> Void)?
 
     /// A key went down. `finish` types it early; nil for a key that must wait for its own lift.
@@ -128,6 +129,7 @@ extension EnvironmentValues {
 /// repeat for delete. `label` gets whether the key is down so it can sink. After a hold, the finger can keep
 /// sliding: `onSlide` and `onLift` get its point in the keyboard's coordinate space (`KeyboardView.space`).
 struct KeyButton<Label: View>: View {
+    var letter: Character?
     var accessibilityLabel: String
     /// Other names Voice Control answers to, the label's own first. Nil for just the label.
     var inputLabels: [String]?
@@ -150,30 +152,37 @@ struct KeyButton<Label: View>: View {
     @State private var press = KeyPress()
     @State private var timer: Task<Void, Never>?
     @State private var frame: CGRect = .zero
+    @State private var target = LetterTarget()
+    @State private var correction: LetterMap.Entry?
     @State private var id = UUID()
     @Environment(\.keyTurn) private var turn
     @Environment(\.keyboardModel) private var keyboard
 
     var body: some View {
-        label(pressed)
-            .contentShape(Rectangle())
-            .onGeometryChange(for: CGRect.self) {
-                $0.frame(in: .named(KeyboardView.space))
-            } action: {
-                frame = $0
+        let lit = (pressed && !press.spent && correction == nil) || target.highlighted
+        label(lit)
+            .onGeometryChange(for: LetterFrame.self) {
+                LetterFrame(letter: letter, rect: $0.frame(in: .named(KeyboardView.space)))
+            } action: { geometry in
+                frame = geometry.rect
+                turn?.letters.update(id, geometry: geometry, target: target)
             }
+            .modifier(KeyFaceInsets())
             .gesture(
                 KeyTouch(
                     onDown: { begin() },
-                    onMove: { if press.held { onSlide?($0) } },
+                    onMove: move,
                     onUp: { end() },
                     onCancel: { cancel() })
             )
             // The key can go away under the finger (another finger taps 123, or the globe key appears), and then no
             // end or cancel comes. Without this a held delete went on erasing with nothing pressing it.
-            .onDisappear { cancel() }
+            .onDisappear {
+                cancel()
+                turn?.letters.remove(id)
+            }
             // Over the keys beside it, where the popout has to overlap its own row (`LiftLayout`).
-            .zIndex(pressed ? 1 : 0)
+            .zIndex(lit ? 1 : 0)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabel)
             .accessibilityInputLabels(inputLabels ?? [accessibilityLabel])
@@ -182,14 +191,29 @@ struct KeyButton<Label: View>: View {
             .accessibilityAction { onTap() }
     }
 
+    private func move(_ point: CGPoint) {
+        guard press.active else { return }
+        if press.held {
+            onSlide?(point)
+            return
+        }
+        guard let letter, let next = turn?.letters.letter(at: point),
+            next.letter != (correction?.letter ?? letter)
+        else { return }
+        timer?.cancel()
+        correction?.target.highlighted = false
+        correction = next.letter == letter ? nil : next
+        correction?.target.highlighted = true
+    }
+
     private func begin() {
         guard press.begin() else { return }
         pressed = true
         // The key before this one types first, then this one clicks.
         turn?.take(id, finish: yields ? { finishEarly() } : nil)
-        keyboard?.keyDown()
+        keyboard?.host.click()
         if repeats {
-            onTap()
+            commit()
             timer = Task {
                 try? await Task.sleep(for: .milliseconds(450))
                 while !Task.isCancelled {
@@ -221,15 +245,29 @@ struct KeyButton<Label: View>: View {
         release(press.finishEarly(repeats: repeats))
     }
 
+    private func commit() {
+        guard let keyboard else { return onTap() }
+        keyboard.afterKeyDown {
+            if let correction { keyboard.tap(letter: correction.letter) } else { onTap() }
+        }
+    }
+
     private func release(_ release: KeyPress.Release) {
+        defer { clearCorrection() }
         switch release {
-        case .tap: onTap()
+        case .tap: commit()
         case .lift: onLift?()
         case .none: break
         }
     }
 
+    private func clearCorrection() {
+        correction?.target.highlighted = false
+        correction = nil
+    }
+
     private func cancel() {
+        clearCorrection()
         pressed = false
         stop()
         press.cancel()
@@ -298,6 +336,7 @@ struct TileFace<Content: View>: View {
 /// A letter tile, blue or red. While it's down (and no popup is open) a larger copy lifts above the finger,
 /// so small hands can see what they hit.
 struct LetterKey: View {
+    var letter: Character
     var label: String
     var color: Color
     var cursive: Bool
@@ -309,7 +348,9 @@ struct LetterKey: View {
     var onLift: (() -> Void)?
 
     var body: some View {
-        KeyButton(accessibilityLabel: label, onTap: onTap, onHold: onHold, onSlide: onSlide, onLift: onLift) {
+        KeyButton(
+            letter: letter, accessibilityLabel: label, onTap: onTap, onHold: onHold, onSlide: onSlide, onLift: onLift
+        ) {
             pressed in
             TileFace(pressed: pressed) {
                 letter(size: fontSize)
@@ -635,6 +676,7 @@ struct GlobeKey: View {
                     .font(.custom(TileFont.medium, fixedSize: 15 * KeyboardView.scale))
                     .foregroundStyle(palette.keyInk)
             }
+            .modifier(KeyFaceInsets())
             .accessibilityHidden(true)
             .overlay {
                 GlobeTouchArea(
@@ -756,7 +798,7 @@ struct SpaceKey: View {
 
     var body: some View {
         TileFace(pressed: pressed && !tracking, function: true, lit: tracking) { Color.clear }
-            .contentShape(Rectangle())
+            .modifier(KeyFaceInsets())
             .gesture(
                 KeyTouch(
                     onDown: { begin() },
@@ -796,7 +838,7 @@ struct SpaceKey: View {
         pressed = true
         slide = CursorSlide()
         turn?.take(id, finish: { finishEarly() })
-        keyboard?.keyDown()
+        keyboard?.host.click()
         guard let onHold else { return }
         timer = Task {
             try? await Task.sleep(for: Self.holdDelay)
@@ -804,7 +846,7 @@ struct SpaceKey: View {
             press.hold()
             slide.hold()
             turn?.leave(id)
-            onHold()
+            if let keyboard { keyboard.afterKeyDown(onHold) } else { onHold() }
         }
     }
 
@@ -821,7 +863,8 @@ struct SpaceKey: View {
 
     private func release(_ release: KeyPress.Release) {
         switch release {
-        case .tap: onTap()
+        case .tap:
+            if let keyboard { keyboard.afterKeyDown(onTap) } else { onTap() }
         case .lift: onEnd()
         case .none: break
         }
