@@ -18,6 +18,7 @@ final class KeyboardViewController: UIInputViewController {
     /// A light tap under the finger with each key, like Apple's keyboard haptics. It plays only with Full Access and
     /// with Key clicks on.
     private let haptics = UIImpactFeedbackGenerator(style: .light)
+    private var pace: TypingPace?
 
     override func loadView() {
         // A view that adopts UIInputViewAudioFeedback, so key clicks play.
@@ -57,6 +58,7 @@ final class KeyboardViewController: UIInputViewController {
         contentHeight = content
         host.didMove(toParent: self)
         self.host = host
+        pace = TypingPace(view: view)
 
         // Made now, switched on after the first viewWillAppear (`updateViewConstraints`): asked for in viewDidLoad,
         // iOS sized the panel twice over as the keyboard came in.
@@ -127,6 +129,11 @@ final class KeyboardViewController: UIInputViewController {
         // the keyboard slid in, and the host app's text jumped with it.
         if panelIsOff { reassertHeight() }
         stopDelayingTouches()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        pace?.stop()
     }
 
     /// Whether iOS laid the view out at another height than ours, or with room above it (the iOS 26 and 27 gap).
@@ -306,6 +313,8 @@ final class KeyboardViewController: UIInputViewController {
             dismiss: pad ? { [weak self] in self?.dismissKeyboard() } : nil,
             moveCursor: { proxy.adjustTextPosition(byCharacterOffset: $0) },
             click: { [weak self] in
+                // Every key that goes down comes through here, whether or not it clicks.
+                self?.pace?.keyDown()
                 guard let self, self.model?.settings.keyClicks ?? true else { return }
                 UIDevice.current.playInputClick()
                 if fullAccess {
