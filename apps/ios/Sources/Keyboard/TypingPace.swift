@@ -16,6 +16,8 @@ final class TypingPace {
         link = UIUpdateLink(view: view)
         link.preferredFrameRateRange = CAFrameRateRange(minimum: 80, maximum: 120, preferred: 120)
         link.requiresContinuousUpdates = true
+        // Shows a lit key one update sooner. A frame that isn't ready in time is dropped, so watch for hitches.
+        link.wantsImmediatePresentation = true
         link.isEnabled = false
     }
 
