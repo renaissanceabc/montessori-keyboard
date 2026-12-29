@@ -24,18 +24,15 @@ bun run --cwd apps/site test       # bun test: the sitemap and the keyboard's da
 | `app/globals.css`                 | Every style, with the palette as tokens on `:root` (maple) and in the dark-mode block (walnut)                                                                   |
 | `app/robots.ts`, `app/sitemap.ts` | robots.txt and sitemap.xml, built from the nav                                                                                                                   |
 | `vercel.json`                     | Security headers (a CSP that allows only this site), caching for the icons, the old `/guide` redirect, and the ignore step                                       |
-| `scripts/ignore-build.sh`         | Vercel's Ignored Build Step: deploys only when the site changed (see below)                                                                                      |
+| `scripts/ignore-build.sh`         | Vercel's Ignored Build Step: skips verified non-site previews (see below)                                                                                        |
 
 The icons (`app/icon.png`, `app/apple-icon.png`, `app/favicon.ico`) come from `scripts/icons.py` (`bun run icons`); Next picks the files up by name. The trimmed Allo (`fonts/allo-site.woff2`) comes from `scripts/site-font.py` (`bun run site-font`), and `test/font.test.ts` checks that it has every character the pages use.
 
 ## Deploys
 
-Vercel builds only when the site changed. Before installing, it runs `scripts/ignore-build.sh` (`ignoreCommand` in `vercel.json`), which asks `turbo query affected` whether the site's `build` task is affected since the branch's last deployment (`VERCEL_GIT_PREVIOUS_SHA`, or the parent commit on a branch's first deploy). The root `turbo.json` turns on `affectedUsingTaskInputs`, so that is decided by `build`'s `inputs` in `turbo.json` here:
+Vercel runs `scripts/ignore-build.sh` before installation. Production, main, staging, release branches and first previews always build. For other previews the script compares the checked-out commit with the branch's [last successful deployment](https://vercel.com/docs/environment-variables/system-environment-variables#vercel_git_previous_sha) (`VERCEL_GIT_PREVIOUS_SHA`). A missing or unrelated commit, an empty diff or a Git error triggers a build.
 
-- **Builds:** anything under `apps/site` except the exclusions below, a lockfile change to a package the site uses, and the root `turbo.json`.
-- **Skips:** `apps/ios`, `docs/`, `.github/`, root notes and scripts, and in `apps/site` the tests, `scripts/` and Markdown.
-
-`typecheck` runs after `build` (not before), so a test-only change never pulls `build` in; `next build` type-checks the site itself. If the check fails or the previous commit isn't in Vercel's shallow clone, it builds. A new file that ends up in the deployed site but isn't under `apps/site` needs adding to `build`'s `inputs` (as `$TURBO_ROOT$/path`). To deploy anyway, redeploy from the Vercel dashboard.
+Only changes confined to the listed iOS sources, tests and metadata, documentation, CI workflows and release metadata skip a preview. Site files, dependencies, shared inputs and unknown paths build by default. Keep the list in sync if the site starts using any of those files. Turbo's task inputs control caching separately.
 
 ## Design decisions
 
