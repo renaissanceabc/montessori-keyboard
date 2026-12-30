@@ -12,6 +12,16 @@ Thanks for helping. Montessori Keyboard is small on purpose, so start with [AGEN
 - Keep a pull request to one change. If it changes what someone sees, add before and after screenshots.
 - Docs move with the code. A change to how a feature works updates its page in [docs/features](docs/features) in the same pull request.
 
+### Read-only branch inventory
+
+From the repository root with Python 3.9+, recent Git (with `--no-lazy-fetch`) and GitHub CLI authenticated for read access, run `python3 -B scripts/branch_inventory.py`. Use the original GitHub repository as `origin`. The command reads GitHub twice to detect changes and prints JSON locally. Keep the output private because it includes checkout paths. It never fetches Git objects, prunes, deletes or updates refs.
+
+- `remote` matches current branch names and full commit IDs against all PR pages. `absent` means no matching PR. Multiple matches or changed tips are `moved/reused`. A single exact match can be `open` or `closed-unmerged`. For `merged`, the recorded merge must have the PR head as its second parent and be on the current base. Squashes, rebases and uncertain evidence remain `unknown`.
+- `local` shows ahead and behind counts against cached upstream refs. Check stale refs and unpushed work separately. `worktrees` includes detached and locked checkouts. Even ignored files count as local work.
+- Every row stays on hold. A failed section produces an error and a nonzero exit. Treat the entire snapshot as stale if anything changes. Before any action, rerun the report, verify ownership and activity directly with the owner, check shared branches, protection and dependent PRs, and obtain separate authorization for the exact target. A merge alone never authorizes cleanup.
+
+Run the offline tests with `python3 -B -m unittest discover -s scripts -p test_branch_inventory.py`.
+
 ## Commit messages
 
 Commits and pull request titles are [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, lowercase, imperative, 72 characters at most.
