@@ -9,6 +9,21 @@
       "inputs": ["$TURBO_DEFAULT$", "!.next/**", "!out/**", "!test/**", "!scripts/**", "!**/*.md"],
       "outputs": ["out/**", ".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
+    "test": {
+      // font.test reads the generator and scans raw source, including comments.
+      // parity.test parses Swift literals and even the numbered comments in Beads.swift.
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!AGENTS.md",
+        "!CLAUDE.md",
+        "$TURBO_ROOT$/apps/ios/Sources/Core/{Beads,Letters,MarkNames,Phonograms,WordFamilies}.swift",
+        "$TURBO_ROOT$/scripts/site-font.py",
+        "$TURBO_ROOT$/{bun.lock,bunfig.toml,mise.toml,package.json,turbo.json}"
+      ],
+      "env": ["NODE_ENV", "TZ", "LANG", "LC_ALL"]
+    },
     "typecheck": {
       // After build: `next typegen` and `next build` both write .next/types, so running them at once
       // races. This way round, a test-only change touches typecheck but never makes build (and a

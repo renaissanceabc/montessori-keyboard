@@ -22,6 +22,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Compare the tested merge tree to its first parent, even on a long PR.
+          fetch-depth: 2
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version-file: package.json
@@ -34,5 +37,13 @@ jobs:
       - run: bun run lint
       - run: bun run format:check
       - run: bun run typecheck
-      - run: bun run test
+      - name: Site tests
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.base_ref == 'develop' && !startsWith(github.head_ref, 'release-please--') && github.event.pull_request.base.sha || '' }}
+        run: |
+          if [[ -n "$BASE" && "$(git rev-parse --verify HEAD^1)" == "$BASE" ]]; then
+            bun scripts/site-tests.ts "$BASE"
+          else
+            bun scripts/site-tests.ts
+          fi
       - run: bun run build
