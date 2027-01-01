@@ -10,7 +10,7 @@ Cover a behavior that can break. For a fix, show the failure first and extend th
 
 When a site test reads outside its package, add the file to the test inputs in `apps/site/turbo.json` and verify a change invalidates a warm run. Keep raw inputs for tests that read source text.
 
-Use `bun scripts/site-tests.ts HEAD` for affected checks on local edits. Only a same-line prose header edit in the keyboard test can skip by content. Keep that exception limited to a test whose source is never read as data. Run `bun run test` for the full suite.
+Use `bun scripts/site-tests.ts HEAD` for affected checks on local edits. The selector can skip a standalone prose edit in a site test. If a test starts reading another test file as raw text, exclude that input from the shortcut. Run `bun run test` for the full suite.
 
 ## Pull requests
 

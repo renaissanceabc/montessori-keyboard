@@ -1,40 +1,34 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-// Preserve bytes when comparing source and NUL-delimited paths.
-const git = (...args: string[]) => execFileSync("git", args).toString("latin1");
+// Invalid UTF-8 must fall back rather than compare as replacement characters.
+const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+const git = (...args: string[]) => decoder.decode(execFileSync("git", args));
 
-function onlyProse(base: string, diff: string) {
+async function onlyProse(base: string, diff: string) {
   // A single regular-file edit. Never interpret comments inside code or in
   // app and Swift sources, which the font and parity tests scan as text.
   const [mode, file, end, ...others] = diff.split("\0");
   if (
     !/^:100644 100644 [a-f0-9]+ [a-f0-9]+ M$/.test(mode ?? "") ||
-    file !== "apps/site/test/keyboard.test.ts" ||
+    !file ||
+    !/^apps\/site\/test\/[a-z0-9-]+\.test\.tsx?$/.test(file) ||
     end !== "" ||
     others.length
   )
     return false;
 
-  const before = git("show", `${base}:${file}`);
-  const after = readFileSync(file, "latin1");
-  // Replace one plain sentence before the first import. Adding or removing
-  // lines, directives, examples and changes to the body all run tests.
-  const header = /^\/\/ [A-Z][a-z]+(?: [a-z]+)+\.\n(?=import )/;
-  return (
-    header.test(before) &&
-    header.test(after) &&
-    before.replace(header, "") === after.replace(header, "")
-  );
+  const { onlyProse: compare } = await import("../apps/site/scripts/test-prose");
+  return compare(file, git("show", `${base}:${file}`), decoder.decode(readFileSync(file)));
 }
 
-function select(base: string | undefined) {
+async function select(base: string | undefined) {
   if (!base) return "full";
   try {
     git("merge-base", "--is-ancestor", base, "HEAD");
     if (git("ls-files", "--others", "--exclude-standard", "-z")) return "full";
     const diff = git("diff", "--raw", "--no-renames", "-z", base);
-    if (onlyProse(base, diff)) return "prose";
+    if (await onlyProse(base, diff)) return "prose";
     // Root inputs (including scripts/site-font.py) and unknown paths run everything.
     git(
       "diff",
@@ -55,7 +49,7 @@ function select(base: string | undefined) {
 }
 
 const base = process.argv[2];
-const selection = select(base);
+const selection = await select(base);
 console.log(`Site tests: ${selection}`);
 if (selection === "prose") process.exit(0);
 const args = ["bun", "run", "test", "--cache=local:rw", "--concurrency=1"];
