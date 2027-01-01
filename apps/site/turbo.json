@@ -4,8 +4,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      // What the deployed site is made of. Vercel skips a deploy unless one of these changed
-      // (scripts/ignore-build.sh), so tests, notes and the ignore script stay out.
+      // Cache the static build independently of tests, notes and the ignore script.
       "inputs": ["$TURBO_DEFAULT$", "!.next/**", "!out/**", "!test/**", "!scripts/**", "!**/*.md"],
       "outputs": ["out/**", ".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
@@ -26,8 +25,8 @@
     },
     "typecheck": {
       // After build: `next typegen` and `next build` both write .next/types, so running them at once
-      // races. This way round, a test-only change touches typecheck but never makes build (and a
-      // Vercel deploy) run; `next build` type-checks the site itself.
+      // races. This way round, a test-only change touches typecheck but never invalidates the build cache.
+      // `next build` type-checks the site itself.
       "dependsOn": ["^build", "build"]
     }
   }
