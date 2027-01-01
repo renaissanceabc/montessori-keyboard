@@ -1,3 +1,4 @@
+// These checks cover the keyboard data shared by the demos.
 import { describe, expect, it } from "bun:test";
 
 import { BEADS, isVowel, rhymesFor, ROWS } from "../lib/keyboard";

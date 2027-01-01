@@ -39,16 +39,11 @@ jobs:
       - run: bun run typecheck
       - name: Site tests
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          SELECT: ${{ github.event_name == 'pull_request' && github.base_ref == 'develop' && !startsWith(github.head_ref, 'release-please--') }}
+          BASE: ${{ github.event_name == 'pull_request' && github.base_ref == 'develop' && !startsWith(github.head_ref, 'release-please--') && github.event.pull_request.base.sha || '' }}
         run: |
-          # Unknown root inputs, missing history, promotions and pushes run the full suite.
-          args=()
-          if [[ "$SELECT" == true && -n "$BASE" ]] &&
-             [[ "$(git rev-parse --verify HEAD^1)" == "$BASE" ]] &&
-             git diff --quiet --no-renames "$BASE" HEAD -- . ':!apps/site' ':!apps/ios' ':!docs' ':!*.md' ':!scripts/site-font.py'; then
-            export TURBO_SCM_BASE="$BASE" TURBO_SCM_HEAD=HEAD
-            args+=(--affected)
+          if [[ -n "$BASE" && "$(git rev-parse --verify HEAD^1)" == "$BASE" ]]; then
+            bun scripts/site-tests.ts "$BASE"
+          else
+            bun scripts/site-tests.ts
           fi
-          bun run test "${args[@]}" --cache=local:rw --concurrency=1 -- --max-concurrency=4
       - run: bun run build
